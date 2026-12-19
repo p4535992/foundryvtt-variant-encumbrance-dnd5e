@@ -1,300 +1,143 @@
-# Variant Encumbrance
+# Variant Encumbrance+Midi
 
 ![Latest Release Download Count](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&label=DOWNLOADS&style=for-the-badge)
-
 [![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&colorB=006400&style=for-the-badge)](https://forge-vtt.com/bazaar#package=variant-encumbrance-dnd5e)
-
-![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmaster%2Fsrc%2Fmodule.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=orange&style=for-the-badge)
-
-![Latest Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmaster%2Fsrc%2Fmodule.json&label=Latest%20Release&prefix=v&query=$.version&colorB=red&style=for-the-badge)
-
+![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=orange&style=for-the-badge)
+![Latest Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&label=Latest%20Release&prefix=v&query=$.version&colorB=red&style=for-the-badge)
 [![Foundry Hub Endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fvariant-encumbrance-dnd5e%2Fshield%2Fendorsements&style=for-the-badge)](https://www.foundryvtt-hub.com/package/variant-encumbrance-dnd5e/)
-
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/total?style=for-the-badge)
 
-[![Translation status](https://weblate.foundryvtt-hub.com/widgets/variant-encumbrance-dnd5e/-/287x66-black.png)](https://weblate.foundryvtt-hub.com/engage/variant-encumbrance-dnd5e/)
+[![JavaScript](https://img.shields.io/badge/source-JavaScript-f7df1e)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Vite](https://img.shields.io/badge/build-Vite-646cff)](https://vite.dev/guide/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-### If you want to buy me a coffee [![alt-text](https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge)](https://www.patreon.com/p4535992)
+## Summary
 
-A visual modification to player character sheets to better display the effects of the [Encumbrance variant ruleset in the PHB](https://5thsrd.org/rules/abilities/strength/).
+A module for Foundry Virtual Tabletop 14 and the D&D 5th Edition system 6 that applies the [Variant Encumbrance optional rule](https://5thsrd.org/rules/abilities/strength/) and the [Active Inventory (bulk) system](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html) to characters, NPCs and vehicles.
 
-- The rules for Lifting and Carrying are intentionally simple. Here is a variant if you are looking for more detailed rules for determining how a character is hindered by the weight of Equipment. When you use this variant, ignore the Strength column of the Armor table.
 - If you carry weight in excess of 5 times your Strength score, you are encumbered, which means your speed drops by 10 feet.
-- If you carry weight in excess of 10 times your Strength score, up to your maximum carrying Capacity, you are instead heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on Ability Checks, Attack rolls, and Saving Throws that use Strength, Dexterity, or Constitution.
+- If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls and saving throws that use Strength, Dexterity or Constitution.
+- The module draws the four weight thresholds on the character sheet, applies the speed penalties through Active Effects and, when the bulk system is enabled, replaces weight with inventory slots and bulk.
 
-
-The effects of this module are currently purely visual, although restricting movement and applying the negative effects of encumbrance are applied with the new active effect mechanism.
-
-For D&D5e 1.4.2 and newer the system supports a core implementation of this encumbrance rule. The module should be synchronized with the core functionality, but this module will permit more customised rules for your weight calculations/thresholds and the speed penalties are integrated with active effect.
-
-![tutorial](./wiki/tutorial_ve_2022.gif)
-
-## Installation
-
-It's always easiest to install modules from the in game add-on browser.
-
-To install this module manually:
-
-1.  Inside the Foundry "Configuration and Setup" screen, click "Add-on Modules"
-2.  Click "Install Module"
-3.  In the "Manifest URL" field, paste the following url:
-
-`https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/master/src/module.json`
-
-4.  Click 'Install' and wait for installation to complete
-5.  Don't forget to enable the module in game using the "Manage Module" button
-
-### libWrapper
-
-This module uses the [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper) library for wrapping core methods. It is a hard dependency and it is recommended for the best experience and compatibility with other modules.
-
-### socketLib
-
-This module uses the [socketLib](https://github.com/manuelVo/foundryvtt-socketlib) library for wrapping core methods. It is a hard dependency and it is recommended for the best experience and compatibility with other modules.
-
-### midi-qol
-
-This module uses the [midi-qol](https://gitlab.com/tposney/midi-qol/-/tree/master). It is a optional dependency but it is recommended for the best experience and compatibility with other modules.
-
-**NOTE: If "midiqol" is deactivated or not present, the active effects will apply only the speed reduction without the variations of advantage and disadvantage typical of the rule**
-
-## Known Issue
-
-- Due to the million variations of the various use cases that I have to take into account the most attentive players may notice a slowdown which is logical if you think I have to redo the checks and refresh the flags every time it is inserted, updated, deleted, revised , edited an object with weight. You need someone more Expert than me to handle this, but i still think to have done a good job with the handling of the use cases.
-- Limitation on some character sheet, open a issue and i'll try to make a fix.
-- Is not full synchronized with DAE in favor of the standard active effects mechanism. but you can still use dae on the active effect.
-- I have not found the time to fully test for the vehicle sheet so any feedback is more than welcome, seem to work anyway
-
-## Compatibility
-
-### Character Sheets Compatibility
-
-* D&D5e Default Character Sheet
-* [Sky's Alternate 5th Edition Dungeons & Dragons Sheet](https://github.com/Sky-Captain-13/foundry/tree/master/alt5e) Seem to work
-* [Tidy5e Sheet (Both light & dark themes)](https://github.com/sdenec/tidy5e-sheet) Seem to work
-* [Compact DnDBeyond-like 5e Character Sheet](https://github.com/ElfFriend-DnD/foundryvtt-compactBeyond5eSheet) Active effect work, but there is no visual bar , the values of the weight are synchronized with the system core
-* [DNDBeyond Character Sheet for 5E](https://github.com/jopeek/fvtt-dndbeyond-character-sheet) Active effect work, but there is no visual bar , the values of the weight are synchronized with the system core
-
-### Other Modules Compatibility
-
-* [Inventory +](https://github.com/p4535992/inventory-plus)
-* [Dynamic Active Effects](https://gitlab.com/tposney/dae)
-* [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/)
-* [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection)
-* [DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit Feature](https://github.com/flamewave000/dragonflagon-fvtt/blob/master/df-qol/README.md#vehicle-cargo-capacity-unit)
-* [Backpack Manager](https://github.com/krbz999/backpack-manager)
-
-**I highly recommend avoiding module [Inventory +](https://github.com/p4535992/inventory-plus) in favor of the module [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection)**
-
-<!--
-<details>
-  <summary>Click to Expand</summary>
-</details>
--->
-
-## Hooks
-
-From version 0.14.X you can add your own code for customize the item weight.
-
-I will check on my side these keys on the options object:
-
-- `veweight`: The new item weight
-- `bulk`: The new item bulk weight
-- TODO other stuff ???
-
-**NOTE:** Is not a async function
-
-**NOTE:** `typeOfWeight` indicate the type of weight used for standard weight the value is `veweight` for bulk is `bulk`
-
-```javascript
-Hooks.on("variant-encumbrance-dnd5e.customizeItemWeight", (actor, item, itemWeight, typeOfWeight, options) => {
-  if(typeOfWeight === "veweight") {
-    let newWeight = // DO SOMETHING
-    setProperty(options, `veweight`, newWeight); // NOTE : 'weight' value must be a number or it will be ignored
-  }
-  if(typeOfWeight === "bulk") {
-    let newBulk = // DO SOMETHING
-    setProperty(options, `bulk`, newBulk); // NOTE : 'bulk' value must be a number or it will be ignored
-  }
-});
-```
+![tutorial](wiki/tutorial_ve_2022.gif)
 
 ## Features
 
 ### Redesigned weight bar
 
-![green](./wiki/green.png)
-![orange](./wiki/orange.png)
-![red](./wiki/red.png)
-![yellowblack](./wiki/yellowblack.png)
+![green](wiki/green.png)
+![orange](wiki/orange.png)
+![red](wiki/red.png)
+![yellowblack](wiki/yellowblack.png)
 
-The default character weight bar has received a lick of paint, giving labels for all four weight thresholds. These thresholds are also reconfigurable in the settings, and will update the bar to display the new proportions.
+The default character weight bar is repainted with labels for all four weight thresholds. The thresholds are configurable in the module settings and the bar is redrawn with the new proportions.
 
-#### Effect-based Speed Reduction with Active Effects
+### Effect-based speed reduction with Active Effects
 
-![ae](./wiki/ae.png)
+![ae](wiki/ae.png)
 
-![ae2](./wiki/ae2.png)
+![ae2](wiki/ae2.png)
 
-Your encumbrance status is automatically used to provide a modified speed value, taking your default character speed and modifying it by -10 and -20 for encumbered and heavily encumbered, and reducing to 0 when over encumbered. (For 0.1.5, the speed value must be separated by a space from its units).
+The encumbrance tier is used to apply a modified speed value: the character speed is reduced by 10 when encumbered, by 20 when heavily encumbered and to 0 when overburdened. The penalties are applied as Active Effects, so other modules can read and modify them.
 
-### Character Size & Powerful Build (Optional)
+**NOTE:** If MidiQOL is not installed or not active, the Active Effects apply only the speed reduction without the advantage and disadvantage variations of the rule.
 
-_Powerful Build Feature: You count as one size larger when determining your carrying capacity and the weight you can push, drag, or lift._
+### Character size and Powerful Build (optional)
 
-Enabled by default, the module will modify your maximum carry weight according to your character's size, and whether you have the powerful build special trait. This feature can be disabled in the module settings. (Credit to [Eruestani](https://github.com/Eruestani) for implementing this).
+_Powerful Build: You count as one size larger when determining your carrying capacity and the weight you can push, drag or lift._
 
-### Item Weight Multipliers (Optional)
+Enabled by default, the module modifies the maximum carry weight according to the character size and to the Powerful Build special trait. The feature can be disabled in the module settings. Credit to [Eruestani](https://github.com/Eruestani) for implementing it.
 
-In the module settings, custom multipliers are available for unequipped, equipped, and proficiently equipped items. This was mainly added for my house rules, where equipped proficient items get a small weight reduction due to experience handling them, but this lends some flexibility to the system for anyone to use.
+### Item weight multipliers (optional)
 
-### Buttons header sheet for enable/disable the features of Variant Encumbrance (Weight Calculation and Active Effects) actor by actor
+The module settings provide custom multipliers for unequipped, equipped and proficiently equipped items, so a table can give equipped proficient items a small weight reduction.
 
-Add new buttons on the header sheet of the actors for choose when to avoid to add the Active Effect or weight calculation. To much bad feed back on the automatization of the AE, i hope  with this to help the community to find the best solution for the single individual
+### Header buttons to enable or disable the features actor by actor
 
-| Symbol Button Header Sheet  | Description  |
-|:----:|:----:|
-|![weight-hanging-solid](./wiki/icons/weight-hanging-solid.svg) | If you want to have the Varian Encumbrance Active Effects and Weight calculation features on your actor make sure to have the "weight" symbol on the header sheet (this is the default) |
-|![balance-scale-right-solid](./wiki/icons/balance-scale-right-solid.svg)| If you don't  want to have the Varian Encumbrance Active Effects feature on your actor make sure to have the "balance" symbol on the header sheet. ATTENTION the weight calculation feature is still active|
-|![feather-solid](./wiki/icons/feather-solid.svg)| If you don't  want to have the Variant Encumbrance Active Effects and Weight calculation features on your actor make sure to have the "feather" symbol on the header sheet. *The weight is not calculated anymore and remain frozen (unless the setting 'Use standard calculation weight of the dnd5e system' is set to true in that case the weight calculation rollback to the standard weight calculation of the system dnd5e)* |
+The actor sheet header shows buttons that decide, for that single actor, whether the module applies the Active Effects and the weight calculation.
 
-Some preview:
+|                             Header button                              | Description                                                                                                                                                                                                                                                               |
+| :--------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|      ![weight-hanging-solid](wiki/icons/weight-hanging-solid.svg)      | The Variant Encumbrance Active Effects and the weight calculation are both active on the actor (default).                                                                                                                                                                 |
+| ![balance-scale-right-solid](wiki/icons/balance-scale-right-solid.svg) | The Variant Encumbrance Active Effects are disabled on the actor. **The weight calculation stays active.**                                                                                                                                                                |
+|             ![feather-solid](wiki/icons/feather-solid.svg)             | The Variant Encumbrance Active Effects and the weight calculation are both disabled on the actor. The weight is frozen, unless the setting _Use standard calculation weight of the dnd5e system_ is enabled, in which case the standard dnd5e weight calculation is used. |
 
-![img1](./wiki/feature_header_weight_label_2.png)
+![weight label](wiki/feature_header_weight_label_2.png)
 
-![img2](./wiki/feature_header_weight_nolabel_2.png)
+![weight no label](wiki/feature_header_weight_nolabel_2.png)
 
-![img3](./wiki/feature_header_noae_label_2.png)
+![no effects label](wiki/feature_header_noae_label_2.png)
 
-![img4](./wiki/feature_header_noae_nolabel_2.png)
+![no effects no label](wiki/feature_header_noae_nolabel_2.png)
 
-![img5](./wiki/feature_header_light_label_2.png)
+![light label](wiki/feature_header_light_label_2.png)
 
-![img6](./wiki/feature_header_light_nolabel_2.png)
+![light no label](wiki/feature_header_light_nolabel_2.png)
 
-**NOTE: from 0.6.11 the button are colored !!!**
+### Fake the metric system calculation
 
-### Fake the metric system calculation, but we using the imperial one
+This feature is enabled with the module setting _Fake the metric system calculation, but we using the imperial one_.
 
-This feature is enabled with the module setitng _'Fake the metric system calculation, but we using the imperial one'_
+Use it only with the system setting _Use Metric Weight Units_ checked. That system setting renames the unit label without converting the item weights, so the calculation would be visually wrong. With this module setting enabled the module uses the imperial constants and avoids the problem. The metric values 2.5, 5 and 7.5 are the official dnd5e values; the issue is that checking the metric system checkbox does not convert 1 lb into 0.45 kg, so an item of 6 lb is shown as 6 kg.
 
-**Use this only with the system setting 'Use Metric Weight Units' checked.** because that setting doesn't update the value in lbs. to kg. of the item so the calculation is 'visually wrong', with this setting set to true we use the same imperial encumbrance costants, and avoid the problem, but this is a patch not a solution, this is why there it was this module in the past https://github.com/HadaIonut/Foundry-mgl
+![metric system](wiki/explain_metric_system.png)
 
-The calculation should be correct, the metric values ​​2.5, 5, 7.5 are the official ones of the dnd5e system, the problem is that checking the metric system checkbox does not consequently update the item values ​​as we would expect _1lb = 0.45kg_ but remains _1lb = 1kg_ therefore an object that weighs 6lb will result in weighing 6kg and this gives the illusion of displacing the weight, the description clearly says so **Replaces all reference to lbs with kgs and updates the encumbrance calculations to use metric weight units.** where with reference we mean the label 'lbs' in 'kg' not the value .... this is done on purpose to avoid a massive update of the items, consequently it does not update the weight on the objects, you can also check with the module deactivated. However, I attach an image for clarity.
+### Bulk system based on the rules from [Giffyglyph](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html)
 
-![img](./wiki/explain_metric_system.png)
+An active inventory manages items using inventory slots (storage capacity) and object bulk (carrying effort). The bulk system is disabled by default: enable it with the module setting _Enable Bulk System_ and disable _Enabled_ when you want the bulk calculation only.
 
-### Integration with System Bulk based on the rules from [Giffyglyph](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html)
+#### Inventory slots
 
-An active inventory manages items using inventory slots (storage capacity) and object bulk (carrying effort).
+Inventory slots describe storage capacity: how much can a thing carry without being overwhelmed? One slot holds one small object, such as a potion bottle, a dagger or a loaf of bread.
 
-### Inventory slots
+Anything that can hold, carry or contain objects can make use of inventory slots. Creatures use slots to describe how much they can carry before they are encumbered, containers use slots to describe how much they can store before they are full, and vehicles use slots to describe how much they can transport before they can no longer move.
 
-Inventory slots describe storage capacity—how much can a thing carry without being overwhelmed? One slot holds one small object—a potion bottle, a dagger, a loaf of bread, etc.
+#### Your inventory
 
-Anything that can hold, carry, or contain objects can make use of inventory slots—for example:
+Your inventory capacity depends on your creature size and Strength modifier: the bigger and stronger you are, the more inventory slots you have. As your size increases, so too does your bulk, because a larger creature takes more effort to carry. Your bulk equals the larger of either a) your minimum bulk or b) the total bulk of everything in your inventory.
 
-- Creatures use slots to describe how much they can carry before they're encumbered.
-- Containers use slots to describe how much they can store before they're full.
-- Buildings use slots to describe how much free space they have in their rooms.
-- Vehicles use slots to describe how much they can transport before they can't move.
+| Creature Size | Inventory Slots  | Minimum Bulk |
+| :-----------: | :--------------: | :----------: |
+|     Tiny      |     6 + STR      |      5       |
+|     Small     |     14 + STR     |      10      |
+|    Medium     |     18 + STR     |      20      |
+|     Large     | 22 + [ STR x 2 ] |      40      |
+|     Huge      | 30 + [ STR x 4 ] |      80      |
+|  Gargantuan   | 46 + [ STR x 8 ] |     160      |
 
-### Your Inventory
+Three examples of the calculation:
 
-Your inventory capacity depends on your creature size and strength modifier—the bigger and stronger you are, the more inventory slots you have.
-
-As your size increases, so too does your bulk—a larger creature takes more effort to carry. Your bulk equals the larger of either a) your minimum bulk or b) the total bulk of everything in your inventory.
-
-**Creature Inventory**
-
-| Creature Size | Inventory Slots | Minimum Bulk |
-|:-------------:|:---------------:|:------------:|
-| Tiny | 6 + STR | 5 |
-| Small | 14 + STR | 10 |
-| Medium | 18 + STR | 20 |
-| Large | 22 + [ STR x 2 ] | 40 |
-| Huge | 30 + [ STR x 4 ] | 80 |
-| Gargantuan | 46 + [ STR x 8 ] | 160 |
-
-Here we see three characters calculate their inventory:
-
-- Valiant, a human cleric, is a medium-sized creature (18 slots) with +2 STR (+2 slots). He has a total of 20 inventory slots, and occupies a minimum of 20 slots when carried.
-- Crackle, a kobold wizard, is a small creature (14 slots) with −1 STR (−1 slot). She has 13 inventory slots and occupies a minimum of 10 slots.
+- Valiant, a human cleric, is a medium-sized creature (18 slots) with +2 STR (+2 slots). He has a total of 20 inventory slots and occupies a minimum of 20 slots when carried.
+- Crackle, a kobold wizard, is a small creature (14 slots) with -1 STR (-1 slot). She has 13 inventory slots and occupies a minimum of 10 slots.
 - Brakken, a goliath barbarian, is a medium-sized creature with _Powerful Build_ (22 slots) and +3 STR (+6 slots). She has 28 inventory slots and occupies a minimum of 20 slots when carried.
 
-#### More details about the calculation can be found [here](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html)
+#### Bulk
 
-### Bulk
+Objects use bulk to describe how many inventory slots they fill: the bulkier the object, the more slots occupied. Bulk represents the effort needed by a medium-sized creature to carry an object based on its size, weight and shape; the more awkward or uncomfortable it is to hold an object, the higher its bulk.
 
-Objects use bulk to describe how many inventory slots they fill—the bulkier the object, the more slots occupied.
+When the bulk feature is enabled, a _Suggested Bulk_ label appears in the item sheet preview and suggests the conversion from lb or kg to bulk using the table below.
 
-Bulk represents the effort needed by a medium-sized creature to carry an object based on its size, weight, and shape—the more awkward or uncomfortable it is to hold an object, the higher its bulk.
+| Category | Bulk | Size                                                                                     | Weight                                                            |
+| :------: | :--: | :--------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+|   Tiny   | 0.2  | Smaller than the palm of your hand. You can hold many of these in one hand.              | Negligible: a negligible or trivial weight.                       |
+|  Small   |  1   | Up to a handspan, 9 inches. Can be held comfortably with one hand.                       | Up to 2 lbs. The weight of a loaf of bread or a bag of sugar.     |
+|  Medium  |  2   | Up to an arm's length, 2 feet long. Can be held with one hand.                           | Up to 5 lbs. About as heavy as a few big bags of sugar.           |
+|  Large   |  3   | Longer than an arm. Usually can be held with one hand, but is most comfortable with two. | Up to 10 lbs. About as heavy as a cat or a sack of potatoes.      |
+| X-Large  |  6   | Longer than the height of an average person. Requires two hands to hold.                 | Up to 35 lbs. About a quarter of the weight of an average person. |
+| XX-Large |  9   | Longer than the height of two people. Requires two hands to hold.                        | Up to 70 lbs. About half as heavy as an average person.           |
 
-#### Automatic suggested bulk
+### Header buttons for the bulk features
 
-By default when the Bulk feature is enabled a little label "Suggested Bulk" show up on the item sheet preview for give a suggestion for the convertion lb/g to bulk based on the below _giffyglyph_ table:
+The same header buttons enable or disable the bulk calculation and the bulk Active Effects actor by actor, with the bulk variants of the three states.
 
-| Category | Bulk	| Size | Weight |
-|:-------------:|:---------------:|:------------:|:------------:|
-| Tiny |0.2	| Tiny: Smaller than the palm of your hand. You can hold many of these in one hand. | Negligible: A negligible or trivial weight. |
-| Small | 1	| Short: Up to a handspan / 9 inches. Can be held comfortably with one hand. | Light: Up to 2 lbs. The weight of a loaf of bread or a bag of sugar. |
-| Medium | 2 | Medium: Up to an arms-length / 2 feet long. Can be held with one hand. | Medium: Up to 5 lbs. About as heavy as a few big bags of sugar. |
-| Large | 3 | Long: Longer than an arm. Usually can be held with one hand, but us most comfortable with two. | Heavy: Up to 10 lbs. About as heavy as a cat or a sack of potatoes.|
-| X-Large | 6 | Extra-long: Longer than the height of an average person. Requires two hands to hold. | Extra-heavy: Up to 35 lbs. About a quarter of the weight of an average person. |
-| XX-Large | 9 | Extensive: Longer than the height of two people. Requires two hands to hold. | Leaden: Up to 70 lbs. About half as heavy as an average person. |
+### Variant Encumbrance flags
 
+Should you wish to integrate some of the module calculations into your own modules, a flag stores the actor encumbrance tier, weight and modified speed. The encumbrance tier is presented as 0, 1, 2, 3, meaning unencumbered, encumbered, heavily encumbered and over encumbered respectively.
 
-### Buttons header sheet for enable/disable the features of Bulk (Weight Bulk Calculation and Active Effects Bulk) actor by actor
-
-Add new buttons on the header sheet of the actors for choose when to avoid to add the Active Effect or weight calculation. To much bad feed back on the automatization of the AE, i hope  with this to help the community to find the best solution for the single individual
-
-| Symbol Button Header Sheet  | Description  |
-|:----:|:----:|
-|![bold-solid](./wiki/icons/bold-solid.svg) | If you want to have the Varian Encumbrance Active Effects and Weight calculation features on your actor make sure to have the "bold" symbol on the header sheet (this is the default) |
-|![balance-scale-left-solid](./wiki/icons/balance-scale-left-solid.svg)| If you don't  want to have the Varian Encumbrance Active Effects feature on your actor make sure to have the "balance" symbol on the header sheet. ATTENTION the weight calculation feature is still active|
-|![feather-alt-solid](./wiki/icons/feather-alt-solid.svg)| If you don't  want to have the Variant Encumbrance Active Effects and Weight calculation features on your actor make sure to have the "feather" symbol on the header sheet. *The weight is not calculated anymore and remain frozen (unless the setting 'Use standard calculation weight of the dnd5e system' is set to true in that case the weight calculation rollback to the standard weight calculation of the system dnd5e)* |
-
-### Homebrew rules from the community !!!
-
-**Feature: Do Not increase weight by quantity for no ammunition item:** This is a homebrew rule, for non-ammunition items don't increase weight by quantity (so 5 potions = 1 item weight for example
-
-**Feature: Equipped Armor Weight Multiplier:** This is a homebrew rule, for equipped Armor types, if the weight is set to -1 is not applied, this will override the setting from _'Equipped Item Weight Multiplier'_. **NOTE:** The specific armor calculation setting _'Feature: Equipped Armor Weight Multiplier for 'XXX Armor'_ will be override this setting ONLY IF THE VALUE IS EQUAL TO 0.
-
-**Feature: Equipped Armor Weight Multiplier for 'Clothing Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'clothing'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Equipped Armor Weight Multiplier for 'Light Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'light'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Equipped Armor Weight Multiplier for 'Medium Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'medium'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Equipped Armor Weight Multiplier for 'Heavy Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'heavy'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Equipped Armor Weight Multiplier for 'Natural Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'natural'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Proficient Armor Weight Multiplier:** This is a homebrew rule, for proficient Armor types, if the weight is set to -1 is not applied, this will override the setting from _'Proficient Equipped Item Weight Multiplier'_. **NOTE:** The item MUST BE EQUIPPED.
-
-**Feature: Proficient Armor Weight Multiplier for 'Clothing Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Proficient Equipped Item Weight Multiplier'_ for proficient armor types **'clothing'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Proficient Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Proficient Armor Weight Multiplier for 'Light Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Proficient Equipped Item Weight Multiplier'_ for proficient armor types **'light'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Proficient Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Proficient Armor Weight Multiplier for 'Medium Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Proficient Equipped Item Weight Multiplier'_ for proficient armor types **'medium'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Proficient Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Proficient Armor Weight Multiplier for 'Heavy Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Proficient Equipped Item Weight Multiplier'_ for proficient armor types **'heavy'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Proficient Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Proficient Armor Weight Multiplier for 'Natural Armor':** This is a homebrew rule, and is mostly an upgrade of the existing feature _'Proficient Equipped Item Weight Multiplier'_ for proficient armor types **'natural'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Proficient Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.
-
-**Feature: Equipped Container/Backpack Weight Multiplier:** This is a homebrew rule, for equipped container/backpack types, if the weight is set to -1 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'.
-
-**Feature: Use STR flat value instead STR MOD on Bulk:** This is a homebrew rule, ONLY FOR BULK calculation. Currently there is no way to adjust the maximum bulk for a creature, which is tied to size and STR MOD, now you can use the flat value of force to handle it.
-
-### Variant Encumbrance Flag
-
-Should you wish to integrate some of Variant Encumbrance's calculations into your own modules, there is now a flag which stores the actor's encumbrance tier, weight, and modified speed. Encumbrance tier is presented as 0, 1, 2, 3, as Unencumbered, Encumbered, Heavily Encumbered, Over Encumbered, respectively.
-
-FLAGS ON ACTOR DOCUMENT
+Flags on the actor document:
 
 ```javascript
-variant-encumbrance-dnd5e:
-{
+variant-encumbrance-dnd5e: {
   burrow: 0,
   climb: 0,
   fly: 0,
@@ -308,14 +151,14 @@ variant-encumbrance-dnd5e:
     heavyMax: 150,
     encumbranceTier: 0,
     speedDecrease: 0,
-    unit: 'lbs',
+    unit: "lbs",
     encumbrance: {
-        value: 150,
-        max: 100,
-        pct: 200,
-        encumbered: true,
+      value: 150,
+      max: 100,
+      pct: 200,
+      encumbered: true
     },
-    mapItemEncumbrance: { [index: string]: number }
+    mapItemEncumbrance: {}
   },
   bulk: {
     totalWeight: 0,
@@ -325,14 +168,14 @@ variant-encumbrance-dnd5e:
     heavyMax: 150,
     encumbranceTier: 0,
     speedDecrease: 0,
-    unit: 'bulk',
+    unit: "bulk",
     encumbrance: {
-        value: 150,
-        max: 100,
-        pct: 200,
-        encumbered: true,
+      value: 150,
+      max: 100,
+      pct: 200,
+      encumbered: true
     },
-    mapItemEncumbrance: { [index: string]: number },
+    mapItemEncumbrance: {},
     inventorySlot: 60,
     minimumBulk: 2
   },
@@ -343,320 +186,172 @@ variant-encumbrance-dnd5e:
 }
 ```
 
-FLAGS ON ITEM DOCUMENT
+Flags on the item document:
 
 ```javascript
-variant-encumbrance-dnd5e:
-{
+variant-encumbrance-dnd5e: {
   bulk: 0,
   veweight: 0
 }
 ```
 
-- **burrow:** the value in units for the burrow movement get from property `actor.system.attributes.movement.burrow`.
-- **climb:** the value in units for the climb movement get from property `actor.system.attributes.movement.climb`.
-- **fly:** the value in units for the fly movement get from property `actor.system.attributes.movement.fly`.
-- **swim:** the value in units for the swim movement get from property `actor.system.attributes.movement.swim`.
-- **walk:** the value in units for the walk movement get from property `actor.system.attributes.movement.walk`.
-- **totalWeight:** the 'real' total weight synced with the core system of dnd5e.
-- **totalWeightToDisplay:** the 'fake'  total weight not synced with the core system of dnd5e, is used for manage on a display level feature from other module like "Vehicle Cargo Capacity Unit" from the module 'DF QUALITY OF LIFE'.
-- **lightMax:** the weight value for pass from 'unencumbered' to 'encumbered' and back.
-- **mediumMax:** the weight value for pass from 'encumbered' to 'heavily encumbered' and back.
-- **heavyMax:** the weight value for pass from 'heavily encumbered' to 'overburdened' and back.
-- **encumbranceTier:** the number given the current tier applied don the actor
-    - 0 = Unencumbered
-    - 1 = Encumbered
-    - 2 = Heavily Encumbered
-    - 3 = Over Encumbered (Overburdened)
-- **speedDecrease:** the value in units of the decreased movement (this change if the metric system is active or not).
-- **unit:** the label applied to the unit weight, just a visual effect (default is lbs. on metric system is kg.).
-- **encumbrance:** the representation of the standard dnd5e system encumbrance data useful for integration between modules.
-- **inventorySlot:** describe storage capacity—how much can a thing carry without being overwhelmed? One slot holds one small object—a potion bottle, a dagger, a loaf of bread, etc.
-- **minimumBulk:** the calculated minimum bulk fir the current actor
-- **enabledae:** if true it's mean on the actor is applied the management of the active effects of the weight from the module. _NOTE: if you set true this is better to set to false 'enabledwe'_
-- **enabledwe:** if true it's mean on the actor is applied the calculation of the weight from the module.
-- **enabledaebulk:** if true it's mean on the actor is applied the system bulk the management of the active effects of the weight from the module. _NOTE: if you set true this is better to set to false 'enabledwe'_
-- **enabledwebulk:** if true it's mean on the actor is applied the system bulk and the calculation of the weight from the module.
-- **mapItemEncumbrance:** the inner map of the 'modified' item weight value from this module
+- **burrow**, **climb**, **fly**, **swim**, **walk**: the movement values read from `actor.system.attributes.movement`.
+- **totalWeight**: the real total weight, synchronized with the dnd5e system.
+- **totalWeightToDisplay**: the display total weight, not synchronized with the dnd5e system, used by other modules such as the Vehicle Cargo Capacity Unit feature of DF Quality of Life.
+- **lightMax**: the weight value where the actor passes from unencumbered to encumbered and back.
+- **mediumMax**: the weight value where the actor passes from encumbered to heavily encumbered and back.
+- **heavyMax**: the weight value where the actor passes from heavily encumbered to overburdened and back.
+- **encumbranceTier**: the tier currently applied to the actor (0 unencumbered, 1 encumbered, 2 heavily encumbered, 3 over encumbered).
+- **speedDecrease**: the reduced movement value in units, which changes with the metric system setting.
+- **unit**: the label applied to the weight unit, a visual value only (default `lbs.`, `kg.` with the metric system).
+- **encumbrance**: the standard dnd5e encumbrance data, useful for integration between modules.
+- **inventorySlot**: the storage capacity of the actor in inventory slots.
+- **minimumBulk**: the calculated minimum bulk for the actor.
+- **enabledae**: whether the module manages the weight Active Effects on the actor.
+- **enabledwe**: whether the module manages the weight calculation on the actor.
+- **enabledaebulk**: whether the module manages the bulk Active Effects on the actor.
+- **enabledwebulk**: whether the module manages the bulk calculation on the actor.
+- **mapItemEncumbrance**: the internal map of the item weight values modified by this module.
 
-# Settings
+### Hooks
 
-| Name | Hint | Default Value | More Details |
-|:-----|:-----|:-------------:|:-------------|
-|Use Variant Encumbrance with specific type of actor | Use for example the following type of actors (e.g. character, npc, ecc. separate by character ','), remember is case sensitive. | character,vehicle | A list of actor type where the module is enabled, if empty is like disable the module |
-| Fake the metric system calculation, but we using the imperial one | Use this only with the system setting 'Use Metric Weight Units' checked. Because that setting doesn't update the value in lbs. to kg. of the item the calculation is 'visually wrong', with this setting set to true we use the same imperial encumbrance constants, and avoid the problem, but this is a patch not a solution, this is why there it was this module in the past https://github.com/HadaIonut/Foundry-mgl | false | THIS WILL MADE IGNORE THE FOLLOWING MODULE SETTINGS 'Unencumbered Strength Multiplier (Metric System)', 'Encumbered Strength Multiplier (Metric System)' and 'Heavily Encumbered (old Strength Multiplier) (Metric System)' |
-|Unencumbered Strength Multiplier| Multiplier used to calculate maximum carrying weight before being encumbered from the strength ability score.|5||
-|Unencumbered Strength Multiplier (Metric System)| Multiplier used to calculate maximum carrying weight before being encumbered from the strength ability score (Metric System).|2.5||
-|Encumbered Strength Multiplier| Multiplier used to calculate maximum carrying weight before being heavily encumbered from the strength ability score.|10||
-|Encumbered Strength Multiplier (Metric System)| Multiplier used to calculate maximum carrying weight before being heavily encumbered from the strength ability score (Metric System).|5||
-|Heavily Encumbered (old Strength Multiplier)| Multiplier used to calculate maximum carrying weight from the strength ability score.|15||
-|Heavily Encumbered (old Strength Multiplier) (Metric System)| Multiplier used to calculate maximum carrying weight from the strength ability score (Metric System).|7.5||
-|Enable or disable the strength multiplier feature| Enable or disable the strength multiplier feature.|false|I DON'T RECOMMENDED it, this will multiply the carriage value with the configuration strength multiplier value of the system, USUALLY YOU DON'T NEED THIS because the module already do this with the setting "Heavily Encumbered" multiplier|
-|Strength Multiplier| Work only with strength multiplier feature enabled. Multiplier used to calculate maximum carrying weight from the strength ability score.|15|Usually you never need this except for some homebrew rule|
-|Strength Multiplier (Metric System)| Multiplier used to calculate maximum carrying weight from the strength ability score (Metric System).|7.5|Usually you never need this except for some homebrew rule|
-|Variant Encumbrance Speed Penalties| Enable automatic speed penalties from carry weight.|true||
-|Unequipped Item Weight Multiplier| Multiplier for items when not equipped.|1||
-|Equipped Item Weight Multiplier| Multiplier for items when equipped, can be used to reduce effective weight for armour and weapons.|1||
-|Proficient Equipped Item Weight Multiplier| Multiplier for proficient items when equipped, can be used to reduce effective weight for armour and weapons.|1||
-|Currency Per Weight Unit| Define the number of coins required to equal 1 unit of weight.|50||
-|Currency Per Weight Unit (Metric System)| Define the number of coins required to equal 1 unit of weight (Metric System).|110||
-|Vehicle weights Weight Multiplier, lbs in an imperial ton| Vehicle weights are an order of magnitude greater, Multiplier for vehicles.|2000||
-|Vehicle weights Weight Multiplier, kg in a metric ton (Metric System)| Vehicle weights are an order of magnitude greater, Multiplier for vehicles (Metric System).|1000||
-|Variant Encumbrance Size Modifiers| Enable multipliers from creature size.|true||
-|Weight Units| Units displayed in the encumbrance bar (just graphics).|lbs.||
-|Weight Units (Metric System)| Units displayed in the encumbrance bar (just graphics) (Metric System).|kg.||
-|Lightly Encumbered Speed Decrease| The number of speed units subtracted when lightly encumbered, default is 10.|10||
-|Lightly Encumbered Speed Decrease (Metric System)| The number of speed units subtracted when lightly encumbered, default is 3.|3||
-|Encumbered Speed Decrease| The number of speed units subtracted when heavily encumbered, default is 20.|20||
-|Encumbered Speed Decrease (Metric System)| The number of speed units subtracted when heavily encumbered, default is 6.|6||
-|Enable pre check encumbrance tier| I DON'T RECOMMENDED it, but does anyone seem to use this strange rule? If true the add/remove of the AE is launched only when there is a change on the value level of the tier so the refresh is ignored when add/remove/update item|false||
-|Enable/Disable the feature for applying the variant encumbrance active effects for specific actor| If true add on the header sheet of the actor a button visible only to GM for enable/disable the active effects feature, by default the feature is disabled (the flag is false) for performance issues|true||
-|Remove label from buttons on the header character sheet| Remove label from buttons on the header character sheet, Useful for little screen and mobile, by default is true|true||
-|Use standard calculation weight of the dnd5e system| I DON'T RECOMMENDED it, but some people seem to lose their mind for 2s instead of 1s on the calculation weight ???, you will lose all the benefit from the others feature like Equipped, Unequipped, Proficient Equipped, Inventory +, Item container, ecc., but hey !! you got the 1 sec you miss.|false||
-|Use equipped/unequipped feature of the ItemCollection/Item Container module for the backpack| I DON'T RECOMMENDED it, the only difference (only for item container) is \"Item container\" module set 0 if unequipped, the \"variant encumbrance\" get the value from the module setting by default 1 if unequipped, and now i remember the calculation not make sense for some people because there are two behaviour for the equipped and unequipped items if they are item container or standard item. Bags can be unequipped by players or GM, so that their reported weight drops to 0 in your inventory (only bags with a capacity other than 0 can be unequipped)|false|This make sense only with [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection) installed and active|
-|Enable DAE integration|If enabled, this setting will apply the value recovered by the DAE effects to the 'system.attributes.encumbrance.max' and 'system.attributes.capacity.cargo' attributes IF the 'DAE' module is present and active.|true||
-|Do not show customized weight on item sheet | If this setting module is enabled, it will hide the display of any custom data of this module from all non-gm users. By default, the value is true.|true||
-|Replace standard displayed weight value on Actor Sheet|If enabled, this setting will replace the standard weight displayed on the actor inventory list value with the 'modified value' from this module|true||
-|Enable Bulk system|Enable integration with the Bulk System explained here: https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html|false||
-|Weight Units (Bulk System)|Units displayed in the encumbrance bar (just graphics) (Bulk System). Default is 'bulk'|bulk||
-|Encumbered Speed Decrease (Bulk System)|The number of speed units multiply when heavily encumbered (Bulk System), default is '0.5'.|0.5||
-|Automatic apply suggested bulk|WARNING: THIS IS DANGEROUS, IT WILL UPDATE THE BULK DATA ON EVERY ITEM BEEN RENDERED IF THE BULK VALUE IS 0. This is usually save time if you don't want to manually set every item (the advisable way)|false||
-|Currency Per Bulk Unit (Bulk System)|This parameter allows for the weight of coins to be taken into account in the Bulk system. If you do not like it you can disable it by setting it to 0, the default value provided is 100, so the calculation formula will be 'number of coins / 100' for example 'Krazak finds a rotting chest that holds 1,900 assorted copper coins (19 bulk carried)'|100||
-|Remove standard encumbrance bar from the character sheet| If enabled it will hide the standard bar of encumbrance, is useful only for people using the bulk bar and do not want to see two graphic bars|false|
-|Feature: Do Not increase weight by quantity for no ammunition item| This is a homebrew rule, for non-ammunition items don't increase weight by quantity (so 5 potions = 1 item weight for example). ATTENTION: If the module 'Variant Encumbrance' is present and active this feature is disabled by default if the module settings 'Feature: Integration with Variant Encumbrance' is enabled.|false||
-|Feature: Equipped Armor Weight Multiplier|This is a homebrew rule, for equipped Armor types, if the weight is set to -1 is not applied, this will override the setting from _'Equipped Item Weight Multiplier'_. **NOTE:** The specific armor calculation setting _'Feature: Equipped Armor Weight Multiplier for 'XXX Armor'_ will be override this setting ONLY IF THE VALUE IS EQUAL TO 0.|-1||
-| Disable Equipped/Unequipped/Proficient weight management | It only makes sense to enable this setting if you want to disable the equipped/unequiped/proficient based weight management altogether or if you want to use your own code through the hooks provided by this module. | false ||
-|Feature: Equipped Armor Weight Multiplier for 'Clothing Armor'|This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'clothing'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.|0||
-|Feature: Equipped Armor Weight Multiplier for 'Light Armor'|This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'light'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.|0||
-|Feature: Equipped Armor Weight Multiplier for 'Medium Armor'|This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'medium'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.|0||
-|Feature: Equipped Armor Weight Multiplier for 'Heavy Armor'|This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'heavy'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.|0||
-|Feature: Equipped Armor Weight Multiplier for 'Natural Armor'|This is a homebrew rule, and is mostly an upgrade of the existing feature _'Equipped Item Weight Multiplier'_ for equipped armor types **'natural'**, a specific multiplier is applied to the weight value. **NOTE:** This setting is working only with the feature from _'Feature: Equipped Armor Weight Multiplier'_ IS EQUAL TO 0, the value by default the value is 0.|0||
-|Feature: Equipped Container/Backpack Weight Multiplier:|This is a homebrew rule, for equipped container/backpack types, if the weight is set to -1 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'.|-1||
-|Feature: Use STR flat value instead STR MOD, ONLY FOR BULK calculation| This is a homebrew rule, ONLY FOR BULK calculation. Currently there is no way to adjust the maximum bulk for a creature, which is tied to size and STR MOD, now you can use the flat value of force to handle it.|false||
-|Debug|Enable debug messages useful for check issues|false||
+Since version 0.14.X you can add your own code to customize the item weight. The module checks these keys on the options object:
 
-# API
+- `veweight`: the new item weight
+- `bulk`: the new item bulk weight
 
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActorFromId(actorIdOrName:string, ignoreCurrency:boolean) ⇒ <code>EncumbranceData</code>
+**NOTE:** the callback is not an async function.
 
-Calculate the weight on the actor with all the filters applied.
+**NOTE:** `typeOfWeight` indicates the weight type used: `veweight` for the standard weight and `bulk` for the bulk weight.
 
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| actorIdOrName | <code>string</code> | The actor reference by id or name | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActorFromId('Pippo')`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnTokenFromId(tokenIdOrName:string, ignoreCurrency:boolean) ⇒ <code>EncumbranceData</code>
-
-Calculate the weight on the actor with all the filters applied.
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| tokenIdOrName | <code>string</code> | The token reference by id or name | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnTokenFromId('Pippo')`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActor(actor:Actor, ignoreCurrency:boolean):EncumbranceData ⇒ <code>EncumbranceData</code>
-
-Calculate the weight on the actor with all the filters applied.
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| actor | <code>Actor</code> | The actor object | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActor(actor)`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActorFromId(actorIdOrName:string, ignoreCurrency:boolean) ⇒ <code>EncumbranceData</code>
-
-Calculate the bulk on the actor with all the filters applied.
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| actorIdOrName | <code>string</code> | The actor reference by id or name | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActorFromId('Pippo')`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnTokenFromId(tokenIdOrName:string, ignoreCurrency:boolean) ⇒ <code>EncumbranceData</code>
-
-Calculate the bulk on the actor with all the filters applied.
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| tokenIdOrName | <code>string</code> | The token reference by id or name | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnTokenFromId('Pippo')`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActor(actor:Actor, ignoreCurrency:boolean):EncumbranceData ⇒ <code>EncumbranceData</code>
-
-Calculate the bulk on the actor with all the filters applied.
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| actor | <code>Actor</code> | The actor object | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActor(actor)`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.convertLbToBulk(weight: number):number ⇒ <code>number</code>
-
-Convert weight to bulk
-
-**Returns**: <code>EncumbranceData</code> - A EncumbranceData object
-
-| Param | Type | Description | Default |
-| --- | --- | --- | --- |
-| weight | <code>number</code> | The weight | <code>undefined</code> |
-
-**Example**:
-`game.modules.get('variant-encumbrance-dnd5e').api.convertLbToBulk(weight)`
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActorWithItems(actor: Actor, items:Item[], ignoreCurrency = true): EncumbranceData | undefined
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActorWithItems(actor: Actor, items:Item[],ignoreCurrency = true): EncumbranceBulkData | undefined
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateWeightOnActorWithItemsNoInventoryPlus(actor: Actor, items:Item[], ignoreCurrency = true): EncumbranceData | undefined
-
-### game.modules.get('variant-encumbrance-dnd5e').api.calculateBulkOnActorWithItemsNoInventoryPlus(actor: Actor, items:Item[], ignoreCurrency = true): EncumbranceBulkData | undefined
-
-## Models
-
-### EncumbranceData
-
-Here the _EncumbranceData_ structure:
-
-```
-{
-  totalWeight: number,
-  totalWeightToDisplay: number,
-  lightMax: number,
-  mediumMax: number,
-  heavyMax: number,
-  encumbranceTier: number,
-  speedDecrease: number,
-  unit: string,
-  encumbrance:EncumbranceDnd5e;
-}
+```javascript
+Hooks.on("variant-encumbrance-dnd5e.customizeItemWeight", (actor, item, itemWeight, typeOfWeight, options) => {
+    if (typeOfWeight === "veweight") {
+        const newWeight = itemWeight * 2;
+        foundry.utils.setProperty(options, "veweight", newWeight); // the value must be a number or it is ignored
+    }
+    if (typeOfWeight === "bulk") {
+        const newBulk = 1;
+        foundry.utils.setProperty(options, "bulk", newBulk); // the value must be a number or it is ignored
+    }
+});
 ```
 
-### EncumbranceDnd5e
+## Settings
 
-Here the _EncumbranceDataDnd5e_ structure:
+The full list of the 61 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
 
-```
-{
-  value: number;
-  max: number;
-  pct: number;
-  encumbered?: boolean; //Vehicle not have this
-}
-```
+| Setting                                                           | Key                                    | Default             | Description                                                                                                            |
+| ----------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Enabled                                                           | `enabled`                              | `true`              | Enables the variant encumbrance feature. Disable it when you want the bulk system only.                                |
+| Use Variant Encumbrance with specific type of actor               | `useVarianEncumbranceWithSpecificType` | `character,vehicle` | Comma separated, case sensitive list of actor types handled by the module. An empty value disables the module.         |
+| Fake the metric system calculation, but we using the imperial one | `fakeMetricSystem`                     | `false`             | Uses the imperial constants when the dnd5e metric weight units setting is enabled without converting the item weights. |
+| Unencumbered Strength Multiplier                                  | `lightMultiplier`                      | `5`                 | Weight multiplier before being encumbered.                                                                             |
+| Encumbered Strength Multiplier                                    | `mediumMultiplier`                     | `10`                | Weight multiplier before being heavily encumbered.                                                                     |
+| Heavily Encumbered (old Strength Multiplier)                      | `heavyMultiplier`                      | `15`                | Weight multiplier for the maximum carrying capacity.                                                                   |
+| Variant Encumbrance Speed Penalties                               | `useVariantEncumbrance`                | `true`              | Applies the automatic speed penalties from the carry weight.                                                           |
+| Enable Bulk System                                                | `enableBulkSystem`                     | `false`             | Enables the bulk inventory system.                                                                                     |
+| Unequipped Item Weight Multiplier                                 | `unequippedMultiplier`                 | `1`                 | Weight multiplier for items that are not equipped.                                                                     |
+| Equipped Item Weight Multiplier                                   | `equippedMultiplier`                   | `1`                 | Weight multiplier for equipped items.                                                                                  |
+| Proficient Equipped Item Weight Multiplier                        | `profEquippedMultiplier`               | `1`                 | Weight multiplier for proficient equipped items.                                                                       |
+| Enable currency Per Weight Unit                                   | `enableCurrencyWeight`                 | `true`              | Adds the weight of the carried currency to the total.                                                                  |
+| Currency Per Weight Unit                                          | `currencyWeight`                       | `50`                | Number of coins required to equal one unit of weight.                                                                  |
 
-### EncumbranceBulkData
+## API
 
-Here the _EncumbranceBulkData_ structure extends _EncumbranceData_:
+Macros and other modules can use the public API after the Foundry `init` hook. The full reference, including the encumbrance and bulk calculation methods, is in the [module API guide](wiki/api/api.md).
 
-```
-{
-  totalWeight: number,
-  totalWeightToDisplay: number,
-  lightMax: number,
-  mediumMax: number,
-  heavyMax: number,
-  encumbranceTier: number,
-  speedDecrease: number,
-  unit: string,
-  encumbrance:EncumbranceDnd5e;
-  inventorySlot: number;
-  minimumBulk: number;
-}
+```javascript
+const api = game.modules.get("variant-encumbrance-dnd5e").api;
+await api.whenReady;
+const encumbrance = api.calculateWeightOnActorFromId("Valiant");
+console.log(encumbrance);
 ```
 
-# Build
+## Installation
 
-## Install all packages
+It is always easiest to install modules from the in-game add-on browser.
 
-```bash
-npm install
-```
+To install this module manually:
 
-### dev
+1. Inside the Foundry "Configuration and Setup" screen, click "Add-on Modules".
+2. Click "Install Module".
+3. In the "Manifest URL" field, paste the following URL:
 
-`dev` will let you develop you own code with hot reloading on the browser
+    `https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/releases/latest/download/module.json`
 
-```bash
-npm run dev
-```
+4. Click "Install" and wait for the installation to complete.
+5. Enable the module in game using the "Manage Module" button.
 
-### build
+### Requirements and dependencies
 
-`build` will build and set up a symlink between `dist` and your `dataPath`.
+| Dependency                                                                        | Type        | Notes                                                                                                                      |
+| --------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Foundry Virtual Tabletop 14                                                       | Required    | Verified on Foundry 14.                                                                                                    |
+| D&D 5th Edition system 6.1.2 or later                                             | Required    | The module reads the dnd5e encumbrance and inventory data.                                                                 |
+| [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                          | Required    | Declared as a module dependency; wraps the core methods used by the weight bar and sheet buttons.                          |
+| [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/) | Recommended | Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.   |
+| [midi-qol](https://gitlab.com/tposney/midi-qol)                                   | Optional    | Not declared as a dependency. When it is active, the module applies the advantage and disadvantage variations of the rule. |
+| [DF Quality of Life](https://github.com/flamewave000/dragonflagon-fvtt)           | Conflict    | The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.                                 |
 
-```bash
-npm run build
-```
+The module no longer requires socketlib: the template socket service provides the `game.modules.get("variant-encumbrance-dnd5e").socket` alias and the optional `api.socket.compat` interface described in the [socketlib migration guide](wiki/socketlib-migration.md).
 
-### build:watch
+## Compatibility
 
-`build:watch` will build and watch for changes, rebuilding automatically.
+### Character sheets
 
-```bash
-npm run build:watch
-```
+- D&D 5e default character sheet.
+- [Sky's Alternate 5th Edition Dungeons & Dragons Sheet](https://github.com/Sky-Captain-13/foundry/tree/master/alt5e): seems to work.
+- [Tidy5e Sheet](https://github.com/sdenec/tidy5e-sheet): seems to work.
+- [Compact DnDBeyond-like 5e Character Sheet](https://github.com/ElfFriend-DnD/foundryvtt-compactBeyond5eSheet): the Active Effects work, there is no visual bar and the weight values are synchronized with the system core.
+- [DNDBeyond Character Sheet for 5E](https://github.com/jopeek/fvtt-dndbeyond-character-sheet): the Active Effects work, there is no visual bar and the weight values are synchronized with the system core.
 
-### prettier-format
+### Other modules
 
-`prettier-format` launch the prettier plugin based on the configuration [here](./.prettierrc)
+- [Inventory +](https://github.com/p4535992/inventory-plus)
+- [Dynamic Active Effects](https://gitlab.com/tposney/dae)
+- [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/)
+- [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection)
+- [DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit feature](https://github.com/flamewave000/dragonflagon-fvtt/blob/master/df-qol/README.md#vehicle-cargo-capacity-unit)
+- [Backpack Manager](https://github.com/krbz999/backpack-manager)
 
-```bash
-npm run-script prettier-format
-```
+**It is highly recommended to prefer [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection) over [Inventory +](https://github.com/p4535992/inventory-plus).**
 
-### lint
+## Known issues
 
-`lint` launch the eslint process based on the configuration [here](./.eslintrc.json)
+- Because the module rechecks and refreshes the flags every time an item with weight is inserted, updated, deleted or edited, an attentive player may notice a slowdown on large inventories.
+- Some character sheets are not supported; open an issue and a fix will be attempted.
+- The module is not fully synchronized with DAE in favour of the standard Active Effects mechanism, although DAE can still be used on the Active Effects.
+- The vehicle sheet has not been fully tested; feedback is welcome.
 
-```bash
-npm run-script lint
-```
+## Documentation
 
-### lint:fix
-
-`lint:fix` launch the eslint process with the fix argument
-
-```bash
-npm run-script lint:fix
-```
-
-## [Changelog](./changelog.md)
+| Guide                                              | What it covers                                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Documentation index](wiki/README.md)              | All project guides                                                                        |
+| [Settings reference](wiki/settings.md)             | Every registered setting with key, default and description                                |
+| [Module API](wiki/api/api.md)                      | Public methods, readiness, remote calls and integration examples                          |
+| [Runtime](wiki/runtime.md)                         | Lifecycle, settings, public API, optional wrappers and Foundry smoke tests                |
+| [Configuration](wiki/configuration.md)             | Module metadata, local Foundry configuration, build settings and project conventions      |
+| [Development](wiki/development.md)                 | Source and output layout, development builds, linking, the local launcher and compendiums |
+| [Releasing](wiki/releasing.md)                     | Changelog preparation, exact-tag artifacts, release descriptions and installation         |
+| [Upstream](wiki/upstream.md)                       | Checking for changes in the template used to create the module                            |
+| [Verification](wiki/verification.md)               | Automated release checks and Foundry runtime validation requirements                      |
+| [Socketlib migration](wiki/socketlib-migration.md) | The optional `api.socket.compat` interface and the native socket service                  |
 
 ## Issues
 
-Any issues, bugs, or feature requests are always welcome to be reported directly to the [Issue Tracker](https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues ), or using the [Bug Reporter Module](https://foundryvtt.com/packages/bug-reporter/).
+Any issues, bugs or feature requests can be raised on the [issues page](https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues) of the GitHub repository.
 
 ## License
 
-This package is under an [MIT license](LICENSE) and the [Foundry Virtual Tabletop Limited License Agreement for module development](https://foundryvtt.com/article/license/).
+This package is licensed under the [MIT license](LICENSE).
+
+The module is a rework of [Variant Encumbrance](https://github.com/IHaveThatPower/variant-encumbrance-dnd5e) by IHaveThatPower, with contributions from Vanir and 47Y, and it keeps the original MIT license. The build, socket and documentation infrastructure comes from [foundryvtt-module-template](https://github.com/p4535992/foundryvtt-module-template). Third-party notices are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Acknowledgements
 
-Bootstrapped with League of Extraordinary FoundryVTT Developers  [foundry-vtt-types](https://github.com/League-of-Foundry-Developers/foundry-vtt-types).
-
-Mad props to the 'League of Extraordinary FoundryVTT Developers' community which helped me figure out a lot.
+- [IHaveThatPower](https://github.com/IHaveThatPower/variant-encumbrance-dnd5e) for the original Variant Encumbrance module.
+- [Eruestani](https://github.com/Eruestani) for the character size and Powerful Build feature.
+- [Giffyglyph](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html) for the active inventory bulk rules.
+- [Pin Cushion](https://github.com/p4535992/foundryvtt-pin-cushion) and [foundryvtt-module-template](https://github.com/p4535992/foundryvtt-module-template) for the project conventions.

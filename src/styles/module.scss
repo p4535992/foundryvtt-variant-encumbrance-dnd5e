@@ -1,0 +1,182 @@
+.#{$module-id} {
+    .module-settings {
+        display: grid;
+        gap: 1rem;
+        padding: 1.25rem;
+    }
+
+    .module-settings__header {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+
+        h2 {
+            margin: 0;
+            border: 0;
+        }
+    }
+
+    .module-settings__icon {
+        flex: 0 0 auto;
+        border: 0;
+    }
+
+    .module-settings__eyebrow {
+        margin: 0 0 0.3rem;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        opacity: 0.7;
+    }
+
+    .module-settings__description {
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .module-settings__setting {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid var(--color-border-light-primary, #8a789b);
+        border-radius: 0.4rem;
+        padding: 0.8rem;
+    }
+
+    .module-settings__footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+}
+
+/* Encumbrance and bulk indicators on the dnd5e actor sheets. */
+
+.encumbrance {
+    margin-top: 18px !important;
+}
+
+.encumbrance-label,
+.encumbrance > label {
+    margin: auto !important;
+    width: 100% !important;
+    text-align: center !important;
+    top: -15px !important;
+    color: inherit !important;
+    text-shadow: none !important;
+}
+
+.VELabel {
+    bottom: -18px;
+    display: block;
+    position: absolute;
+}
+
+.VESpeed {
+    width: 100% !important;
+    text-align: right !important;
+}
+
+.DnDSpeed {
+    width: inherit !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+.encumbrance-breakpoint-label,
+.encumbrance-breakpoint-label-variant,
+.encumbrance-breakpoint-label-bulk {
+    font-style: normal !important;
+    bottom: -22px;
+    width: 100px;
+    left: -50px;
+    text-align: center;
+}
+
+.encumbrance-bar,
+.dnd5e dnd5e-inventory .capacity::after,
+.dnd5e dnd5e-inventory .encumbrance::after {
+    background: #6eb313 !important;
+}
+
+.encumbrance-bar.medium,
+.dnd5e dnd5e-inventory .capacity.medium::after,
+.dnd5e dnd5e-inventory .encumbrance.medium::after {
+    background: #ea7e20 !important;
+}
+
+.encumbrance-bar.heavy,
+.dnd5e dnd5e-inventory .capacity.heavy::after,
+.dnd5e dnd5e-inventory .encumbrance.heavy::after {
+    background: #e40000 !important;
+}
+
+.encumbrance-bar.max,
+.dnd5e dnd5e-inventory .capacity.max::after,
+.dnd5e dnd5e-inventory .encumbrance.max::after {
+    background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
+}
+
+.enable-disable-variant-encumbrance .fa-weight-hanging {
+    color: crimson;
+    text-shadow: 0 0 8px crimson;
+}
+
+.enable-disable-variant-encumbrance .fa-balance-scale-right {
+    color: orange;
+    text-shadow: 0 0 8px orange;
+}
+
+.enable-disable-variant-encumbrance .fa-feather {
+    color: lightgreen;
+    text-shadow: 0 0 8px lightgreen;
+}
+
+/* Bulk indicators on the dnd5e actor sheets. */
+
+.encumbrance-bulk {
+    margin-bottom: 16px !important;
+}
+
+.encumbrance-bar-bulk {
+    background: #6eb313 !important;
+}
+
+.encumbrance-bar-bulk.medium {
+    background: #ea7e20 !important;
+}
+
+.encumbrance-bar-bulk.heavy {
+    background: #e40000 !important;
+}
+
+.encumbrance-bar-bulk.max {
+    background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
+}
+
+.enable-disable-variant-encumbrance-bulk .fa-bold {
+    color: #f6ff33;
+    text-shadow: 0 0 8px #f6ff33;
+}
+
+.enable-disable-variant-encumbrance-bulk .fa-balance-scale-left {
+    color: #ffe033;
+    text-shadow: 0 0 8px #ffe033;
+}
+
+.enable-disable-variant-encumbrance-bulk .fa-feather-alt {
+    color: #beff33;
+    text-shadow: 0 0 8px #beff33;
+}
+
+/* Bulk column borrowed from the dnd5e system inventory list. */
+
+.dnd5e.sheet.actor .inventory-list .item-bulk {
+    flex: 0 0 60px;
+    border-left: 1px solid #c9c7b8;
+    border-right: 1px solid #c9c7b8;
+}

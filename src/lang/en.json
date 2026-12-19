@@ -1,0 +1,369 @@
+{
+  "variant-encumbrance-dnd5e": {
+    "setting": {
+      "enabled": {
+        "name": "Enabled",
+        "hint": "Enable/Disable the variant encumbrance feature. Usually you disable this if you just want the Bulk System solution."
+      },
+      "useVarianEncumbranceWithSpecificType": {
+        "name": "Use Variant Encumbrance with specific type of actor",
+        "hint": "Use for example the following type of actors (e.g. character, npc, ecc. separate by character ','), remember is case sensitive"
+      },
+      "fakeMetricSystem": {
+        "name": "Fake the metric system calculation, but we using the imperial one",
+        "hint": "Use this only with the system setting 'Use Metric Weight Units' checked. Because that settig doesn't update the value in lbs. to kg. of the item the calculation is 'visually wrong', with this setting set to true we use the same imperial encumbrance costants, and avoid the problem, but this is a patch not a solution, this is why there it was this module in the past https://github.com/HadaIonut/Foundry-mgl"
+      },
+      "useStrengthMultiplier": {
+        "name": "Enable or disable the strength multiplier feature",
+        "hint": "I DON'T RECOMMENDED it, this will multiply the carriage value with the configuration strength multiplier value of the system, USUALLY YOU DON'T NEED THIS because the module already do this with the setting \"Heavily Encumbered\" multiplier"
+      },
+      "strengthMultiplier": {
+        "name": "Strength Multiplier",
+        "hint": "Work only with strength multiplier feature enabled. Multiplier used to calculate maximum carrying weight from the strength ability score."
+      },
+      "strengthMultiplierMetric": {
+        "name": "Strength Multiplier (Metric System)",
+        "hint": "Multiplier used to calculate maximum carrying weight from the strength ability score (Metric System)."
+      },
+      "useVariantEncumbrance": {
+        "name": "Variant Encumbrance Speed Penalties",
+        "hint": "Enable automatic speed penalties from carry weight."
+      },
+      "unequippedMultiplier": {
+        "name": "Unequipped Item Weight Multiplier",
+        "hint": "Multiplier for items when not equipped."
+      },
+      "equippedMultiplier": {
+        "name": "Equipped Item Weight Multiplier",
+        "hint": "Multiplier for items when equipped, can be used to reduce effective weight for armour and weapons."
+      },
+      "profEquippedMultiplier": {
+        "name": "Proficient Equipped Item Weight Multiplier",
+        "hint": "Multiplier for proficient items when equipped, can be used to reduce effective weight for armour and weapons. NOTE: The item MUST BE EQUIPPED."
+      },
+      "enableCurrencyWeight": {
+        "name": "Enable currency Per Weight Unit",
+        "hint": "If enabled it will add the weight of the currency to the total."
+      },
+      "currencyWeight": {
+        "name": "Currency Per Weight Unit",
+        "hint": "Define the number of coins required to equal 1 unit of weight."
+      },
+      "currencyWeightMetric": {
+        "name": "Currency Per Weight Unit (Metric System)",
+        "hint": "Define the number of coins required to equal 1 unit of weight (Metric System)."
+      },
+      "vehicleWeightMultiplier": {
+        "name": "Vehicle weights Weight Multiplier, lbs in an imperial ton",
+        "hint": "Vehicle weights are an order of magnitude greater, Multiplier for vehicles."
+      },
+      "vehicleWeightMultiplierMetric": {
+        "name": "Vehicle weights Weight Multiplier, kg in a metric ton (Metric System)",
+        "hint": "Vehicle weights are an order of magnitude greater, Multiplier for vehicles (Metric System)."
+      },
+      "lightMultiplier": {
+        "name": "Unencumbered Strength Multiplier",
+        "hint": "Multiplier used to calculate maximum carrying weight before being encumbered from the strength ability score."
+      },
+      "lightMultiplierMetric": {
+        "name": "Unencumbered Strength Multiplier (Metric System)",
+        "hint": "Multiplier used to calculate maximum carrying weight before being encumbered from the strength ability score (Metric System)."
+      },
+      "mediumMultiplier": {
+        "name": "Encumbered Strength Multiplier",
+        "hint": "Multiplier used to calculate maximum carrying weight before being heavily encumbered from the strength ability score."
+      },
+      "mediumMultiplierMetric": {
+        "name": "Encumbered Strength Multiplier (Metric System)",
+        "hint": "Multiplier used to calculate maximum carrying weight before being heavily encumbered from the strength ability score (Metric System)."
+      },
+      "heavyMultiplier": {
+        "name": "Heavily Encumbered (old Strength Multiplier)",
+        "hint": "Multiplier used to calculate maximum carrying weight from the strength ability score."
+      },
+      "heavyMultiplierMetric": {
+        "name": "Heavily Encumbered (old Strength Multiplier) (Metric System)",
+        "hint": "Multiplier used to calculate maximum carrying weight from the strength ability score (Metric System)."
+      },
+      "sizeMultipliers": {
+        "name": "Variant Encumbrance Size Modifiers",
+        "hint": "Enable multipliers from creature size."
+      },
+      "units": {
+        "name": "Weight Units",
+        "hint": "Units displayed in the encumbrance bar (just graphics).Default is 'lbs.'"
+      },
+      "unitsMetric": {
+        "name": "Weight Units (Metric System)",
+        "hint": "Units displayed in the encumbrance bar (just graphics) (Metric System). Default is 'kg'"
+      },
+      "lightWeightDecrease": {
+        "name": "Lightly Encumbered Speed Decrease",
+        "hint": "The number of speed units subtracted when lightly encumbered, default is '10'."
+      },
+      "lightWeightDecreaseMetric": {
+        "name": "Lightly Encumbered Speed Decrease (Metric System)",
+        "hint": "The number of speed units subtracted when lightly encumbered, default is '3'."
+      },
+      "heavyWeightDecrease": {
+        "name": "Encumbered Speed Decrease",
+        "hint": "The number of speed units subtracted when heavily encumbered, default is '20'."
+      },
+      "heavyWeightDecreaseMetric": {
+        "name": "Encumbered Speed Decrease (Metric System)",
+        "hint": "The number of speed units subtracted when heavily encumbered, default is '6'."
+      },
+      "enablePreCheckEncumbranceTier": {
+        "name": "Enable pre check encumbrance tier",
+        "hint": "I DON'T RECOMMENDED it, but does anyone seem to use this strange rule? If true the add/remove of the AE is launched only when there is a change on the value level of the tier so the refresh is ignored when add/remove/update item"
+      },
+      "enableVarianEncumbranceOnSpecificActor": {
+        "name": "Enable/Disable the feature for applying the variant encumbrance active effects for specific actor",
+        "hint": "If true add on the header sheet of the actor a button visible only to GM for enable/disable the active effects feature, by default the feature is disabled (the flag is false) for performance issues"
+      },
+      "removeLabelButtonsSheetHeader": {
+        "name": "Remove label from buttons on the header character sheet",
+        "hint": "Remove label from buttons on the header character sheet, Useful for little screen and mobile, by default is true"
+      },
+      "useStandardWeightCalculation": {
+        "name": "Use standard calculation weight of the dnd5e system",
+        "hint": "I DON'T RECOMMENDED it, but some people seem to lose their mind for 2s instead of 1s on the calculation weight ???, you will lose all the benefit from the others feature like Equipped, Unequipped, Proficient Equipped, Inventory +, Item container, ecc., but hey !! you got the 1 sec you miss.."
+      },
+      "useEquippedUnequippedItemCollectionFeature": {
+        "name": "Use equipped/unequipped feature of the ItemCollection/Item Container module for the backpack",
+        "hint": "I DON'T RECOMMENDED it, the only difference (only for item container) is \"Item container\" module set 0 if unequipped, the \"variant encumbrance\" get the value from the module setting by default 1 if unequipped, and now i remember the calculation not make sense for some people because there are two behaviour for the equipped and unequipped items if they are item container or standard item. Bags can be unequipped by players or GM, so that their reported weight drops to 0 in your inventory (only bags with a capacity other than 0 can be unequipped)"
+      },
+      "enableDAEIntegration": {
+        "name": "Enable DAE integration",
+        "hint": "If enabled, this setting will apply the value recovered by the DAE effects to the 'system.attributes.encumbrance.max' and 'system.attributes.capacity.cargo' attributes IF the 'DAE' module is present and active."
+      },
+      "doNotShowCustomizedWeightOnItemSheet": {
+        "name": "Do not show customized weight on item sheet",
+        "hint": "If this setting module is enabled, it will hide the display of any custom data of this module from all non-gm users. By default, the value is true."
+      },
+      "replaceStandardWeightValue": {
+        "name": "Replace standard displayed weight value on Actor Sheet",
+        "hint": "If enabled, this setting will replace the standard weight displayed on the actor inventory list value with the 'modified value' from this module"
+      },
+      "enableBulkSystem": {
+        "name": "Enable Bulk system",
+        "hint": "Enable integration with the Bulk System explained here: https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html"
+      },
+      "unitsBulk": {
+        "name": "Weight Units (Bulk System)",
+        "hint": "Units displayed in the encumbrance bar (just graphics) (Bulk System). Default is 'bulk'"
+      },
+      "heavyWeightDecreaseBulk": {
+        "name": "Encumbered Speed Decrease (Bulk System)",
+        "hint": "The number of speed units multiply when heavily encumbered (Bulk System), default is '0.5'."
+      },
+      "automaticApplySuggestedBulk": {
+        "name": "Automatic apply suggested bulk (Bulk System)",
+        "hint": "WARNING: THIS IS DANGEROUS, IT WILL UPDATE THE BULK DATA ON EVERY ITEM BEEN RENDERED IF THE BULK VALUE IS 0. This is usually save time if you don't want to manually set every item (the advisable way)"
+      },
+      "currencyWeightBulk": {
+        "name": "Currency Per Bulk Unit (Bulk System)",
+        "hint": "This parameter allows for the weight of coins to be taken into account in the Bulk system. If you do not like it you can disable it by setting it to 0, the default value provided is 100, so the calculation formula will be 'number of coins / 100' for example 'Krazak finds a rotting chest that holds 1,900 assorted copper coins (19 bulk carried)'"
+      },
+      "hideStandardEncumbranceBar": {
+        "name": "Remove standard encumbrance bar from the character sheet",
+        "hint": "If enabled it will hide the standard bar of encumbrance, is useful only for people using the bulk bar and do not want to see two graphic bars"
+      },
+      "hideStandardWeightUnits": {
+        "name": "Remove standard weight units from the character sheet",
+        "hint": "If enabled it will 'try' to hide the standard weight unit, is useful only for people using the bulk units."
+      },
+      "reset": {
+        "name": "Reset settings to default",
+        "label": "Reset Settings To Default",
+        "hint": "This will reset all of the settings of back to the active game system's default."
+      },
+      "debug": {
+        "name": "Enable debugging",
+        "label": "Prints debug messages to the console",
+        "hint": " "
+      },
+      "vehicleUnit": {
+        "name": "Enable Unit of weight for Vehicles",
+        "hint": "Enables ability to change the base unit for weight used by vehicles"
+      },
+      "disableEquippedUnequippedProficientWeightManagement": {
+        "name": "Disable Equipped/Unequipped/Proficient weight management",
+        "hint": "It only makes sense to enable this setting if you want to disable the equipped/unequiped/proficient based weight management altogether or if you want to use your own code through the hooks provided by this module."
+      },
+      "doNotIncreaseWeightByQuantityForNoAmmunition": {
+        "name": "Feature: Do Not increase weight by quantity for no ammunition item",
+        "hint": "This is a homebrew rule, for non-ammunition items don't increase weight by quantity (so 5 potions = 1 item weight for example)"
+      },
+      "doNotApplyWeightForEquippedArmor": {
+        "name": "Feature: Do Not apply weight for equipped armor item",
+        "hint": "This is a homebrew rule, for equipped armor types (clothing, light, medium, heavy, natural), if the weight is set to 0 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'. NOTE: The specific armor calculation setting 'Feature: Equipped Armor Weight Multiplier for 'XXX Armor' will be override this setting."
+      },
+      "applyWeightMultiplierForEquippedArmor": {
+        "name": "Feature: Equipped Armor Weight Multiplier",
+        "hint": "This is a homebrew rule, for equipped Armor types, if the weight is set to -1 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'. NOTE: The specific armor calculation setting 'Feature: Equipped Armor Weight Multiplier for 'XXX Armor' will be override this setting ONLY IF THE VALUE IS EQUAL TO 0."
+      },
+      "applyWeightMultiplierForEquippedArmorClothing": {
+        "name": "Feature: Equipped Armor Weight Multiplier for 'Clothing Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Equipped Item Weight Multiplier' for equipped armor types 'clothing', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Equipped Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForEquippedArmorLight": {
+        "name": "Feature: Equipped Armor Weight Multiplier for 'Light Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Equipped Item Weight Multiplier' for equipped armor types 'light', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Equipped Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForEquippedArmorMedium": {
+        "name": "Feature: Equipped Armor Weight Multiplier for 'Medium Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Equipped Item Weight Multiplier' for equipped armor types 'medium', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Equipped Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForEquippedArmorHeavy": {
+        "name": "Feature: Equipped Armor Weight Multiplier for 'Heavy Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Equipped Item Weight Multiplier' for equipped armor types 'heavy', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Equipped Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForEquippedArmorNatural": {
+        "name": "Feature: Equipped Armor Weight Multiplier for 'Natural Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Equipped Item Weight Multiplier' for equipped armor types 'natural', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Equipped Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForProficientArmor": {
+        "name": "Feature: Proficient Armor Weight Multiplier",
+        "hint": "This is a homebrew rule, for proficient Armor types, if the weight is set to -1 is not applied, this will override the setting from 'Proficient Equipped Item Weight Multiplier'. NOTE: The item MUST BE EQUIPPED."
+      },
+      "applyWeightMultiplierForProficientArmorClothing": {
+        "name": "Feature: Proficient Armor Weight Multiplier for 'Clothing Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Proficient Equipped Item Weight Multiplier' for proficient armor types 'clothing', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Proficient Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForProficientArmorLight": {
+        "name": "Feature: Proficient Armor Weight Multiplier for 'Light Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Proficient Equipped Item Weight Multiplier' for proficient armor types 'light', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Proficient Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForProficientArmorMedium": {
+        "name": "Feature: Proficient Armor Weight Multiplier for 'Medium Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Proficient Equipped Item Weight Multiplier' for proficient armor types 'medium', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Proficient Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForProficientArmorHeavy": {
+        "name": "Feature: Proficient Armor Weight Multiplier for 'Heavy Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Proficient Equipped Item Weight Multiplier' for proficient armor types 'heavy', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Proficient Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForProficientArmorNatural": {
+        "name": "Feature: Proficient Armor Weight Multiplier for 'Natural Armor'",
+        "hint": "This is a homebrew rule, and is mostly an upgrade of the existing feature 'Proficient Equipped Item Weight Multiplier' for proficient armor types 'natural', a specific multiplier is applied to the weight value. NOTE: This setting is working only with the feature from 'Feature: Proficient Armor Weight Multiplier' IS EQUAL TO 0, the value by default the value is 0."
+      },
+      "applyWeightMultiplierForEquippedContainer": {
+        "name": "Feature: Equipped Container/Backpack Weight Multiplier",
+        "hint": "This is a homebrew rule, for equipped container/backpack types, if the weight is set to -1 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'."
+      },
+      "applyWeightMultiplierForEquippedWeapon": {
+        "name": "Feature: Equipped Weapon Weight Multiplier",
+        "hint": "This is a homebrew rule, for equipped Weapon types, if the weight is set to -1 is not applied, this will override the setting from 'Equipped Item Weight Multiplier'."
+      },
+      "applyWeightMultiplierForProficientWeapon": {
+        "name": "Feature: Proficient Weapon Weight Multiplier",
+        "hint": "This is a homebrew rule, for proficient Weapon types, if the weight is set to -1 is not applied, this will override the setting from 'Proficient Equipped Item Weight Multiplier'. NOTE: The item MUST BE EQUIPPED."
+      },
+      "useStrValueInsteadStrModOnBulk": {
+        "name": "Feature: Use STR flat value instead STR MOD on Bulk",
+        "hint": "This is a homebrew rule, ONLY FOR BULK calculation. Currently there is no way to adjust the maximum bulk for a creature, which is tied to size and STR MOD, now you can use the flat value of force to handle it."
+      }
+    },
+    "dialogs": {
+      "resetsettings": {
+        "title": "Reset Module Settings",
+        "content": "Are you sure you want to reset all of the module settings to the current system's defaults? <strong>THIS CANNOT BE UNDONE!</strong>",
+        "confirm": "Reset Module Settings",
+        "cancel": "Cancel"
+      }
+    },
+    "effect": {
+      "name": {
+        "unencumbered": "Unencumbered",
+        "encumbered": "Encumbered",
+        "heavily_encumbered": "Heavily Encumbered",
+        "overburdened": "Overburdened"
+      },
+      "description": {
+        "unencumbered": "",
+        "encumbered": "Lowers movement by 10 ft.",
+        "heavily_encumbered": "Lowers movement by 20 ft., disadvantage on all attack rolls, and disadvantage on strength, dexterity, and constitution saves",
+        "overburdened": "Lowers movement to 0 ft., disadvantage on all attack rolls, and disadvantage on strength, dexterity, and constitution saves"
+      }
+    },
+    "label": {
+      "disableVEAndWEOnSpecificActor": "Disabled VE+WE",
+      "enableWEOnSpecificActor": "Enabled WE",
+      "disableVEOnSpecificActor": "Disabled VE",
+      "enableVEAndWEOnSpecificActor": "Enabled VE+WE",
+      "disableVEAndWEBulkOnSpecificActor": "Disabled Bulk VE+WE",
+      "enableWEBulkOnSpecificActor": "Enabled Bulk WE",
+      "disableVEBulkOnSpecificActor": "Disabled Bulk VE",
+      "enableVEAndWEBulkOnSpecificActor": "Enabled Bulk VE+WE",
+      "units_LongTon": "Long Ton (2240 lb.)",
+      "units_ShortTon": "Short Ton (2000 lb.)",
+      "units_Pounds": "Pounds (1 lb.)",
+      "convertTitle": "Convert Cargo Capacity",
+      "convertContent": "Would you like to convert the current cargo capacity from '{{OLD}}' to '{{NEW}}'?",
+      "veweight": {
+        "VEWeight": "VE Weight",
+        "VEWeightSuggestion": "This is the modified weight from the VE module"
+      },
+      "bulk": {
+        "VEBulk": "Bulk Weight",
+        "ItemContainerCapacityBulk": "Bulk",
+        "Bulk": "Bulk",
+        "suggestedValue": "Suggested Bulk value: {suggestedBulkWeight}",
+        "category": {
+          "tiny": {
+            "description": "Smaller than the palm of your hand. You can hold many of these in one hand. A negligible or trivial weight."
+          },
+          "small": {
+            "description": "Up to a handspan / 9 inches. Can be held comfortably with one hand. Up to 2 lbs. The weight of a loaf of bread or a bag of sugar."
+          },
+          "medium": {
+            "description": "Up to an arms-length / 2 feet long. Can be held with one hand. Up to 5 lbs. About as heavy as a few big bags of sugar."
+          },
+          "large": {
+            "description": "Longer than an arm. Usually can be held with one hand, but us most comfortable with two. Up to 10 lbs. About as heavy as a cat or a sack of potatoes."
+          },
+          "x-large": {
+            "description": "Longer than the height of an average person. Requires two hands to hold. Up to 35 lbs. About a quarter of the weight of an average person."
+          },
+          "xx-large": {
+            "description": "Longer than the height of two people. Requires two hands to hold. Up to 70 lbs. About half as heavy as an average person."
+          }
+        }
+      }
+    },
+    "config": {
+      "name": "Weight Unit",
+      "hint": "Unit of measurement to be used for weight calculation."
+    },
+    "Settings": {
+      "ReportIssue": "Report an issue",
+      "Debug": {
+        "Name": "Enable debug logging",
+        "Hint": "Write additional module messages to this browser's console. Foundry's global hook debugging is unchanged."
+      },
+      "Reset": {
+        "Name": "Restore defaults",
+        "Label": "Reset settings to default",
+        "Confirm": "Reset settings",
+        "Cancel": "Cancel",
+        "Prompt": "Restore this module’s visible settings to their defaults? World settings affect everyone. Personal settings apply to your user or browser. Save other pending edits before continuing."
+      }
+    },
+    "Application": {
+      "Title": "Module settings",
+      "Description": "Manage this module's diagnostics for your current client.",
+      "DebugLabel": "Debug logging",
+      "Enabled": "Enabled",
+      "Disabled": "Disabled",
+      "EnableDebug": "Enable debug logging",
+      "DisableDebug": "Disable debug logging",
+      "Note": "Saved for this client."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "This module is using its basic libWrapper fallback. Enable the libWrapper module to improve compatibility with other modules."
+    },
+    "Errors": {
+      "Operation": "{operation} failed. See the browser console for details."
+    }
+  }
+}

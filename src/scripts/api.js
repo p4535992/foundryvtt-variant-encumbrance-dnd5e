@@ -1,211 +1,198 @@
-import { VariantEncumbranceImpl } from "./VariantEncumbranceImpl.js";
-import CONSTANTS from "./constants.js";
-// import Effect from "./effects/effect.js";
-import { checkBulkCategory, isStringEquals } from "./lib/lib.js";
-import { VariantEncumbranceBulkImpl } from "./VariantEncumbranceBulkImpl.js";
-import { invPlusActive } from "./main.js";
-import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers";
-import Logger from "./lib/Logger";
-import { RetrieveHelpers } from "./lib/retrieve-helpers.js";
+/**
+ * Expose the client API and track its initialization.
+ * @module
+ */
 
-const API = {
-    async calculateWeightOnActorFromIdArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateWeightOnActorFromIdArr | inAttributes must be of type array");
-        }
-        const [actorIdOrName] = inAttributes;
-        return this.calculateWeightOnActorFromId(actorIdOrName);
-    },
+/** @import { LifecycleStatus, ModuleStatus, SettingsView } from "./types.js" */
 
-    calculateWeightOnActorFromId(actorIdOrName) {
-        const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
-        return this.calculateWeightOnActor(actor);
-    },
+import { getModuleVersion, MODULE_ID, MODULE_TITLE } from "./constants.js";
+import { EncumbranceApi } from "./api-encumbrance.js";
+import { moduleSocket } from "./socket/module-socket.js";
 
-    async calculateWeightOnTokenFromIdArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateWeightOnTokenFromIdArr | inAttributes must be of type array");
-        }
-        const [tokenIdOrName] = inAttributes;
-        return this.calculateWeightOnTokenFromId(tokenIdOrName);
-    },
+/**
+ * Expose module readiness, configuration, the query service and the encumbrance calculations.
+ */
+export class ModuleApi extends EncumbranceApi {
+  #status = "initializing";
+  #error = null;
+  #whenReady;
+  #resolveReady;
+  #rejectReady;
+  #opening = null;
+  #openApplication;
+  #socket;
 
-    calculateWeightOnTokenFromId(tokenIdOrName) {
-        const token = canvas.tokens?.placeables.find((tokenEntity) => {
-            return isStringEquals(tokenEntity.id, tokenIdOrName) || isStringEquals(tokenEntity.name, tokenIdOrName);
-        });
-        if (!token) {
-            Logger.warn(`No token found for reference '${tokenIdOrName}'`);
-            return;
-        }
-        const actor = RetrieveHelpers.getActorSync(token.actor, false, true);
-        return this.calculateWeightOnActor(actor);
-    },
+  /**
+   * Create the lifecycle controller and its readiness promise.
+   * @param {{openApplication?: () => Promise<SettingsView>, socket?: typeof moduleSocket}} [options]
+   */
+  constructor({ openApplication = openModuleSettings, socket = moduleSocket } = {}) {
+    super();
+    this.#openApplication = openApplication;
+    this.#socket = socket;
+    this.#whenReady = new Promise((resolve, reject) => {
+      this.#resolveReady = resolve;
+      this.#rejectReady = reject;
+    });
+    // Startup reports failures even when no external consumer is waiting yet.
+    void this.#whenReady.catch(() => {});
+  }
 
-    async calculateWeightOnActorArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateWeightOnActorArr | inAttributes must be of type array");
-        }
-        const [actorIdOrName] = inAttributes;
-        const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
-        return this.calculateWeightOnActor(actor);
-    },
+  /**
+   * Foundry package identifier.
+   * @returns {string}
+   */
+  get id() {
+    return MODULE_ID;
+  }
 
-    calculateWeightOnActor(actor) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const physicalItems = ["weapon", "equipment", "consumable", "tool", "backpack", "loot", "container"];
-        const inventoryItems = [];
-        actor.items.contents.forEach((im) => {
-            if (im && physicalItems.includes(im.type)) {
-                inventoryItems.push(im);
-            }
-        });
-        const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(
-            actor,
-            inventoryItems,
-            false,
-            invPlusActive,
-        );
-        return encumbranceData;
-    },
+  /**
+   * Display title of the installed module.
+   * @returns {string}
+   */
+  get title() {
+    return MODULE_TITLE;
+  }
 
-    // ====================================================
+  /**
+   * Installed manifest version.
+   * @returns {string}
+   */
+  get version() {
+    return getModuleVersion();
+  }
 
-    async calculateBulkOnActorFromIdArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateBulkOnActorFromIdArr | inAttributes must be of type array");
-        }
-        const [actorIdOrName] = inAttributes;
-        return this.calculateBulkOnActorFromId(actorIdOrName);
-    },
+  /**
+   * Whether initialization completed successfully.
+   * @returns {boolean}
+   */
+  get ready() {
+    return this.#status === "ready";
+  }
 
-    calculateBulkOnActorFromId(actorIdOrName) {
-        const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
-        return this.calculateBulkOnActor(actor);
-    },
+  /**
+   * Current lifecycle state.
+   * @returns {LifecycleStatus}
+   */
+  get status() {
+    return this.#status;
+  }
 
-    async calculateBulkOnTokenFromIdArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateBulkOnTokenFromIdArr | inAttributes must be of type array");
-        }
-        const [tokenIdOrName] = inAttributes;
-        return this.calculateBulkOnTokenFromId(tokenIdOrName);
-    },
+  /**
+   * Startup error recorded when initialization failed.
+   * @returns {Error | null}
+   */
+  get error() {
+    return this.#error;
+  }
 
-    calculateBulkOnTokenFromId(tokenIdOrName) {
-        const token = canvas.tokens?.placeables.find((tokenEntity) => {
-            return isStringEquals(tokenEntity.id, tokenIdOrName) || isStringEquals(tokenEntity.name, tokenIdOrName);
-        });
-        if (!token) {
-            Logger.warn(`No token found for reference '${tokenIdOrName}'`);
-            return;
-        }
-        const actor = RetrieveHelpers.getActorSync(token.actor, false, true);
-        return this.calculateBulkOnActor(actor);
-    },
+  /**
+   * Wait for this API instance, or reject with its startup error.
+   * @returns {Promise<this>}
+   */
+  get whenReady() {
+    return this.#whenReady;
+  }
 
-    async calculateBulkOnActorArr(...inAttributes) {
-        if (!Array.isArray(inAttributes)) {
-            throw Logger.error("calculateBulkOnActorArr | inAttributes must be of type array");
-        }
-        const [actorIdOrName] = inAttributes;
-        const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
-        return this.calculateBulkOnActor(actor);
-    },
+  /**
+   * The shared native Foundry query service.
+   * @returns {typeof moduleSocket}
+   */
+  get socket() {
+    return this.#socket;
+  }
 
-    calculateBulkOnActor(actor) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const physicalItems = ["weapon", "equipment", "consumable", "tool", "backpack", "loot", "container"];
-        const inventoryItems = [];
-        actor.items.contents.forEach((im) => {
-            if (im && physicalItems.includes(im.type)) {
-                inventoryItems.push(im);
-            }
-        });
-        const encumbranceData = VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actor,
-            inventoryItems,
-            false,
-            invPlusActive,
-        );
-        return encumbranceData;
-    },
+  /**
+   * Read serializable diagnostics for this client.
+   * @returns {ModuleStatus}
+   */
+  getStatus() {
+    return {
+      id: this.id,
+      title: this.title,
+      version: this.version,
+      ready: this.ready,
+      status: this.status,
+      socketActive: this.#socket?.active ?? false,
+      socketProvider: this.#socket?.active ? this.#socket.provider : null,
+    };
+  }
 
-    // ====================================================
+  /**
+   * Render the client settings window, sharing any pending render.
+   * @returns {Promise<SettingsView>}
+   */
+  async open() {
+    await this.#whenReady;
+    this.#opening ??= Promise.resolve().then(this.#openApplication);
+    const operation = this.#opening;
+    try {
+      return await operation;
+    } finally {
+      if (this.#opening === operation) this.#opening = null;
+    }
+  }
 
-    calculateWeightOnActorWithItems(actor, items, ignoreCurrency = true) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(
-            actor,
-            items,
-            ignoreCurrency,
-            invPlusActive,
-        );
-        return encumbranceData;
-    },
+  /**
+   * Render the client settings window, sharing any pending render.
+   * @returns {Promise<SettingsView>}
+   */
+  openSettings() {
+    return this.open();
+  }
 
-    calculateBulkOnActorWithItems(actor, items, ignoreCurrency = true) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const encumbranceData = VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actor,
-            items,
-            ignoreCurrency,
-            invPlusActive,
-        );
-        return encumbranceData;
-    },
+  /**
+   * Resolve the readiness promise after initialization completes.
+   * @internal
+   * @returns {void}
+   */
+  _markReady() {
+    if (this.#status !== "initializing") return;
+    this.#status = "ready";
+    this.#resolveReady(this);
+  }
 
-    convertLbToBulk(weight, item) {
-        return checkBulkCategory(weight, item).bulk;
-    },
+  /**
+   * Reject readiness and retain the startup failure.
+   * @internal
+   * @param {unknown} error
+   * @returns {void}
+   */
+  _failInitialization(error) {
+    if (this.#status !== "initializing") return;
+    this.#error = error instanceof Error ? error : new Error(String(error));
+    this.#status = "failed";
+    this.#rejectReady(this.#error);
+  }
+}
 
-    calculateWeightOnActorWithItemsNoInventoryPlus(actor, items, ignoreCurrency = true) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(actor, items, ignoreCurrency, false);
-        return encumbranceData;
-    },
+let settingsApplication;
 
-    calculateBulkOnActorWithItemsNoInventoryPlus(actor, items, ignoreCurrency = true) {
-        if (!actor) {
-            Logger.warn(`No actor is been passed`);
-            return;
-        }
-        const encumbranceData = VariantEncumbranceBulkImpl.calculateEncumbrance(actor, items, ignoreCurrency, false);
-        return encumbranceData;
-    },
+/**
+ * Create or reuse the module settings application.
+ * @returns {Promise<SettingsView>}
+ */
+async function openModuleSettings() {
+  if (!settingsApplication) {
+    const { ModuleSettingsApplication } = await import("./applications/module-settings.js");
+    settingsApplication = new ModuleSettingsApplication();
+  }
+  await settingsApplication.render({ force: true });
+  return settingsApplication;
+}
 
-    // ================================================
+/** Shared API registered on the installed Foundry module. */
+export const moduleApi = new ModuleApi();
+/**
+ * Complete the shared API's startup.
+ * @returns {void}
+ */
+export const markModuleReady = () => moduleApi._markReady();
+/**
+ * Record a failure in the shared API.
+ * @param {unknown} error
+ * @returns {void}
+ */
+export const failModuleInitialization = (error) => moduleApi._failInitialization(error);
 
-    calculateWeightOnItem(item) {
-        if (!item) {
-            Logger.warn(`No item is been passed`);
-            return;
-        }
-        return VariantEncumbranceDnd5eHelpers.manageItemWeight(item);
-    },
-
-    calculateBulkOnItem(item) {
-        if (!item) {
-            Logger.warn(`No item is been passed`);
-            return;
-        }
-        return VariantEncumbranceDnd5eHelpers.manageItemBulk(item);
-    },
-};
-
-export default API;
+export default moduleApi;
