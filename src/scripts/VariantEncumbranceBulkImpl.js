@@ -1,4 +1,4 @@
-// Import JavaScript modules
+﻿// Import JavaScript modules
 import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./VariantEncumbranceModels.js";
 import Effect from "./effects/effect.js";
 import { daeActive, ENCUMBRANCE_STATE, invMidiQol, invPlusActive, itemContainerActive } from "./main.js";
@@ -8,6 +8,7 @@ import {
   retrieveAttributeCapacityCargo,
   getItemQuantity,
   getItemBulk,
+  retrieveVehicleCargoCapacity,
   retrieveBackPackManagerItem,
   calculateBackPackManagerBulk,
   checkBulkCategory,
@@ -578,7 +579,7 @@ export const VariantEncumbranceBulkImpl = {
               : actorEntity.system.abilities.str.mod);
         }
       } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
-        // const capacityCargo = actorEntity.system.attributes.capacity.cargo;
+        // const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
         if (size === "tiny") {
           minimumBulk = 20;
 
@@ -735,13 +736,13 @@ export const VariantEncumbranceBulkImpl = {
         if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
           max = daeValueAttributeEncumbranceMax;
         }
-        pct = Math.clamped((totalWeight * 100) / max, 0, 100);
+        pct = Math.clamp((totalWeight * 100) / max, 0, 100);
       } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
         // ===============================
         // VEHICLE
         // ===============================
 
-        const capacityCargo = actorEntity.system.attributes.capacity.cargo;
+        const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
         // Compute overall encumbrance
         // const max = actorData.system.attributes.capacity.cargo;
         max = capacityCargo * strengthMultiplier * modForSize;
@@ -752,7 +753,7 @@ export const VariantEncumbranceBulkImpl = {
         if (daeValueAttributeCapacityCargo && daeValueAttributeCapacityCargo > 0) {
           max = daeValueAttributeCapacityCargo;
         }
-        pct = Math.clamped((totalWeightOriginal * 100) / max, 0, 100);
+        pct = Math.clamp((totalWeightOriginal * 100) / max, 0, 100);
       } else {
         // ===========================
         // NO CHARACTER, NO VEHICLE (BY DEFAULT THE CHARACTER)
@@ -767,7 +768,7 @@ export const VariantEncumbranceBulkImpl = {
         if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
           max = daeValueAttributeEncumbranceMax;
         }
-        pct = Math.clamped((totalWeight * 100) / max, 0, 100);
+        pct = Math.clamp((totalWeight * 100) / max, 0, 100);
       }
 
       if (totalWeight > mediumMax) {
@@ -861,47 +862,47 @@ export const VariantEncumbranceBulkImpl = {
       changes: [
         {
           key: "flags.midi-qol.disadvantage.attack.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
       ],
@@ -938,47 +939,47 @@ export const VariantEncumbranceBulkImpl = {
       changes: [
         {
           key: "flags.midi-qol.disadvantage.attack.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
       ],
@@ -1013,38 +1014,38 @@ export const VariantEncumbranceBulkImpl = {
     // if (!daeActive) {
     effect.changes.push({
       key: "system.attributes.movement.burrow",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: `${movement.burrow * value}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.climb",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: `${movement.climb * value}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.fly",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: `${movement.fly * value}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.swim",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: `${movement.swim * value}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.walk",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: `${movement.walk * value}`,
     });
     // THIS IS THE DAE SOLUTION
     // } else {
     //   effect.changes.push({
     //     key: 'system.attributes.movement.all',
-    //     mode: CONST.ACTIVE_EFFECT_MODES.MULTIPLY,
+    //     type: "multiply",
     //     value: `${value * heavyWeightDecreaseBulk}`,
     //     priority: 5,
     //   });
@@ -1061,38 +1062,38 @@ export const VariantEncumbranceBulkImpl = {
     // if (!daeActive) {
     effect.changes.push({
       key: "system.attributes.movement.burrow",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.climb",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.fly",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.swim",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.walk",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
     // THIS IS THE DAE SOLUTION
     // } else {
     //   effect.changes.push({
     //     key: 'system.attributes.movement.all',
-    //     mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+    //     type: "override",
     //     value: '0',
     //     priority: 5,
     //   });
@@ -1172,7 +1173,7 @@ export const VariantEncumbranceBulkImpl = {
       // @league-of-foundry-developers is behind the curve here,
       // so we have to resort to some ts-ignores
       let activeEffectData = new CONFIG.ActiveEffect.documentClass({
-        changes: changes, //changes
+        system: { changes: changes },
         disabled: false,
         duration: duration,
         flags: foundry.utils.mergeObject(ceFlags, effect.flags),
@@ -1210,7 +1211,7 @@ export const VariantEncumbranceBulkImpl = {
       return;
     }
     // Size
-    const item = app.object;
+    const item = app.object ?? app.document;
     // const options = [];
     // options.push(
     //   `<option data-image="icons/svg/mystery-man.svg" value="">${Logger.i18n(`${CONSTANTS.MODULE_ID}.default`)}</option>`,

@@ -344,6 +344,20 @@ export function checkBulkCategory(weight, item) {
 }
 
 /**
+ * Read the change type of an active effect change, accepting the legacy numeric mode.
+ * Foundry 14 stores the change type as a string while older data used a numeric mode.
+ * @param {object} change The active effect change data
+ * @returns {string|undefined} The change type
+ */
+function readActiveEffectChangeType(change) {
+  if (typeof change?.type === "string") {
+    return change.type;
+  }
+  const legacyModes = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
+  return typeof change?.mode === "number" ? legacyModes[change.mode] : change?.mode;
+}
+
+/**
  * Apply the active effect changes targeting the encumbrance maximum.
  * @param {object} actorEntity The actor whose effects are read
  * @param {number} standardValueN The standard maximum before effects
@@ -361,17 +375,14 @@ export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
   try {
     if (daeValue) {
       const valueN = Number(daeValue.value);
-      if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.ADD) {
+      const changeType = readActiveEffectChangeType(daeValue);
+      if (changeType === "add") {
         return standardValueN + valueN;
-      } else if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.DOWNGRADE) {
+      } else if (changeType === "downgrade") {
         return standardValueN - valueN;
-      } else if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.MULTIPLY) {
+      } else if (changeType === "multiply") {
         return standardValueN * valueN;
-      } else if (
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.CUSTOM ||
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.OVERRIDE ||
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.UPGRADE
-      ) {
+      } else if (changeType === "custom" || changeType === "override" || changeType === "upgrade") {
         return valueN;
       } else {
         Logger.warn(`Can't parse the mode value ${daeValue.mode} for 'data.attributes.encumbrance.max'`);
@@ -384,6 +395,19 @@ export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
     Logger.warn(`Can't parse the value ${daeValue} for 'data.attributes.encumbrance.max'`);
     return 0;
   }
+}
+
+/**
+ * Read the numeric cargo capacity of a vehicle, accepting the dnd5e 6 object shape.
+ * @param {object} actorEntity The vehicle actor
+ * @returns {number} The cargo capacity in the actor weight units
+ */
+export function retrieveVehicleCargoCapacity(actorEntity) {
+  const cargo = actorEntity?.system?.attributes?.capacity?.cargo;
+  if (typeof cargo === "number") {
+    return cargo;
+  }
+  return Number(cargo?.value ?? 0) || 0;
 }
 
 /**
@@ -404,17 +428,14 @@ export function retrieveAttributeCapacityCargo(actor, standardValueN) {
   try {
     if (daeValue) {
       const valueN = Number(daeValue.value);
-      if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.ADD) {
+      const changeType = readActiveEffectChangeType(daeValue);
+      if (changeType === "add") {
         return standardValueN + valueN;
-      } else if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.DOWNGRADE) {
+      } else if (changeType === "downgrade") {
         return standardValueN - valueN;
-      } else if (daeValue.mode === CONST.ACTIVE_EFFECT_MODES.MULTIPLY) {
+      } else if (changeType === "multiply") {
         return standardValueN * valueN;
-      } else if (
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.CUSTOM ||
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.OVERRIDE ||
-        daeValue.mode === CONST.ACTIVE_EFFECT_MODES.UPGRADE
-      ) {
+      } else if (changeType === "custom" || changeType === "override" || changeType === "upgrade") {
         return valueN;
       } else {
         Logger.warn(`Can't parse the mode value ${daeValue.mode} for 'system.attributes.capacity.cargo'`);
@@ -463,7 +484,7 @@ export function retrieveActiveEffectDataChangeByKey(actor, key) {
       continue;
     }
 
-    const c = retrieveActiveEffectDataChangeByKeyFromActiveEffect(actor, key, aef.changes);
+    const c = retrieveActiveEffectDataChangeByKeyFromActiveEffect(actor, key, aef.system?.changes ?? aef.changes ?? []);
     if (c && c.value) {
       valueDefault = c;
       break;
@@ -598,9 +619,11 @@ export function getItemWeight(item, baseUnits = null, unitSystem = null, _actorT
     const itemWeight = weightless ? onlyContainerWeight : onlyContainerWeight + containerWeight;
     return itemWeight ?? 0;
   } else {
-    // const itemWeight = isRealNumber(item.system.weight) ? item.system.weight.value : 0;
+    // dnd5e 6 exposes totalWeightIn as the weight of the whole stack, so the quantity
+    // is removed to keep returning the weight of a single item like the callers expect.
+    const quantity = isRealNumber(item.system.quantity) && item.system.quantity > 0 ? item.system.quantity : 1;
     const value = item.system.totalWeightIn?.(baseUnits0[unitSystem0]);
-    const itemWeight = isRealNumber(value) ? value : 0;
+    const itemWeight = isRealNumber(value) ? value / quantity : 0;
     return itemWeight ?? 0;
   }
 }

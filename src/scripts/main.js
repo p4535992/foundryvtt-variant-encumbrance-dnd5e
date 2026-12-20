@@ -22,6 +22,186 @@ export let daeActive = false;
 export let backPackManagerActive = false;
 
 /**
+ * Describe an ApplicationV2 sheet with the shape expected by the module sheet renderers.
+ * The legacy Foundry sheets exposed `object` and `template`, while ApplicationV2 exposes
+ * `document` and renders an HTMLElement instead of a jQuery collection.
+ * @param {object} app - the rendered ApplicationV2 sheet
+ * @returns {object} A sheet facade exposing the properties read by the renderers
+ */
+function createSheetFacade(app) {
+  const document = app.document ?? app.object ?? null;
+  return {
+    app,
+    object: document,
+    document,
+    actor: app.actor ?? (document?.documentName === "Actor" ? document : undefined),
+    template: "",
+    sheetClass: app.constructor?.name ?? "",
+    constructor: app.constructor,
+  };
+}
+
+/** Per-actor variant encumbrance switch states for the weight system. */
+const ACTOR_HEADER_STATES = [
+  { effects: true, weight: true, label: "label.enableVEAndWEOnSpecificActor", icon: "fas fa-weight-hanging" },
+  { effects: false, weight: true, label: "label.enableWEOnSpecificActor", icon: "fas fa-balance-scale-right" },
+  { effects: false, weight: false, label: "label.disableVEAndWEOnSpecificActor", icon: "fas fa-feather" },
+];
+
+/** Per-actor variant encumbrance switch states for the bulk system. */
+const ACTOR_HEADER_STATES_BULK = [
+  { effects: true, weight: true, label: "label.enableVEAndWEBulkOnSpecificActor", icon: "fas fa-bold" },
+  { effects: false, weight: true, label: "label.enableWEBulkOnSpecificActor", icon: "fas fa-balance-scale-left" },
+  { effects: false, weight: false, label: "label.disableVEAndWEBulkOnSpecificActor", icon: "fas fa-feather-alt" },
+];
+
+/**
+ * Read the switch state of one actor, treating a missing flag as enabled.
+ * @param {object} actorEntity - the actor to inspect
+ * @param {string} effectsFlag - the flag storing the active effects switch
+ * @param {string} weightFlag - the flag storing the weight switch
+ * @returns {number} The index of the current state
+ */
+function readActorHeaderStateIndex(actorEntity, effectsFlag, weightFlag) {
+  const effects = actorEntity.getFlag(CONSTANTS.MODULE_ID, effectsFlag) !== false;
+  const weight = actorEntity.getFlag(CONSTANTS.MODULE_ID, weightFlag) !== false;
+  if (effects) {
+    return 0;
+  }
+  return weight ? 1 : 2;
+}
+
+/**
+ * Build one ApplicationV2 header control cycling the variant encumbrance switches of an actor.
+ * @param {object} actorEntity - the actor shown by the sheet
+ * @param {object} options - the switch flags, the states and the apply callback
+ * @param {string[]} options.flags - the effects and weight flag names
+ * @param {object[]} options.states - the ordered switch states
+ * @param {(effects: boolean, weight: boolean) => Promise<void>} options.apply - the switch handler
+ * @param {boolean} options.removeLabel - whether the control label is hidden
+ * @returns {object} The header control entry
+ */
+function buildActorHeaderControl(actorEntity, { flags, states, apply, removeLabel }) {
+  const [effectsFlag, weightFlag] = flags;
+  let index = readActorHeaderStateIndex(actorEntity, effectsFlag, weightFlag);
+  const describe = (state) => ({
+    icon: state.icon,
+    label: removeLabel ? "" : Logger.i18n(`${CONSTANTS.MODULE_ID}.${state.label}`),
+  });
+  const control = {
+    ...describe(states[index]),
+    onClick: async () => {
+      index = (index + 1) % states.length;
+      const state = states[index];
+      await actorEntity.setFlag(CONSTANTS.MODULE_ID, effectsFlag, state.effects);
+      await actorEntity.setFlag(CONSTANTS.MODULE_ID, weightFlag, state.weight);
+      await apply(state.effects, state.weight);
+      Object.assign(control, describe(state));
+    },
+  };
+  return control;
+}
+
+/**
+ * Build the item change payload inspected by the encumbrance update detection.
+ * The module flags stored on the item are excluded so an item carrying them is still
+ * recognized as a weight change when the document is created or deleted.
+ * @param {object} itemData - the item data read from the document
+ * @returns {object} The minimal item payload describing the change
+ */
+function readItemUpdateData(itemData) {
+  return { type: itemData.type, system: itemData.system };
+}
+
+/**
+ * Create or remove the per-actor variant encumbrance flags according to the module settings.
+ * Foundry 14 no longer calls the legacy header hook that used to prepare these flags.
+ * @param {object} actorEntity - the actor shown by the sheet
+ * @returns {Promise<void>} A promise resolved once the flags are synchronized
+ */
+async function syncActorEncumbranceFlags(actorEntity) {
+  if (!game.user?.isGM || !VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity)) {
+    return;
+  }
+  const enableOnSpecificActor = game.settings.get(CONSTANTS.MODULE_ID, "enableVarianEncumbranceOnSpecificActor");
+  const flagGroups = [[EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE]];
+  if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
+    flagGroups.push([EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK]);
+  }
+  for (const group of flagGroups) {
+    for (const flag of group) {
+      const hasFlag = foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${flag}`);
+      if (enableOnSpecificActor && !hasFlag) {
+        await actorEntity.setFlag(CONSTANTS.MODULE_ID, flag, true);
+      } else if (!enableOnSpecificActor && hasFlag) {
+        await actorEntity.unsetFlag(CONSTANTS.MODULE_ID, flag);
+      }
+    }
+  }
+}
+
+/**
+ * Build the ApplicationV2 header controls toggling the variant encumbrance of one actor.
+ * @param {object} actorEntity - the actor shown by the sheet
+ * @returns {object[]} The header control entries to add
+ */
+function buildActorHeaderControls(actorEntity) {
+  const controls = [];
+  if (!actorEntity || !VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity)) {
+    return controls;
+  }
+  if (!game.settings.get(CONSTANTS.MODULE_ID, "enableVarianEncumbranceOnSpecificActor") || !game.user?.isGM) {
+    return controls;
+  }
+  const removeLabel = game.settings.get(CONSTANTS.MODULE_ID, "removeLabelButtonsSheetHeader");
+
+  if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
+    controls.push(
+      buildActorHeaderControl(actorEntity, {
+        flags: [EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE],
+        states: ACTOR_HEADER_STATES,
+        removeLabel,
+        apply: async (effects, weight) => {
+          if (effects && weight) {
+            await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
+          } else if (!effects) {
+            await VariantEncumbranceImpl.manageActiveEffect(actorEntity, ENCUMBRANCE_TIERS.NONE);
+            if (weight) {
+              await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
+            }
+          } else if (weight) {
+            await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
+          }
+        },
+      }),
+    );
+  }
+
+  if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
+    controls.push(
+      buildActorHeaderControl(actorEntity, {
+        flags: [EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK],
+        states: ACTOR_HEADER_STATES_BULK,
+        removeLabel,
+        apply: async (effects, weight) => {
+          if (effects && weight) {
+            await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
+          } else if (!effects) {
+            await VariantEncumbranceBulkImpl.manageActiveEffect(actorEntity, ENCUMBRANCE_TIERS.NONE);
+            if (weight) {
+              await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
+            }
+          } else if (weight) {
+            await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
+          }
+        },
+      }),
+    );
+  }
+  return controls;
+}
+
+/**
  * Register the module hooks executed during the Foundry initialization phase.
  * @returns {void} Nothing
  */
@@ -144,15 +324,24 @@ export const setupHooks = async () => {
 export const readyHooks = async () => {
   // effectInterface.initialize();
 
-  Hooks.on("renderItemSheet", (app, html, data) => {
-    if (!app.object) {
+  function handleRenderItemSheet(app, html, data) {
+    const item = app.object ?? app.document;
+    if (!item) {
       return;
     }
-    const item = app.object;
-    VariantEncumbranceImpl.renderItemSheet(app, html, data.system, item);
+    const system = data?.system ?? item.system;
+    VariantEncumbranceImpl.renderItemSheet(app, html, system, item);
     if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-      VariantEncumbranceBulkImpl.renderItemSheet(app, html, data.system, item);
+      VariantEncumbranceBulkImpl.renderItemSheet(app, html, system, item);
     }
+  }
+
+  Hooks.on("renderItemSheet", (app, html, data) => {
+    handleRenderItemSheet(app, html, data);
+  });
+  // Foundry 14 renders the dnd5e item sheets through ApplicationV2 classes.
+  Hooks.on("renderItemSheet5e", (app, element, context) => {
+    handleRenderItemSheet(app, $(element), context);
   });
 
   ENCUMBRANCE_STATE = {
@@ -162,22 +351,25 @@ export const readyHooks = async () => {
     OVERBURDENED: Logger.i18n(CONSTANTS.MODULE_ID + ".effect.name.overburdened"), // "Overburdened"
   };
 
-  Hooks.on("renderActorSheet", async function (actorSheet, htmlElement, actorObject) {
+  async function handleRenderActorSheet(actorSheet, htmlElement, actorObject) {
     // Can't necessarily go straight to the supplied object, as it may not have the proper type if the actor is an unlinked Token actor
     const actorEntityTmp = actorObject && actorObject.type ? actorObject : actorObject.actor;
     if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntityTmp)) {
       const htmlElementEncumbranceVariant = htmlElement.find(".encumbrance").addClass("encumbrance-variant");
 
-      let sheetClass = actorSheet.object.flags?.core?.sheetClass ?? "";
+      let sheetClass = actorSheet.sheetClass ?? actorSheet.object?.flags?.core?.sheetClass ?? "";
       if (!sheetClass) {
         for (const obj of SUPPORTED_SHEET) {
-          if (game.modules.get(obj.moduleId)?.active && actorSheet.template.includes(obj.templateId)) {
+          if (game.modules.get(obj.moduleId)?.active && actorSheet.template?.includes(obj.templateId)) {
             sheetClass = obj.name;
           }
           if (sheetClass) {
             break;
           }
         }
+      }
+      if (!sheetClass) {
+        sheetClass = actorSheet.constructor?.name ?? "";
       }
 
       // ======================================================
@@ -444,6 +636,26 @@ export const readyHooks = async () => {
           element[0].style.display = "none";
         }
       }
+    }
+  }
+
+  Hooks.on("renderActorSheet", async function (actorSheet, htmlElement, actorObject) {
+    await handleRenderActorSheet(actorSheet, htmlElement, actorObject);
+  });
+  // Foundry 14 renders the dnd5e actor sheets through ApplicationV2 classes.
+  Hooks.on("renderBaseActorSheet", async function (app, element) {
+    const actorEntity = app.actor ?? app.document;
+    if (!actorEntity) {
+      return;
+    }
+    await syncActorEncumbranceFlags(actorEntity);
+    await handleRenderActorSheet(createSheetFacade(app), $(element), { actor: actorEntity });
+  });
+  // Foundry 14 exposes the sheet header controls through ApplicationV2.
+  Hooks.on("getHeaderControlsBaseActorSheet", (app, controls) => {
+    const actorEntity = app.actor ?? app.document;
+    for (const control of buildActorHeaderControls(actorEntity)) {
+      controls.push(control);
     }
   });
 
@@ -823,34 +1035,32 @@ export const readyHooks = async () => {
     }
   });
 
-  Hooks.on("preCreateItem", async (item, data, _options, _userId) => {
+  // Foundry 14 resets the prepared actor data after the pre-create hooks, so the item
+  // changes are handled once the documents exist and the actor data is ready again.
+  Hooks.on("createItem", async (item, _options, _userId) => {
     const actorEntity = item.parent;
     if (!actorEntity) {
       return;
     }
-    const updateData = data;
-    const prepareData = item;
-    VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actorEntity, updateData, prepareData);
+    const itemData = item.toObject();
+    VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actorEntity, readItemUpdateData(itemData), itemData);
   });
 
-  Hooks.on("preUpdateItem", async (item, changes, _options, _userId) => {
+  Hooks.on("updateItem", async (item, changes, _options, _userId) => {
     const actorEntity = item.parent;
     if (!actorEntity) {
       return;
     }
-    const updateData = changes;
-    const prepareData = item;
-    VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actorEntity, updateData, prepareData);
+    VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actorEntity, changes, item.toObject());
   });
 
-  Hooks.on("preDeleteItem", async (item, _options, _userId) => {
+  Hooks.on("deleteItem", async (item, _options, _userId) => {
     const actorEntity = item.parent;
     if (!actorEntity) {
       return;
     }
-    const updateData = undefined;
-    const prepareData = item;
-    VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actorEntity, updateData, prepareData);
+    const itemData = item.toObject();
+    VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actorEntity, readItemUpdateData(itemData), itemData);
   });
 };
 /*

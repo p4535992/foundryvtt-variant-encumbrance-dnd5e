@@ -1,4 +1,4 @@
-// Import JavaScript modules
+﻿// Import JavaScript modules
 import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./VariantEncumbranceModels.js";
 import Effect from "./effects/effect.js";
 import {
@@ -13,6 +13,7 @@ import CONSTANTS from "./constants.js";
 import {
   retrieveAttributeEncumbranceMax,
   retrieveAttributeCapacityCargo,
+  retrieveVehicleCargoCapacity,
   getItemQuantity,
   getItemWeight,
   isWeightlessContainer,
@@ -645,7 +646,6 @@ export const VariantEncumbranceImpl = {
       let heavyMax; // heavyMultiplier * strengthScore;
 
       let max;
-      let pct;
       const totalWeightOriginal = totalWeight;
 
       if (actorEntity.type === EncumbranceActorType.CHARACTER) {
@@ -662,7 +662,6 @@ export const VariantEncumbranceImpl = {
         if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
           max = daeValueAttributeEncumbranceMax;
         }
-        pct = Math.clamped((totalWeight * 100) / max, 0, 100);
 
         const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
 
@@ -762,7 +761,7 @@ export const VariantEncumbranceImpl = {
           }
         }
 
-        const capacityCargo = actorEntity.system.attributes.capacity.cargo;
+        const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
         // Compute overall encumbrance
         // const max = actorData.system.attributes.capacity.cargo;
         max = capacityCargo * strengthMultiplier * modForSize;
@@ -773,7 +772,6 @@ export const VariantEncumbranceImpl = {
         if (daeValueAttributeCapacityCargo && daeValueAttributeCapacityCargo > 0) {
           max = daeValueAttributeCapacityCargo;
         }
-        pct = Math.clamped((totalWeightOriginal * 100) / max, 0, 100);
 
         const strengthScore = max; // capacityCargo * strengthMultiplier * modForSize;
 
@@ -824,7 +822,6 @@ export const VariantEncumbranceImpl = {
         if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
           max = daeValueAttributeEncumbranceMax;
         }
-        pct = Math.clamped((totalWeight * 100) / max, 0, 100);
 
         const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
 
@@ -887,11 +884,10 @@ export const VariantEncumbranceImpl = {
       }
 
       // Inventory encumbrance
-      // actorEntity.system.attributes.encumbrance = { value: totalWeight.toNearest(0.1), max, pct, encumbered: pct > (200/3) };
       const dataEncumbrance = {
         value: totalWeightOriginal.toNearest(0.1),
-        max: max.toNearest(0.1),
-        pct: pct,
+        max: heavyMax.toNearest(0.1),
+        pct: Math.clamp((totalWeight * 100) / heavyMax, 0, 100),
         encumbered: encumbranceTier !== ENCUMBRANCE_TIERS.NONE,
       };
 
@@ -899,8 +895,7 @@ export const VariantEncumbranceImpl = {
       // THIS IS IMPORTANT WE FORCE THE CORE ENCUMBRANCE TO BE SYNCHRONIZED WITH THE CALCULATION
       // ===============================================================================
 
-      //(actorEntity.system.attributes.encumbrance) = dataEncumbrance;
-      foundry.utils.setProperty(actorEntity, `system.attributes.encumbrance`, dataEncumbrance);
+      VariantEncumbranceImpl.applyEncumbranceToActor(actorEntity, dataEncumbrance, lightMax, mediumMax, heavyMax);
 
       const encumbranceData = {
         totalWeight: totalWeightOriginal.toNearest(0.1),
@@ -919,6 +914,39 @@ export const VariantEncumbranceImpl = {
       return encumbranceData;
     } else {
       throw new Logger.error("Something is wrong");
+    }
+  },
+
+  /**
+   * Synchronize the native dnd5e encumbrance object with the variant encumbrance values.
+   * The object is updated in place so the dnd5e 6 thresholds, stops and modifiers read by
+   * the character sheet remain available instead of being replaced by a partial object.
+   * @param {object} actorEntity - the actor to update
+   * @param {object} dataEncumbrance - the computed weight, maximum and percentage
+   * @param {number} lightMax - the weight at which the actor is encumbered
+   * @param {number} mediumMax - the weight at which the actor is heavily encumbered
+   * @param {number} heavyMax - the maximum carrying capacity
+   * @returns {void}
+   */
+  applyEncumbranceToActor(actorEntity, dataEncumbrance, lightMax, mediumMax, heavyMax) {
+    if (!actorEntity.system?.attributes) {
+      return;
+    }
+    const encumbrance = (actorEntity.system.attributes.encumbrance ??= {});
+    encumbrance.value = dataEncumbrance.value;
+    encumbrance.max = dataEncumbrance.max;
+    encumbrance.pct = dataEncumbrance.pct;
+    encumbrance.encumbered = dataEncumbrance.encumbered;
+    if (heavyMax > 0) {
+      encumbrance.thresholds = {
+        encumbered: lightMax.toNearest(0.1),
+        heavilyEncumbered: mediumMax.toNearest(0.1),
+        maximum: heavyMax.toNearest(0.1),
+      };
+      encumbrance.stops = {
+        encumbered: Math.clamp((lightMax * 100) / heavyMax, 0, 100),
+        heavilyEncumbered: Math.clamp((mediumMax * 100) / heavyMax, 0, 100),
+      };
     }
   },
 
@@ -997,47 +1025,47 @@ export const VariantEncumbranceImpl = {
       changes: [
         {
           key: "flags.midi-qol.disadvantage.attack.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
       ],
@@ -1074,47 +1102,47 @@ export const VariantEncumbranceImpl = {
       changes: [
         {
           key: "flags.midi-qol.disadvantage.attack.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.attack.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.check.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.str",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.dex",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
         {
           key: "flags.midi-qol.disadvantage.ability.save.con",
-          mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+          type: "custom",
           value: "1",
         },
       ],
@@ -1149,38 +1177,38 @@ export const VariantEncumbranceImpl = {
     // if (!daeActive) {
     effect.changes.push({
       key: "system.attributes.movement.burrow",
-      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      type: "add",
       value: movement.burrow > value ? `-${value}` : `-${movement.burrow}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.climb",
-      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      type: "add",
       value: movement.climb > value ? `-${value}` : `-${movement.climb}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.fly",
-      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      type: "add",
       value: movement.fly > value ? `-${value}` : `-${movement.fly}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.swim",
-      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      type: "add",
       value: movement.swim > value ? `-${value}` : `-${movement.swim}`,
     });
 
     effect.changes.push({
       key: "system.attributes.movement.walk",
-      mode: CONST.ACTIVE_EFFECT_MODES.ADD,
+      type: "add",
       value: movement.walk > value ? `-${value}` : `-${movement.walk}`,
     });
     // THIS IS THE DAE SOLUTION
     // } else {
     //   effect.changes.push({
     //     key: 'system.attributes.movement.all',
-    //     mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
+    //     type: "custom",
     //     value: value ? `-${value}` : `-0`,
     //     priority: 5,
     //   });
@@ -1197,31 +1225,31 @@ export const VariantEncumbranceImpl = {
     // if (!daeActive) {
     effect.changes.push({
       key: "system.attributes.movement.burrow",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.climb",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.fly",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.swim",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
 
     effect.changes.push({
       key: "system.attributes.movement.walk",
-      mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+      type: "override",
       value: "0",
     });
   },
@@ -1306,7 +1334,7 @@ export const VariantEncumbranceImpl = {
       // @league-of-foundry-developers is behind the curve here,
       // so we have to resort to some ts-ignores
       let activeEffectData = new CONFIG.ActiveEffect.documentClass({
-        changes: changes, //changes
+        system: { changes: changes },
         disabled: false,
         duration: duration,
         flags: foundry.utils.mergeObject(ceFlags, effect.flags),
@@ -1344,7 +1372,7 @@ export const VariantEncumbranceImpl = {
       return;
     }
     // Size
-    const item = app.object;
+    const item = app.object ?? app.document;
     // options.push(
     //   `<option data-image="icons/svg/mystery-man.svg" value="">${Logger.i18n(`${CONSTANTS.MODULE_ID}.default`)}</option>`,
     // );
@@ -1380,10 +1408,57 @@ export const VariantEncumbranceImpl = {
       );
     */
     html
-      .find(`[name="system.weight"]`)
+      .find(`[name="system.weight"], [name="system.weight.value"]`)
       .parent()
       .attr("data-tooltip", suggestedVEWeightValueS + ": " + veweight + " " + displayedUnits)
       .attr("data-tooltip-direction", "UP");
+  },
+
+  /**
+   * Update the dnd5e 6 encumbrance meter with the variant encumbrance values.
+   * The native meter reads the bar size and the two breakpoints from custom properties,
+   * so the module writes those values instead of rebuilding the legacy markup.
+   * @param {object} htmlElementEncumbranceVariant - the encumbrance element as a jQuery object
+   * @param {object} encumbranceData - the computed encumbrance data
+   * @param {string} displayedUnits - the unit label used by the module
+   * @returns {void} Nothing
+   */
+  renderActorSheetV2(htmlElementEncumbranceVariant, encumbranceData, displayedUnits) {
+    const meter = htmlElementEncumbranceVariant.find(".meter")[0] ?? htmlElementEncumbranceVariant[0];
+    if (!meter) {
+      return;
+    }
+    const maximum = encumbranceData.heavyMax > 0 ? encumbranceData.heavyMax : 1;
+    const pct = Math.clamp((encumbranceData.totalWeightToDisplay * 100) / maximum, 0, 100);
+    const round = (value) => Math.round(value * 100000) / 100000;
+    meter.style.setProperty("--bar-percentage", `${round(pct)}%`);
+    meter.style.setProperty(
+      "--breakpoint-low",
+      `${round(Math.clamp((encumbranceData.lightMax * 100) / maximum, 0, 100))}%`,
+    );
+    meter.style.setProperty(
+      "--breakpoint-high",
+      `${round(Math.clamp((encumbranceData.mediumMax * 100) / maximum, 0, 100))}%`,
+    );
+    meter.setAttribute("aria-valuenow", String(round(pct)));
+    meter.setAttribute("aria-valuemax", String(round(maximum)));
+    meter.setAttribute("aria-valuetext", `${round(encumbranceData.totalWeightToDisplay)} ${displayedUnits}`);
+    const value = meter.querySelector(".label .value");
+    const max = meter.querySelector(".label .max");
+    if (value) {
+      value.textContent = String(round(encumbranceData.totalWeightToDisplay));
+    }
+    if (max) {
+      max.textContent = String(round(maximum));
+    }
+    meter.classList.remove("medium", "heavy", "max");
+    if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
+      meter.classList.add("medium");
+    } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
+      meter.classList.add("heavy");
+    } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
+      meter.classList.add("max");
+    }
   },
 
   /**
@@ -1423,6 +1498,15 @@ export const VariantEncumbranceImpl = {
       // CUSTOMIZE ENCUMBRANCE VARIANT
       // =============================
       switch (sheetClass) {
+        case "CharacterActorSheet":
+        case "NPCActorSheet":
+        case "VehicleActorSheet":
+        case "GroupActorSheet":
+        case "EncounterActorSheet":
+        case "FactionActorSheet": {
+          VariantEncumbranceImpl.renderActorSheetV2(htmlElementEncumbranceVariant, encumbranceData, displayedUnits);
+          break;
+        }
         case "dnd5e.Tidy5eCharacterSheet": {
           htmlElementEncumbranceVariant.find(".encumbrance-breakpoint").each(function (_el) {
             $(this).addClass("encumbrance-breakpoint-variant");
@@ -2353,7 +2437,7 @@ function _standardActorWeightCalculation(actorEntity) {
       }
     }
 
-    const capacityCargo = actorEntity.system.attributes.capacity.cargo;
+    const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
 
     const strengthScore = capacityCargo * strengthMultiplier * modForSize;
 

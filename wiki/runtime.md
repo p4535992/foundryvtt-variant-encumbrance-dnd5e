@@ -74,6 +74,29 @@ Import `MODULE_ID` from the constants module when writing module source. In a br
 
 Concurrent opening calls share the same in-flight operation and application instance. Rendering failures permit a later opening attempt; initialization failures remain failures for that page session. Startup errors are reported, and the readiness promise retains the original rejection.
 
+## Foundry 14 sheet integration
+
+Foundry 14 renders the D&D 5th Edition 6 sheets as ApplicationV2 classes, so the legacy `renderActorSheet`, `renderItemSheet` and `getActorSheetHeaderButtons` hooks never fire. The ready hooks register the ApplicationV2 equivalents and keep the legacy registrations for older builds:
+
+| Hook                                     | Purpose                                                                           |
+| ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `renderBaseActorSheet`                   | Encumbrance calculation, weight display, meter update and per-actor flag creation |
+| `renderItemSheet5e`                      | Suggested weight tooltip on the `system.weight.value` field                       |
+| `getHeaderControlsBaseActorSheet`        | Per-actor switch cycling the variant encumbrance effects and weight calculation   |
+| `createItem`, `updateItem`, `deleteItem` | Encumbrance recalculation after the document change and the actor data reset      |
+
+The hooks are dispatched by class name, so `renderBaseActorSheet` covers the character, NPC, vehicle, group, encounter and faction sheets. The renderer receives the ApplicationV2 instance and its root element; `createSheetFacade` maps them to the `object`, `actor` and `template` properties used by the legacy renderers, and the sheet class name selects the sheet branch.
+
+The module keeps the D&D 5th Edition 6 data contracts:
+
+- `system.attributes.encumbrance` is updated in place, so `thresholds`, `stops` and `mod` remain available to the sheet meter and to `Actor5e#updateEncumbrance`.
+- The meter reads `--bar-percentage`, `--breakpoint-low` and `--breakpoint-high`, while the value and maximum are written into the `.label .value` and `.label .max` spans.
+- Active Effect changes use `system.changes` with string types (`add`, `multiply`, `override`, `upgrade`, `downgrade`, `custom`), because `CONST.ACTIVE_EFFECT_MODES` is deprecated since Foundry 14.
+- `item.system.totalWeightIn(units)` returns the weight of the whole stack, so the item weight helper divides it by the quantity to keep returning the weight of a single item.
+- Vehicle cargo capacity is read from `system.attributes.capacity.cargo.value`.
+
+`Math.clamped` was removed in Foundry 14; the calculations use `Math.clamp`.
+
 ## Public socket access
 
 Use **`game.modules.get(MODULE_ID).api.socket`** as the canonical service path. After readiness, while the service is active, the public convenience alias is **`game.modules.get(MODULE_ID).socket`**. Both refer to the same service instance.

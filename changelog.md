@@ -8,6 +8,15 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ### Fixed
 
+- The actor sheet integration now uses the Foundry 14 ApplicationV2 hooks (`renderBaseActorSheet`) so the encumbrance calculation, the weight display and the per-actor switches run on the D&D 5th Edition 6 character, NPC and vehicle sheets.
+- The per-actor encumbrance switch is offered as an ApplicationV2 header control (`getHeaderControlsBaseActorSheet`) and the actor flags are created on the first sheet render, so the encumbrance Active Effects are applied again.
+- The encumbrance meter of the D&D 5th Edition 6 sheet is updated through `--bar-percentage`, `--breakpoint-low` and `--breakpoint-high`, with the value and maximum spans refreshed.
+- The native `system.attributes.encumbrance` object is updated in place, keeping the D&D 5th Edition 6 `thresholds`, `stops` and modifiers instead of replacing them with a partial object.
+- Item changes are handled after the documents are created, updated or deleted, so the encumbrance tier and the Active Effects follow every change immediately and deleting an item restores the previous tier.
+- Item weight no longer counts the stack quantity twice when an item has a quantity greater than one.
+- Item sheet weight suggestions target the D&D 5th Edition 6 `system.weight.value` field.
+- Vehicle cargo capacity reads the D&D 5th Edition 6 `{ value, units }` object.
+- Replaced the removed `Math.clamped` helper with `Math.clamp` and moved the Active Effect changes to `system.changes` with string change types.
 - Containers marked weightless with the D&D 5th Edition 6 `weightlessContents` property no longer add the weight of their contents to the actor, alongside the legacy `capacity.weightless` flag.
 - Item weight lookup resolves the D&D 5th Edition 6 unit map (`baseUnits.default.imperial`/`metric`) before calling `totalWeightIn`.
 

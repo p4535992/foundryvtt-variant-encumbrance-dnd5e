@@ -1170,7 +1170,7 @@ export class VariantEncumbranceDnd5eHelpers {
         }
       } else {
         const dataToCheck = data;
-        dataToCheck.system = foundry.utils.mergeObject(data.system, update.system);
+        dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
           await VariantEncumbranceImpl.updateEncumbrance(
             actorEntity,
@@ -1222,7 +1222,7 @@ export class VariantEncumbranceDnd5eHelpers {
         }
       } else {
         const dataToCheck = data;
-        dataToCheck.system = foundry.utils.mergeObject(data.system, update.system);
+        dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
           await VariantEncumbranceImpl.updateEncumbrance(
             actorEntity,
@@ -1254,7 +1254,7 @@ export class VariantEncumbranceDnd5eHelpers {
     const { doTheUpdate } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
     if (doTheUpdate && actorEntity.sheet?.rendered) {
       const dataToCheck = data;
-      dataToCheck.system = foundry.utils.mergeObject(data.system, update.system);
+      dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
       if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
         await VariantEncumbranceImpl.updateEncumbrance(
           actorEntity,

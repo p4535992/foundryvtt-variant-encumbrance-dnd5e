@@ -126,7 +126,7 @@ export default class Effect {
       origin: origin ? origin : this.origin ? this.origin : "",
       transfer: isPassive ? false : this.transfer,
       //changes: this.changes, // MOD 4535992
-      changes: this._handleIntegrations(),
+      system: { changes: this._handleIntegrations() },
       // 4535992 these are not under data
       // isDisabled: this.isDisabled ?? false,
       // isTemporary: this.isTemporary ?? false,
@@ -172,7 +172,7 @@ export default class Effect {
       turns: turns,
     };
     let effect = new CONFIG.ActiveEffect.documentClass({
-      changes,
+      system: { changes },
       disabled: false,
       duration,
       flags: foundry.utils.mergeObject(ceFlags, flags),

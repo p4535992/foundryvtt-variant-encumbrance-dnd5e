@@ -42,6 +42,14 @@ The player opened and closed the settings window, received the correct module st
 
 Repeat the [runtime smoke tests](runtime.md) and [adapter checks](socketlib-migration.md#runtime-validation) after changing the template in a derived module. The runtime result above covers the named scenarios on build 14.371.
 
+## Foundry 14 encumbrance validation
+
+On 2026-12-20, the production build was exercised in a licensed Foundry 14.371 world running D&D5e 6.1.2 with the `variant-encumbrance-dnd5e` build installed as the module under test. The laboratory scenario created a character with Strength 10 and speed 30, opened the character sheet and added loot items of 30, 30, 50 and 50 lb.
+
+The observed results were: encumbrance value 30/60/110/160 lb with a maximum of 150 lb, module tier 0/1/2/3, walk speed 30/20/10/0, and the `Encumbered`, `Heavily Encumbered` and `Overburdened` Active Effects applied as the tier changed. The native `thresholds` and `stops` values stayed available on `system.attributes.encumbrance`, the sheet meter reported `--bar-percentage`, `--breakpoint-low` at 33.33333% and `--breakpoint-high` at 66.66667%, and the ApplicationV2 header control of the module was present. The item sheet showed the suggested weight tooltip on `system.weight.value`, deleting an item restored the previous tier and effect, and raising the quantity of a 50 lb item to two raised the tier to overburdened. No module console errors or deprecation warnings were recorded.
+
+The laboratory scenario is not part of this repository. Repeat it with the module installed in a Foundry 14 world with D&D5e 6.1.2 after changing the sheet hooks, the encumbrance calculation or the Active Effect data.
+
 ## Maintaining the verification record
 
 Keep release-specific test results separate from compatibility claims. Adding a dependency, integration, compendium, or permission-sensitive feature may require additional focused checks. Record the exact Foundry build and client roles used when completing runtime validation.
