@@ -6,6 +6,13 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+### Changed
+
+- The weight unit system, the currency weight and the encumbrance rule are read from the `dnd5e.settings` cache exposed by D&D 5th Edition 6, keeping `game.settings.get` as fallback.
+- The native `CONFIG.DND5E.encumbrance.threshold` values of the encumbered and heavily encumbered tiers follow the module `lightMultiplier` and `mediumMultiplier` settings, so the system encumbrance meter and the native statuses use the same tiers as the module.
+- The pre-D&D 5th Edition 6 compatibility fallbacks are removed, since the module targets the system 6.1.2 only: the subtype is read from `system.type.value`, the movement speeds from `system.attributes.movement.speeds`, the vehicle cargo capacity from the `{ value, units }` object and the weightless container from the `weightlessContents` property, and the sheet rendering no longer branches on the system version.
+- The pre-Foundry 14 sheet integration is removed, since the module targets Foundry 14 only: the `renderActorSheet`, `renderItemSheet` and `getActorSheetHeaderButtons` hooks, the sheet class branches for the legacy sheets and the numeric Active Effect change modes are gone, and the ApplicationV2 hooks are the only sheet integration.
+
 ### Fixed
 
 - The actor sheet integration now uses the Foundry 14 ApplicationV2 hooks (`renderBaseActorSheet`) so the encumbrance calculation, the weight display and the per-actor switches run on the D&D 5th Edition 6 character, NPC and vehicle sheets.
@@ -17,8 +24,19 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 - Item sheet weight suggestions target the D&D 5th Edition 6 `system.weight.value` field.
 - Vehicle cargo capacity reads the D&D 5th Edition 6 `{ value, units }` object.
 - Replaced the removed `Math.clamped` helper with `Math.clamp` and moved the Active Effect changes to `system.changes` with string change types.
-- Containers marked weightless with the D&D 5th Edition 6 `weightlessContents` property no longer add the weight of their contents to the actor, alongside the legacy `capacity.weightless` flag.
+- Containers marked weightless with the D&D 5th Edition 6 `weightlessContents` property no longer add the weight of their contents to the actor.
 - Item weight lookup resolves the D&D 5th Edition 6 unit map (`baseUnits.default.imperial`/`metric`) before calling `totalWeightIn`.
+- Item subtype checks for ammunition and armor categories read the D&D 5th Edition 6 `system.type.value` field.
+- Creature size capacity multipliers read the D&D 5th Edition 6 `CONFIG.DND5E.actorSizes` configuration, keeping the previous values as fallback.
+- The encumbrance Active Effects write the D&D 5th Edition 6 `system.attributes.movement.speeds.*` keys and read the movement speeds from the same map, instead of relying on the system compatibility shims.
+- When the native D&D 5th Edition `variant` encumbrance rule is enabled, the module keeps the native encumbrance status effect and leaves the speed penalties to the system instead of removing the status and applying a second reduction.
+- Container weight uses the D&D 5th Edition 6 container weight and contents weight, so weightless containers no longer subtract their contents and compendium containers fall back to the container weight instead of zero.
+- The single item weight and bulk API methods no longer count the contents of a container twice.
+- The standard weight calculation option derives the encumbrance tier from the computed thresholds, because D&D 5th Edition 6 no longer exposes a usable `encumbered` flag on the system encumbrance object.
+- The native encumbrance effect is also recognised by the padded D&D 5th Edition 6 `dnd5eencumbered00` identifier, alongside its statuses.
+- The inventory weight cell of the D&D 5th Edition 6 sheet is read from the `li.item .item-detail.item-weight` element, so the weight and bulk display options update the item rows and keep the weight icon.
+- The bulk meter is a copy of the D&D 5th Edition 6 encumbrance meter and is updated through `--bar-percentage`, `--breakpoint-low`, `--breakpoint-high` and the `.label .value` and `.label .max` spans, instead of rewriting the legacy `.encumbrance-bulk` markup.
+- The Active Effect changes targeting `system.attributes.encumbrance.max` and `system.attributes.capacity.cargo` are read with the Foundry 14 string change type, because the evaluated change returned the removed numeric mode.
 
 ## [0.16.1] - 2026-12-19
 

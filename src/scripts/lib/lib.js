@@ -1,9 +1,9 @@
-import { BULK_CATEGORY } from "./../VariantEncumbranceModels.js";
+import { BULK_CATEGORY, ENCUMBRANCE_TIERS } from "./../variant-encumbrance-models.js";
 import CONSTANTS from "../constants.js";
-import { calcBulkItemCollection } from "../VariantEncumbranceBulkImpl.js";
+import { calcBulkItemCollection } from "../variant-encumbrance-bulk-impl.js";
 import { backPackManagerActive, itemContainerActive } from "../main.js";
 import API from "../api.js";
-import Logger from "./Logger.js";
+import Logger from "./logger-utility.js";
 
 // =============================
 // Module Generic function
@@ -295,6 +295,87 @@ export function convertKgToPounds(valNum) {
 }
 
 /**
+ * Statuses carried by the native dnd5e encumbrance effect.
+ * @type {string[]}
+ */
+const NATIVE_ENCUMBRANCE_STATUSES = ["encumbered", "heavilyEncumbered", "exceedingCarryingCapacity"];
+
+/**
+ * Read a dnd5e world setting, preferring the settings cache exposed by the system.
+ * @param {string} key The dnd5e setting key
+ * @returns {*} The setting value
+ */
+function getDnd5eSetting(key) {
+  return globalThis.dnd5e?.settings?.[key] ?? game.settings.get("dnd5e", key);
+}
+
+/**
+ * Read the weight unit system configured in the dnd5e system settings.
+ * @returns {"metric"|"imperial"} The active unit system
+ */
+export function getUnitSystem() {
+  return getDnd5eSetting("metricWeightUnits") ? "metric" : "imperial";
+}
+
+/**
+ * Determine whether dnd5e counts the carried currency toward the encumbrance weight.
+ * @returns {boolean} True when the dnd5e currency weight setting is enabled
+ */
+export function isCurrencyWeightEnabled() {
+  return Boolean(getDnd5eSetting("currencyWeight"));
+}
+
+/**
+ * Read the encumbrance rule configured in the dnd5e system settings.
+ * @returns {"none"|"normal"|"variant"} The native encumbrance rule
+ */
+export function getNativeEncumbranceRule() {
+  return getDnd5eSetting("encumbrance") ?? "none";
+}
+
+/**
+ * Test whether an Active Effect is the native dnd5e encumbrance status effect. The system
+ * creates it with the `dnd5eencumbered` id and the encumbrance statuses, so the module can
+ * leave it to the system when the native encumbrance rule is enabled.
+ * @param {object} effect The Active Effect to inspect
+ * @returns {boolean} True when the effect is the native dnd5e encumbrance effect
+ */
+export function isNativeEncumbranceEffect(effect) {
+  if (!effect) {
+    return false;
+  }
+  // dnd5e 6 pads the static effect id to 16 characters ("dnd5eencumbered00").
+  if (typeof effect.id === "string" && effect.id.startsWith("dnd5eencumbered")) {
+    return true;
+  }
+  const statuses = effect.statuses;
+  if (!statuses?.has) {
+    return false;
+  }
+  return NATIVE_ENCUMBRANCE_STATUSES.some((status) => statuses.has(status));
+}
+
+/**
+ * Read a movement speed from the dnd5e 6 `movement.speeds` map.
+ * @param {object} movement The `system.attributes.movement` object
+ * @param {string} type The movement type, such as `walk`, `fly` or `swim`
+ * @returns {number|string|undefined} The configured speed value
+ */
+export function getMovementSpeed(movement, type) {
+  return movement?.speeds?.[type];
+}
+
+/**
+ * Build the Active Effect change key of a movement speed. dnd5e 6 stores the speeds in
+ * `system.attributes.movement.speeds`, the flat keys are only kept as compatibility shims.
+ * @param {string} type The movement type, such as `walk`, `fly` or `swim`
+ * @returns {string} The Active Effect change key
+ */
+export function getMovementSpeedKey(type) {
+  return `system.attributes.movement.speeds.${type}`;
+}
+
+/**
  * Classify a bulk value into a bulk category.
  * @param {number} weight The bulk value to classify
  * @param {object} [item] The item providing the container bulk when available
@@ -344,17 +425,14 @@ export function checkBulkCategory(weight, item) {
 }
 
 /**
- * Read the change type of an active effect change, accepting the legacy numeric mode.
- * Foundry 14 stores the change type as a string while older data used a numeric mode.
+ * Read the change type of an active effect change.
+ * Foundry 14 stores the change type as a string (`add`, `multiply`, `override`, `upgrade`,
+ * `downgrade` or `custom`) on the change data.
  * @param {object} change The active effect change data
  * @returns {string|undefined} The change type
  */
 function readActiveEffectChangeType(change) {
-  if (typeof change?.type === "string") {
-    return change.type;
-  }
-  const legacyModes = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
-  return typeof change?.mode === "number" ? legacyModes[change.mode] : change?.mode;
+  return change?.type;
 }
 
 /**
@@ -385,7 +463,7 @@ export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
       } else if (changeType === "custom" || changeType === "override" || changeType === "upgrade") {
         return valueN;
       } else {
-        Logger.warn(`Can't parse the mode value ${daeValue.mode} for 'data.attributes.encumbrance.max'`);
+        Logger.warn(`Can't parse the change type ${daeValue.type} for 'data.attributes.encumbrance.max'`);
         return 0;
       }
     } else {
@@ -398,15 +476,12 @@ export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
 }
 
 /**
- * Read the numeric cargo capacity of a vehicle, accepting the dnd5e 6 object shape.
+ * Read the numeric cargo capacity of a vehicle from the dnd5e 6 `{ value, units }` object.
  * @param {object} actorEntity The vehicle actor
  * @returns {number} The cargo capacity in the actor weight units
  */
 export function retrieveVehicleCargoCapacity(actorEntity) {
   const cargo = actorEntity?.system?.attributes?.capacity?.cargo;
-  if (typeof cargo === "number") {
-    return cargo;
-  }
   return Number(cargo?.value ?? 0) || 0;
 }
 
@@ -438,7 +513,7 @@ export function retrieveAttributeCapacityCargo(actor, standardValueN) {
       } else if (changeType === "custom" || changeType === "override" || changeType === "upgrade") {
         return valueN;
       } else {
-        Logger.warn(`Can't parse the mode value ${daeValue.mode} for 'system.attributes.capacity.cargo'`);
+        Logger.warn(`Can't parse the change type ${daeValue.type} for 'system.attributes.capacity.cargo'`);
         return 0;
       }
     } else {
@@ -484,7 +559,7 @@ export function retrieveActiveEffectDataChangeByKey(actor, key) {
       continue;
     }
 
-    const c = retrieveActiveEffectDataChangeByKeyFromActiveEffect(actor, key, aef.system?.changes ?? aef.changes ?? []);
+    const c = retrieveActiveEffectDataChangeByKeyFromActiveEffect(actor, key, aef.system?.changes ?? []);
     if (c && c.value) {
       valueDefault = c;
       break;
@@ -576,22 +651,42 @@ export function retrieveActiveEffectDataChangeByKeyFromActiveEffect(actor, activ
   return {
     key: atcvEffectChangeData.key,
     value: myvalue,
-    mode: atcvEffectChangeData.mode,
+    type: atcvEffectChangeData.type,
     priority: atcvEffectChangeData.priority,
   };
 }
 
 /**
- * Determine whether a container ignores the weight of the items it holds. The legacy
- * `system.capacity.weightless` flag and the dnd5e 6 `weightlessContents` property are both supported.
+ * Determine whether a container ignores the weight of the items it holds, reading the
+ * dnd5e 6 `weightlessContents` property.
  * @param {object} item The container item to inspect
  * @returns {boolean} Whether the contents are weightless
  */
 export function isWeightlessContainer(item) {
-  if (foundry.utils.getProperty(item, "system.capacity.weightless") ?? false) {
-    return true;
-  }
   return item?.system?.properties?.has?.("weightlessContents") ?? false;
+}
+
+/**
+ * Compute the carried weight of a container, including the weight of its contents.
+ * dnd5e 6 exposes `totalWeight` without the contents for weightless containers and returns
+ * a Promise for containers stored in a compendium, so the container weight is read from the
+ * item weight when the asynchronous values are not available.
+ * @param {object} item The container item
+ * @param {boolean} [ignoreCurrency=false] Whether the currency weight is excluded
+ * @returns {number} The container weight
+ */
+export function getContainerWeight(item, ignoreCurrency = false) {
+  const system = item?.system ?? {};
+  const ownWeight = isRealNumber(system.weight?.value) ? system.weight.value : null;
+  const contentsWeight = isRealNumber(system.contentsWeight) ? system.contentsWeight : null;
+  const totalWeight = isRealNumber(system.totalWeight) ? system.totalWeight : null;
+  if (contentsWeight === null || totalWeight === null) {
+    return ownWeight ?? 0;
+  }
+  const currencyWeight = isRealNumber(system.currencyWeight) ? system.currencyWeight : 0;
+  const carriedContents = ignoreCurrency ? Math.max(contentsWeight - currencyWeight, 0) : contentsWeight;
+  const containerOnly = ownWeight ?? Math.max(totalWeight - contentsWeight, 0);
+  return isWeightlessContainer(item) ? containerOnly : containerOnly + carriedContents;
 }
 
 /**
@@ -604,20 +699,11 @@ export function isWeightlessContainer(item) {
  * @returns {number} The item weight in the configured unit system
  */
 export function getItemWeight(item, baseUnits = null, unitSystem = null, _actorType = null, ignoreCurrency = false) {
-  const unitSystem0 = unitSystem ?? (game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial");
+  const unitSystem0 = unitSystem ?? getUnitSystem();
   const baseUnits0 = baseUnits ?? CONFIG.DND5E.encumbrance.baseUnits.default?.[unitSystem0] ?? "lb";
 
-  if (item.container || item.type === "container") {
-    // Does the weight of the items in the container carry over to the actor?
-    const currencyWeight = item.system.currencyWeight || 0;
-    const contentsWeightNoCurrency = item.system.contentsWeight - currencyWeight || 0;
-    const contentsWeightWithCurrency = item.system.contentsWeight || 0;
-    const totalWeight = item.system.totalWeight || 0;
-    const onlyContainerWeight = totalWeight - item.system.contentsWeight || 0;
-    const containerWeight = ignoreCurrency ? contentsWeightNoCurrency : contentsWeightWithCurrency;
-    const weightless = isWeightlessContainer(item);
-    const itemWeight = weightless ? onlyContainerWeight : onlyContainerWeight + containerWeight;
-    return itemWeight ?? 0;
+  if (item.type === "container") {
+    return getContainerWeight(item, ignoreCurrency);
   } else {
     // dnd5e 6 exposes totalWeightIn as the weight of the whole stack, so the quantity
     // is removed to keep returning the weight of a single item like the callers expect.
@@ -639,6 +725,38 @@ export function getItemQuantity(item) {
 }
 
 /**
+ * Read the item subtype, such as the ammunition type or the armor category, from the
+ * dnd5e 6 `system.type.value` field.
+ * @param {object} item The item to inspect
+ * @returns {string|undefined} The subtype value
+ */
+export function getItemSubtype(item) {
+  const type = item?.system?.type;
+  if (typeof type === "string") {
+    return type;
+  }
+  if (typeof type?.value === "string") {
+    return type.value;
+  }
+  return undefined;
+}
+
+/**
+ * Read the capacity multiplier of an actor size from the dnd5e configuration.
+ * The fallback table keeps the historical values when the configuration is unavailable.
+ * @param {string} size The actor size key, such as `med` or `lg`
+ * @returns {number} The capacity multiplier
+ */
+export function getSizeCapacityMultiplier(size) {
+  const multiplier = CONFIG.DND5E?.actorSizes?.[size]?.capacityMultiplier;
+  if (isRealNumber(multiplier)) {
+    return multiplier;
+  }
+  const fallback = { tiny: 0.5, sm: 1, med: 1, lg: 2, huge: 4, grg: 8 };
+  return fallback[size] ?? 1;
+}
+
+/**
  * Compute the bulk of an item, including the carried contents for containers.
  * @param {object} item The item to weigh
  * @param {"character"|"npc"|"vehicle"} [_baseUnits=null]
@@ -649,16 +767,8 @@ export function getItemQuantity(item) {
  */
 export function getItemBulk(item, _baseUnits = null, _unitSystem = null, _actorType = null, ignoreCurrency = false) {
   // Does the weight of the items in the container carry over to the actor?
-  if (item.container || item.type === "container") {
-    const currencyWeight = item.system.currencyWeight || 0;
-    const contentsWeightNoCurrency = item.system.contentsWeight - currencyWeight || 0;
-    const contentsWeightWithCurrency = item.system.contentsWeight || 0;
-    const totalWeight = item.system.totalWeight || 0;
-    const onlyContainerWeight = totalWeight - item.system.contentsWeight || 0;
-    const containerWeight = ignoreCurrency ? contentsWeightNoCurrency : contentsWeightWithCurrency;
-    const weightless = isWeightlessContainer(item);
-    const containerTotalWeight = weightless ? onlyContainerWeight : onlyContainerWeight + containerWeight;
-    return checkBulkCategory(containerTotalWeight, item).bulk;
+  if (item.type === "container") {
+    return checkBulkCategory(getContainerWeight(item, ignoreCurrency), item).bulk;
   } else {
     const itemBulk = foundry.utils.getProperty(item, `flags.${CONSTANTS.MODULE_ID}.bulk`);
     const itemWeightBulk = isRealNumber(itemBulk) ? itemBulk : 0;
@@ -682,7 +792,7 @@ export function getBulkLabel() {
  * @returns {string} The weight label
  */
 export function getWeightLabel() {
-  const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+  const unitSystem = getUnitSystem();
   const displayedUnits =
     unitSystem === "metric"
       ? game.settings.get(CONSTANTS.MODULE_ID, "unitsMetric")
@@ -844,4 +954,51 @@ export function calculateBackPackManagerBulk(item, bag, ignoreCurrency) {
   }
 
   return data.bagValue;
+}
+
+/**
+ * Update a D&D 5th Edition 6 encumbrance meter with the computed encumbrance values.
+ * The native meter reads the bar size and the two breakpoints from custom properties, so the
+ * module writes those values instead of rebuilding the legacy markup.
+ * @param {object} encumbranceElement The encumbrance element as a jQuery object
+ * @param {object} encumbranceData The computed encumbrance data
+ * @param {string} displayedUnits The unit label used by the module
+ * @returns {void} Nothing
+ */
+export function renderEncumbranceMeter(encumbranceElement, encumbranceData, displayedUnits) {
+  const meter = encumbranceElement.find(".meter")[0] ?? encumbranceElement[0];
+  if (!meter) {
+    return;
+  }
+  const maximum = encumbranceData.heavyMax > 0 ? encumbranceData.heavyMax : 1;
+  const pct = Math.clamp((encumbranceData.totalWeightToDisplay * 100) / maximum, 0, 100);
+  const round = (value) => Math.round(value * 100000) / 100000;
+  meter.style.setProperty("--bar-percentage", `${round(pct)}%`);
+  meter.style.setProperty(
+    "--breakpoint-low",
+    `${round(Math.clamp((encumbranceData.lightMax * 100) / maximum, 0, 100))}%`,
+  );
+  meter.style.setProperty(
+    "--breakpoint-high",
+    `${round(Math.clamp((encumbranceData.mediumMax * 100) / maximum, 0, 100))}%`,
+  );
+  meter.setAttribute("aria-valuenow", String(round(pct)));
+  meter.setAttribute("aria-valuemax", String(round(maximum)));
+  meter.setAttribute("aria-valuetext", `${round(encumbranceData.totalWeightToDisplay)} ${displayedUnits}`);
+  const value = meter.querySelector(".label .value");
+  const max = meter.querySelector(".label .max");
+  if (value) {
+    value.textContent = String(round(encumbranceData.totalWeightToDisplay));
+  }
+  if (max) {
+    max.textContent = String(round(maximum));
+  }
+  meter.classList.remove("medium", "heavy", "max");
+  if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
+    meter.classList.add("medium");
+  } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
+    meter.classList.add("heavy");
+  } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
+    meter.classList.add("max");
+  }
 }

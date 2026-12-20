@@ -1,20 +1,22 @@
-﻿import { VariantEncumbranceImpl, calcWeightItemCollection } from "../VariantEncumbranceImpl.js";
+﻿import { VariantEncumbranceImpl, calcWeightItemCollection } from "../variant-encumbrance-impl.js";
 import CONSTANTS from "../constants.js";
 import {
   calculateBackPackManagerBulk,
   calculateBackPackManagerWeight,
   getItemBulk,
   getItemQuantity,
+  getItemSubtype,
   getItemWeight,
+  isNativeEncumbranceEffect,
   isRealNumber,
   isWeightlessContainer,
   retrieveBackPackManagerItem,
 } from "./lib.js";
 import { invPlusActive, itemContainerActive } from "../main.js";
 import { getPropertyPatched, hasPropertyPatched } from "./foundryvtt-utils-patched.js";
-import Logger from "./Logger.js";
-import { EncumbranceFlags, EncumbranceMode } from "../VariantEncumbranceModels.js";
-import { VariantEncumbranceBulkImpl, calcBulkItemCollection } from "../VariantEncumbranceBulkImpl.js";
+import Logger from "./logger-utility.js";
+import { EncumbranceFlags, EncumbranceMode } from "../variant-encumbrance-models.js";
+import { VariantEncumbranceBulkImpl, calcBulkItemCollection } from "../variant-encumbrance-bulk-impl.js";
 
 /**
  * Helpers applying the module weight and bulk rules to dnd5e documents.
@@ -244,7 +246,8 @@ export class VariantEncumbranceDnd5eHelpers {
     //const doNotApplyWeightForProficientArmor = String(applyWeightMultiplierForProficientArmor) === "0";
 
     const itemArmorTypes = ["clothing", "light", "medium", "heavy", "natural"];
-    const isArmor = itemArmorTypes.includes(item.system.armor?.type);
+    const armorType = getItemSubtype(item);
+    const isArmor = itemArmorTypes.includes(armorType);
     const isWeapon = item.type === "weapon";
 
     // ==============================
@@ -373,27 +376,27 @@ export class VariantEncumbranceDnd5eHelpers {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 2 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
-            if (item.system.armor?.type === "clothing") {
+            if (armorType === "clothing") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 2.1 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorClothing;
-            } else if (item.system.armor?.type === "light") {
+            } else if (armorType === "light") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 2.2 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorLight;
-            } else if (item.system.armor?.type === "medium") {
+            } else if (armorType === "medium") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 2.3 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorMedium;
-            } else if (item.system.armor?.type === "heavy") {
+            } else if (armorType === "heavy") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 2.4 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorHeavy;
-            } else if (item.system.armor?.type === "natural") {
+            } else if (armorType === "natural") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 2.5 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
@@ -434,27 +437,27 @@ export class VariantEncumbranceDnd5eHelpers {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 7 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
-            if (item.system.armor?.type === "clothing") {
+            if (armorType === "clothing") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 7.1 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorClothing;
-            } else if (item.system.armor?.type === "light") {
+            } else if (armorType === "light") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 7.2 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorLight;
-            } else if (item.system.armor?.type === "medium") {
+            } else if (armorType === "medium") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 7.3 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorMedium;
-            } else if (item.system.armor?.type === "heavy") {
+            } else if (armorType === "heavy") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 7.4 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorHeavy;
-            } else if (item.system.armor?.type === "natural") {
+            } else if (armorType === "natural") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 7.5 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
@@ -475,27 +478,27 @@ export class VariantEncumbranceDnd5eHelpers {
           Logger.debug(
             `manageEquippedAndUnEquippedFeature | 9 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
           );
-          if (item.system.armor?.type === "clothing") {
+          if (armorType === "clothing") {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 9.1 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
             itemWeight *= applyWeightMultiplierForEquippedArmorClothing;
-          } else if (item.system.armor?.type === "light") {
+          } else if (armorType === "light") {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 9.2 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
             itemWeight *= applyWeightMultiplierForEquippedArmorLight;
-          } else if (item.system.armor?.type === "medium") {
+          } else if (armorType === "medium") {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 9.3 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
             itemWeight *= applyWeightMultiplierForEquippedArmorMedium;
-          } else if (item.system.armor?.type === "heavy") {
+          } else if (armorType === "heavy") {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 9.4 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
             itemWeight *= applyWeightMultiplierForEquippedArmorHeavy;
-          } else if (item.system.armor?.type === "natural") {
+          } else if (armorType === "natural") {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 9.5 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
@@ -525,27 +528,27 @@ export class VariantEncumbranceDnd5eHelpers {
             Logger.debug(
               `manageEquippedAndUnEquippedFeature | 12 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
             );
-            if (item.system.armor?.type === "clothing") {
+            if (armorType === "clothing") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 12.1 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorClothing;
-            } else if (item.system.armor?.type === "light") {
+            } else if (armorType === "light") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 12.2 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorLight;
-            } else if (item.system.armor?.type === "medium") {
+            } else if (armorType === "medium") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 12.3 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorMedium;
-            } else if (item.system.armor?.type === "heavy") {
+            } else if (armorType === "heavy") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 12.4 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
               itemWeight *= applyWeightMultiplierForProficientArmorHeavy;
-            } else if (item.system.armor?.type === "natural") {
+            } else if (armorType === "natural") {
               Logger.debug(
                 `manageEquippedAndUnEquippedFeature | 12.5 | Equipped = ${isEquipped}, Proficient = ${isProficient}, Armor = ${isArmor}, Weapon = ${isWeapon}`,
               );
@@ -657,21 +660,12 @@ export class VariantEncumbranceDnd5eHelpers {
     }
     // End Item container check
     else {
-      // Does the weight of the items in the container carry over to the actor?
-      if (item.type === "container") {
-        const currencyWeight = item.system.currencyWeight || 0;
-        const contentsWeightNoCurrency = item.system.contentsWeight - currencyWeight || 0;
-        const contentsWeightWithCurrency = item.system.contentsWeight || 0;
-        const containerWeight = ignoreCurrency ? contentsWeightNoCurrency : contentsWeightWithCurrency;
-        const weightless = isWeightlessContainer(item);
-        itemWeight = weightless ? itemWeight : itemWeight + containerWeight;
-      }
-
+      // getItemWeight already includes the contents of a container
       itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
 
       // Feature: Do Not increase weight by quantity for no ammunition item
       if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-        if (item.system?.consumableType !== "ammo") {
+        if (getItemSubtype(item) !== "ammo") {
           itemQuantity = 1;
         }
       }
@@ -811,21 +805,12 @@ export class VariantEncumbranceDnd5eHelpers {
     }
     // End Item container check
     else {
-      // Does the weight of the items in the container carry over to the actor?
-      if (item.type === "container") {
-        const currencyWeight = item.system.currencyWeight || 0;
-        const contentsWeightNoCurrency = item.system.contentsWeight - currencyWeight || 0;
-        const contentsWeightWithCurrency = item.system.contentsWeight || 0;
-        const containerWeight = ignoreCurrency ? contentsWeightNoCurrency : contentsWeightWithCurrency;
-        const weightless = isWeightlessContainer(item);
-        itemWeight = weightless ? itemWeight : itemWeight + containerWeight;
-      }
-
+      // getItemBulk already includes the contents of a container
       itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
 
       // Feature: Do Not increase weight by quantity for no ammunition item
       if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-        if (item.system?.consumableType !== "ammo") {
+        if (getItemSubtype(item) !== "ammo") {
           itemQuantity = 1;
         }
       }
@@ -1091,7 +1076,7 @@ export class VariantEncumbranceDnd5eHelpers {
    * @returns {boolean} true if the effect is applied, false otherwise
    */
   static async hasEffectApplied(effectName, actor) {
-    return await actor?.effects?.some((e) => e?.name === effectName && !e?.disabled);
+    return await actor?.effects?.some((e) => e?.name === effectName && !e?.disabled && !isNativeEncumbranceEffect(e));
   }
 
   /**

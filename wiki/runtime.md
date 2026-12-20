@@ -76,7 +76,7 @@ Concurrent opening calls share the same in-flight operation and application inst
 
 ## Foundry 14 sheet integration
 
-Foundry 14 renders the D&D 5th Edition 6 sheets as ApplicationV2 classes, so the legacy `renderActorSheet`, `renderItemSheet` and `getActorSheetHeaderButtons` hooks never fire. The ready hooks register the ApplicationV2 equivalents and keep the legacy registrations for older builds:
+Foundry 14 renders the D&D 5th Edition 6 sheets as ApplicationV2 classes, so the module registers only the ApplicationV2 hooks; the legacy `renderActorSheet`, `renderItemSheet` and `getActorSheetHeaderButtons` hooks are not registered:
 
 | Hook                                     | Purpose                                                                           |
 | ---------------------------------------- | --------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ Foundry 14 renders the D&D 5th Edition 6 sheets as ApplicationV2 classes, so the
 | `getHeaderControlsBaseActorSheet`        | Per-actor switch cycling the variant encumbrance effects and weight calculation   |
 | `createItem`, `updateItem`, `deleteItem` | Encumbrance recalculation after the document change and the actor data reset      |
 
-The hooks are dispatched by class name, so `renderBaseActorSheet` covers the character, NPC, vehicle, group, encounter and faction sheets. The renderer receives the ApplicationV2 instance and its root element; `createSheetFacade` maps them to the `object`, `actor` and `template` properties used by the legacy renderers, and the sheet class name selects the sheet branch.
+The hooks are dispatched by class name, so `renderBaseActorSheet` covers the character, NPC, vehicle, group, encounter and faction sheets. The renderer receives the ApplicationV2 instance and its root element; the module reads the actor from the instance and updates the native `.encumbrance` meter and the `li.item .item-detail.item-weight` cells, without sheet class branches.
 
 The module keeps the D&D 5th Edition 6 data contracts:
 

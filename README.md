@@ -42,6 +42,8 @@ The encumbrance tier is used to apply a modified speed value: the character spee
 
 **NOTE:** If MidiQOL is not installed or not active, the Active Effects apply only the speed reduction without the advantage and disadvantage variations of the rule.
 
+**NOTE:** When the D&D 5th Edition system setting _Encumbrance_ uses the variant rule, the system keeps its own encumbrance status effect and applies the speed reduction. The module then keeps the tier Active Effect for the MidiQOL flags but leaves the speed changes to the system, so the penalty is not applied twice.
+
 ### Character size and Powerful Build (optional)
 
 _Powerful Build: You count as one size larger when determining your carrying capacity and the weight you can push, drag or lift._
@@ -300,11 +302,9 @@ The module no longer requires socketlib: the template socket service provides th
 
 ### Character sheets
 
-- D&D 5e default character sheet.
-- [Sky's Alternate 5th Edition Dungeons & Dragons Sheet](https://github.com/Sky-Captain-13/foundry/tree/master/alt5e): seems to work.
-- [Tidy5e Sheet](https://github.com/sdenec/tidy5e-sheet): seems to work.
-- [Compact DnDBeyond-like 5e Character Sheet](https://github.com/ElfFriend-DnD/foundryvtt-compactBeyond5eSheet): the Active Effects work, there is no visual bar and the weight values are synchronized with the system core.
-- [DNDBeyond Character Sheet for 5E](https://github.com/jopeek/fvtt-dndbeyond-character-sheet): the Active Effects work, there is no visual bar and the weight values are synchronized with the system core.
+- D&D 5th Edition 6 character, NPC, vehicle, group, encounter and faction sheets, which are ApplicationV2 classes.
+- Other ApplicationV2 sheets that keep the system encumbrance meter: the Active Effects and the weight calculation work, and the meter is updated only when the sheet renders the `.encumbrance` element of the system.
+- The legacy Foundry 13 sheets and the sheets that replace the system templates with their own markup are not supported: the module registers the ApplicationV2 hooks only.
 
 ### Other modules
 

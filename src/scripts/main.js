@@ -1,10 +1,10 @@
-import { VariantEncumbranceImpl } from "./VariantEncumbranceImpl.js";
-import { EncumbranceMode, EncumbranceFlags, ENCUMBRANCE_TIERS, SUPPORTED_SHEET } from "./VariantEncumbranceModels.js";
+import { VariantEncumbranceImpl } from "./variant-encumbrance-impl.js";
+import { EncumbranceMode, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
 import { getBulkLabel, getItemBulk, getItemQuantity, getItemWeight, getWeightLabel } from "./lib/lib.js";
 import CONSTANTS from "./constants.js";
-import { VariantEncumbranceBulkImpl } from "./VariantEncumbranceBulkImpl.js";
+import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
-import Logger from "./lib/Logger.js";
+import Logger from "./lib/logger-utility.js";
 
 export let ENCUMBRANCE_STATE = {
   UNENCUMBERED: "", // "Unencumbered",
@@ -20,26 +20,6 @@ export let invMidiQol = false;
 export let dfQualityLifeActive = false;
 export let daeActive = false;
 export let backPackManagerActive = false;
-
-/**
- * Describe an ApplicationV2 sheet with the shape expected by the module sheet renderers.
- * The legacy Foundry sheets exposed `object` and `template`, while ApplicationV2 exposes
- * `document` and renders an HTMLElement instead of a jQuery collection.
- * @param {object} app - the rendered ApplicationV2 sheet
- * @returns {object} A sheet facade exposing the properties read by the renderers
- */
-function createSheetFacade(app) {
-  const document = app.document ?? app.object ?? null;
-  return {
-    app,
-    object: document,
-    document,
-    actor: app.actor ?? (document?.documentName === "Actor" ? document : undefined),
-    template: "",
-    sheetClass: app.constructor?.name ?? "",
-    constructor: app.constructor,
-  };
-}
 
 /** Per-actor variant encumbrance switch states for the weight system. */
 const ACTOR_HEADER_STATES = [
@@ -208,28 +188,34 @@ function buildActorHeaderControls(actorEntity) {
 export const initHooks = () => {
   // Logger.warn("Init Hooks processing");
 
-  if (parseInt(game.system.version) >= 3) {
-    CONFIG.DND5E.encumbrance.threshold.maximum.imperial =
-      game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
+  CONFIG.DND5E.encumbrance.threshold.maximum.imperial =
+    game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
 
-    if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
-      CONFIG.DND5E.encumbrance.threshold.maximum.metric =
-        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
-    } else {
-      CONFIG.DND5E.encumbrance.threshold.maximum.metric =
-        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric") ?? 7.5;
-    }
+  if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
+    CONFIG.DND5E.encumbrance.threshold.maximum.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
   } else {
-    CONFIG.DND5E.encumbrance.strMultiplier.imperial =
-      game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
+    CONFIG.DND5E.encumbrance.threshold.maximum.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric") ?? 7.5;
+  }
 
-    if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
-      CONFIG.DND5E.encumbrance.strMultiplier.metric =
-        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
-    } else {
-      CONFIG.DND5E.encumbrance.strMultiplier.metric =
-        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric") ?? 7.5;
-    }
+  // Keep the native dnd5e thresholds aligned with the module multipliers so the system
+  // encumbrance meter and the native encumbrance statuses follow the same tiers.
+  CONFIG.DND5E.encumbrance.threshold.encumbered.imperial =
+    game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier") ?? 5;
+  CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.imperial =
+    game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier") ?? 10;
+
+  if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
+    CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier") ?? 5;
+    CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier") ?? 10;
+  } else {
+    CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplierMetric") ?? 2.5;
+    CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
+      game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplierMetric") ?? 5;
   }
 
   CONFIG.DND5E.encumbrance.currencyPerWeight.imperial = game.settings.get(CONSTANTS.MODULE_ID, "currencyWeight") ?? 50;
@@ -336,9 +322,6 @@ export const readyHooks = async () => {
     }
   }
 
-  Hooks.on("renderItemSheet", (app, html, data) => {
-    handleRenderItemSheet(app, html, data);
-  });
   // Foundry 14 renders the dnd5e item sheets through ApplicationV2 classes.
   Hooks.on("renderItemSheet5e", (app, element, context) => {
     handleRenderItemSheet(app, $(element), context);
@@ -351,26 +334,11 @@ export const readyHooks = async () => {
     OVERBURDENED: Logger.i18n(CONSTANTS.MODULE_ID + ".effect.name.overburdened"), // "Overburdened"
   };
 
-  async function handleRenderActorSheet(actorSheet, htmlElement, actorObject) {
+  async function handleRenderActorSheet(htmlElement, actorObject) {
     // Can't necessarily go straight to the supplied object, as it may not have the proper type if the actor is an unlinked Token actor
     const actorEntityTmp = actorObject && actorObject.type ? actorObject : actorObject.actor;
     if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntityTmp)) {
       const htmlElementEncumbranceVariant = htmlElement.find(".encumbrance").addClass("encumbrance-variant");
-
-      let sheetClass = actorSheet.sheetClass ?? actorSheet.object?.flags?.core?.sheetClass ?? "";
-      if (!sheetClass) {
-        for (const obj of SUPPORTED_SHEET) {
-          if (game.modules.get(obj.moduleId)?.active && actorSheet.template?.includes(obj.templateId)) {
-            sheetClass = obj.name;
-          }
-          if (sheetClass) {
-            break;
-          }
-        }
-      }
-      if (!sheetClass) {
-        sheetClass = actorSheet.constructor?.name ?? "";
-      }
 
       // ======================================================
       // CUSTOMIZE INVENTORY
@@ -379,7 +347,7 @@ export const readyHooks = async () => {
       const replaceStandardWeightValue = game.settings.get(CONSTANTS.MODULE_ID, "replaceStandardWeightValue");
       const isBulkEnable = game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem");
 
-      const listHeaders = htmlElement.find("li.items-header .item-weight");
+      const listHeaders = htmlElement.find(".items-header .item-weight");
       for (const liHeaderB of listHeaders) {
         const liHeader = $(liHeaderB);
         if (isBulkEnable) {
@@ -410,225 +378,63 @@ export const readyHooks = async () => {
         false,
         invPlusActive,
       );
-      let listItem;
-      switch (sheetClass) {
-        case "dnd5e.Tidy5eCharacterSheet": {
-          listItem = htmlElement.find(".item-table-row-container");
-          break;
-        }
-        case "dnd5e.ActorSheet5eCharacter": {
-          listItem = htmlElement.find("li.item .item-weight");
-          break;
-        }
-        case "dnd5e.ActorSheet5eCharacter2": {
-          listItem = htmlElement.find("li.item .item-weight");
-          break;
-        }
-        // THE DEFAULT CASE IS THE LEGACY SHEET
-        default: {
-          listItem = htmlElement.find("li.item .item-weight");
-          break;
-        }
-      }
-      for (const liItemB of listItem) {
+      // The D&D 5th Edition 6 inventory rows carry the item id on the `li.item` element and
+      // render the weight into the `.item-detail.item-weight` cell.
+      for (const liItemB of htmlElement.find("li.item .item-weight")) {
         const liItem = $(liItemB);
-        let itemId = null;
-        switch (sheetClass) {
-          case "dnd5e.Tidy5eCharacterSheet": {
-            itemId = liItem.attr("data-item-id");
-            break;
-          }
-          case "dnd5e.ActorSheet5eCharacter": {
-            itemId = liItem.parent().attr("data-item-id");
-            break;
-          }
-          case "dnd5e.ActorSheet5eCharacter2": {
-            itemId = liItem.parent().attr("data-item-id");
-            break;
-          }
-          // THE DEFAULT CASE IS THE LEGACY SHEET
-          default: {
-            itemId = liItem.parent().attr("data-item-id");
-            break;
-          }
-        }
+        const itemId = liItem.closest("li.item").attr("data-item-id");
         const item = inventoryItems.find((im) => {
           return im.id === itemId;
         });
-        if (item) {
-          const quantity = getItemQuantity(item);
-          let currentText;
-          switch (sheetClass) {
-            case "dnd5e.Tidy5eCharacterSheet": {
-              currentText = (liItem.find(".item-table-cell > span.truncate")[1]?.innerText ?? "")
-                .replace(/(\r\n|\n|\r)/gm, "")
-                .trim();
-              break;
-            }
-            case "dnd5e.ActorSheet5eCharacter": {
-              currentText = (liItem.parent().find(".item-detail.item-weight")[0]?.innerText ?? "")
-                .replace(/(\r\n|\n|\r)/gm, "")
-                .trim();
-              break;
-            }
-            case "dnd5e.ActorSheet5eCharacter2": {
-              currentText = (liItem.parent().find(".item-detail.item-weight")[0]?.innerText ?? "")
-                .replace(/(\r\n|\n|\r)/gm, "")
-                .trim();
-              break;
-            }
-            // THE DEFAULT CASE IS THE LEGACY SHEET
-            default: {
-              currentText = (liItem.parent().find(".item-detail.item-weight")[0]?.innerText ?? "")
-                .replace(/(\r\n|\n|\r)/gm, "")
-                .trim();
-              break;
-            }
-          }
-
-          const currentTextB = currentText ? true : false;
-
-          switch (sheetClass) {
-            case "dnd5e.Tidy5eCharacterSheet": {
-              if (replaceStandardWeightValue) {
-                if (currentTextB && encumbranceData.mapItemEncumbrance) {
-                  const weight =
-                    encumbranceData.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                    (quantity * getItemWeight(item)).toNearest(0.1) ??
-                    0;
-                  const totalWeightS = `${weight} ${getWeightLabel()}`;
-                  $(liItem.find(".item-table-cell > span.truncate")[1]).text(totalWeightS);
-                }
-              }
-              if (isBulkEnable && encumbranceDataBulk.mapItemEncumbrance) {
-                const bulk =
-                  encumbranceDataBulk.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                  (quantity * getItemBulk(item)).toNearest(0.1) ??
-                  0;
-                const totalBulkS = `${bulk} ${getBulkLabel()}`;
-                if (hideStandardWeightUnits) {
-                  if (currentTextB) {
-                    $(liItem.find(".item-table-cell > span.truncate")[1]).text(totalBulkS);
-                  }
-                } else {
-                  if (currentTextB) {
-                    $(liItem.find(".item-table-cell > span.truncate")[1]).append(`<br/>${totalBulkS}`);
-                  }
-                }
-              }
-              break;
-            }
-            case "dnd5e.ActorSheet5eCharacter": {
-              if (replaceStandardWeightValue && encumbranceData.mapItemEncumbrance) {
-                if (currentTextB) {
-                  const weight =
-                    encumbranceData.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                    (quantity * getItemWeight(item)).toNearest(0.1) ??
-                    0;
-                  const totalWeightS = `${weight} ${getWeightLabel()}`;
-                  liItem.parent().find(".item-detail.item-weight div").text(totalWeightS);
-                }
-              }
-              if (isBulkEnable && encumbranceDataBulk.mapItemEncumbrance) {
-                const bulk =
-                  encumbranceDataBulk.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                  (quantity * getItemBulk(item)).toNearest(0.1) ??
-                  0;
-                const totalBulkS = `${bulk} ${getBulkLabel()}`;
-                if (hideStandardWeightUnits) {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight div").text(totalBulkS);
-                  }
-                } else {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight div").append(`<br/>${totalBulkS}`);
-                  }
-                }
-              }
-              break;
-            }
-            case "dnd5e.ActorSheet5eCharacter2": {
-              if (replaceStandardWeightValue && encumbranceData.mapItemEncumbrance) {
-                if (currentTextB) {
-                  const weight =
-                    encumbranceData.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                    (quantity * getItemWeight(item)).toNearest(0.1) ??
-                    0;
-                  const totalWeightS = `${weight} ${getWeightLabel()}`;
-                  liItem.parent().find(".item-detail.item-weight").text(totalWeightS);
-                }
-              }
-              if (isBulkEnable && encumbranceDataBulk.mapItemEncumbrance) {
-                const bulk =
-                  encumbranceDataBulk.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                  (quantity * getItemBulk(item)).toNearest(0.1) ??
-                  0;
-                const totalBulkS = `${bulk} ${getBulkLabel()}`;
-                if (hideStandardWeightUnits) {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight").text(totalBulkS);
-                  }
-                } else {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight").append(`<br/>${totalBulkS}`);
-                  }
-                }
-              }
-              break;
-            }
-            // THE DEFAULT CASE IS THE LEGACY SHEET
-            default: {
-              if (replaceStandardWeightValue && encumbranceData.mapItemEncumbrance) {
-                if (currentTextB) {
-                  const weight =
-                    encumbranceData.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                    (quantity * getItemWeight(item)).toNearest(0.1) ??
-                    0;
-                  const totalWeightS = `${weight} ${getWeightLabel()}`;
-                  liItem.parent().find(".item-detail.item-weight div").text(totalWeightS);
-                }
-              }
-              if (isBulkEnable && encumbranceDataBulk.mapItemEncumbrance) {
-                const bulk =
-                  encumbranceDataBulk.mapItemEncumbrance[item.id]?.toNearest(0.1) ??
-                  (quantity * getItemBulk(item)).toNearest(0.1) ??
-                  0;
-                const totalBulkS = `${bulk} ${getBulkLabel()}`;
-                if (hideStandardWeightUnits) {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight div").text(totalBulkS);
-                  }
-                } else {
-                  if (currentTextB) {
-                    liItem.parent().find(".item-detail.item-weight div").append(`<br/>${totalBulkS}`);
-                  }
-                }
-              }
-              break;
-            }
-          }
+        if (!item) {
+          continue;
         }
+        const currentText = (liItem[0]?.innerText ?? "").replace(/(\r\n|\n|\r)/gm, "").trim();
+        if (!currentText) {
+          continue;
+        }
+        const quantity = getItemQuantity(item);
+        const lines = [];
+        if (replaceStandardWeightValue) {
+          const weight =
+            encumbranceData.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
+            (quantity * getItemWeight(item)).toNearest(0.1) ??
+            0;
+          lines.push(`${weight} ${getWeightLabel()}`);
+        } else {
+          lines.push(currentText);
+        }
+        if (isBulkEnable) {
+          const bulk =
+            encumbranceDataBulk.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
+            (quantity * getItemBulk(item)).toNearest(0.1) ??
+            0;
+          const totalBulkS = `${bulk} ${getBulkLabel()}`;
+          if (hideStandardWeightUnits) {
+            lines.length = 0;
+          }
+          lines.push(totalBulkS);
+        }
+        const weightIcon = liItem.children("i").first().detach();
+        liItem.empty().append(weightIcon);
+        lines.forEach((line, index) => {
+          if (index > 0) {
+            liItem.append(document.createElement("br"));
+          }
+          liItem.append(document.createTextNode(line));
+        });
       }
 
       if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
         await VariantEncumbranceBulkImpl.renderActorSheet(
-          actorSheet,
           htmlElement,
           actorObject,
           actorEntityTmp,
           htmlElementEncumbranceVariant,
-          sheetClass,
         );
       }
 
-      await VariantEncumbranceImpl.renderActorSheet(
-        actorSheet,
-        htmlElement,
-        actorObject,
-        actorEntityTmp,
-        htmlElementEncumbranceVariant,
-        sheetClass,
-      );
+      await VariantEncumbranceImpl.renderActorSheet(actorObject, actorEntityTmp, htmlElementEncumbranceVariant);
 
       if (game.settings.get(CONSTANTS.MODULE_ID, "hideStandardEncumbranceBar")) {
         const element = htmlElement.find(".encumbrance-variant");
@@ -639,9 +445,6 @@ export const readyHooks = async () => {
     }
   }
 
-  Hooks.on("renderActorSheet", async function (actorSheet, htmlElement, actorObject) {
-    await handleRenderActorSheet(actorSheet, htmlElement, actorObject);
-  });
   // Foundry 14 renders the dnd5e actor sheets through ApplicationV2 classes.
   Hooks.on("renderBaseActorSheet", async function (app, element) {
     const actorEntity = app.actor ?? app.document;
@@ -649,7 +452,7 @@ export const readyHooks = async () => {
       return;
     }
     await syncActorEncumbranceFlags(actorEntity);
-    await handleRenderActorSheet(createSheetFacade(app), $(element), { actor: actorEntity });
+    await handleRenderActorSheet($(element), { actor: actorEntity });
   });
   // Foundry 14 exposes the sheet header controls through ApplicationV2.
   Hooks.on("getHeaderControlsBaseActorSheet", (app, controls) => {
@@ -697,340 +500,6 @@ export const readyHooks = async () => {
             EncumbranceMode.ADD,
           );
         }
-      }
-    }
-  });
-
-  Hooks.on("getActorSheetHeaderButtons", async (app, buttons) => {
-    const actorSheet = app.object.sheet;
-    const actorEntity = actorSheet.actor;
-
-    if (!actorEntity) {
-      return;
-    }
-
-    const enableVarianEncumbranceOnSpecificActor = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "enableVarianEncumbranceOnSpecificActor",
-    );
-    const removeLabelButtonsSheetHeader = game.settings.get(CONSTANTS.MODULE_ID, "removeLabelButtonsSheetHeader");
-
-    if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity)) {
-      if (enableVarianEncumbranceOnSpecificActor) {
-        // ================
-        // Encumbrance system
-        // ================
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          let enableVarianEncumbranceEffectsOnSpecificActorFlag = true;
-          if (!foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_AE}`)) {
-            await actorEntity.setFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_AE,
-              enableVarianEncumbranceEffectsOnSpecificActorFlag,
-            );
-          } else {
-            enableVarianEncumbranceEffectsOnSpecificActorFlag = actorEntity.getFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_AE,
-            );
-          }
-
-          let enableVarianEncumbranceWeightOnSpecificActorFlag = true;
-          if (!foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE}`)) {
-            await actorEntity.setFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_WE,
-              enableVarianEncumbranceWeightOnSpecificActorFlag,
-            );
-          } else {
-            enableVarianEncumbranceWeightOnSpecificActorFlag = actorEntity.getFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_WE,
-            );
-          }
-
-          if (game.user?.isGM) {
-            let mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEOnSpecificActor`);
-            let myicon = "fas fa-weight-hanging";
-            let index = 0;
-
-            if (enableVarianEncumbranceEffectsOnSpecificActorFlag && enableVarianEncumbranceWeightOnSpecificActorFlag) {
-              mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEOnSpecificActor`);
-              myicon = "fas fa-weight-hanging";
-              index = 0;
-            } else if (
-              !enableVarianEncumbranceEffectsOnSpecificActorFlag &&
-              enableVarianEncumbranceWeightOnSpecificActorFlag
-            ) {
-              mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableWEOnSpecificActor`);
-              myicon = "fas fa-balance-scale-right";
-              index = 1;
-            } else if (
-              !enableVarianEncumbranceEffectsOnSpecificActorFlag &&
-              !enableVarianEncumbranceWeightOnSpecificActorFlag
-            ) {
-              mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.disableVEAndWEOnSpecificActor`);
-              myicon = "fas fa-feather";
-              index = 2;
-            } else if (
-              enableVarianEncumbranceEffectsOnSpecificActorFlag &&
-              !enableVarianEncumbranceWeightOnSpecificActorFlag
-            ) {
-              // THIS USE CASE CAN'T BE HAPPENED WE REST TO THE STANDARD
-              mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEOnSpecificActor`);
-              myicon = "fas fa-weight-hanging";
-              index = 3;
-            } else {
-              throw new Logger.error("Something is wrong");
-            }
-
-            // varianEncumbranceButtons.push({
-            buttons.unshift({
-              icon: myicon,
-              class: "enable-disable-variant-encumbrance",
-              label: removeLabelButtonsSheetHeader ? "" : mylabel,
-              onclick: async (ev) => {
-                if (index === 0) {
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag = false;
-                  enableVarianEncumbranceWeightOnSpecificActorFlag = true;
-                  mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableWEOnSpecificActor`);
-                  myicon = "fas fa-balance-scale-right";
-                  index = 1;
-                } else if (index === 1) {
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag = false;
-                  enableVarianEncumbranceWeightOnSpecificActorFlag = false;
-                  mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.disableVEAndWEOnSpecificActor`);
-                  myicon = "fas fa-feather";
-                  index = 2;
-                } else if (index === 2) {
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag = true;
-                  enableVarianEncumbranceWeightOnSpecificActorFlag = true;
-                  mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEOnSpecificActor`);
-                  myicon = "fas fa-weight-hanging";
-                  index = 0;
-                } else if (index === 3) {
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag = true;
-                  enableVarianEncumbranceWeightOnSpecificActorFlag = true;
-                  mylabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEOnSpecificActor`);
-                  myicon = "fas fa-weight-hanging";
-                  index = 0;
-                }
-
-                // THIS LOOP ON RENDER ACTOR ?
-                await actorEntity.setFlag(
-                  CONSTANTS.MODULE_ID,
-                  EncumbranceFlags.ENABLED_AE,
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag,
-                );
-                await actorEntity.setFlag(
-                  CONSTANTS.MODULE_ID,
-                  EncumbranceFlags.ENABLED_WE,
-                  enableVarianEncumbranceWeightOnSpecificActorFlag,
-                );
-
-                if (
-                  enableVarianEncumbranceEffectsOnSpecificActorFlag &&
-                  enableVarianEncumbranceWeightOnSpecificActorFlag
-                ) {
-                  await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
-                } else if (!enableVarianEncumbranceEffectsOnSpecificActorFlag) {
-                  await VariantEncumbranceImpl.manageActiveEffect(actorEntity, ENCUMBRANCE_TIERS.NONE);
-                  if (enableVarianEncumbranceWeightOnSpecificActorFlag) {
-                    await VariantEncumbranceImpl.updateEncumbrance(
-                      actorEntity,
-                      undefined,
-                      false,
-                      EncumbranceMode.UPDATE,
-                    );
-                  }
-                } else if (enableVarianEncumbranceWeightOnSpecificActorFlag) {
-                  await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
-                }
-
-                if (removeLabelButtonsSheetHeader) {
-                  mylabel = "";
-                }
-                ev.currentTarget.innerHTML = `<i class="${myicon}"></i>${mylabel}`;
-              },
-            });
-          }
-        }
-        // ================
-        // Bulk system
-        // ================
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          let enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = true;
-          if (
-            !foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_AE_BULK}`)
-          ) {
-            await actorEntity.setFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_AE_BULK,
-              enableVarianEncumbranceEffectsBulkOnSpecificActorFlag,
-            );
-          } else {
-            enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = actorEntity.getFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_AE_BULK,
-            );
-          }
-
-          let enableVarianEncumbranceWeightBulkOnSpecificActorFlag = true;
-          if (
-            !foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE_BULK}`)
-          ) {
-            await actorEntity.setFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_WE_BULK,
-              enableVarianEncumbranceWeightBulkOnSpecificActorFlag,
-            );
-          } else {
-            enableVarianEncumbranceWeightBulkOnSpecificActorFlag = actorEntity.getFlag(
-              CONSTANTS.MODULE_ID,
-              EncumbranceFlags.ENABLED_WE_BULK,
-            );
-          }
-
-          let mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEBulkOnSpecificActor`);
-          let myiconBulk = "fas fa-bold";
-          let indexBulk = 0;
-
-          if (
-            enableVarianEncumbranceEffectsBulkOnSpecificActorFlag &&
-            enableVarianEncumbranceWeightBulkOnSpecificActorFlag
-          ) {
-            mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEBulkOnSpecificActor`);
-            myiconBulk = "fas fa-bold";
-            indexBulk = 0;
-          } else if (
-            !enableVarianEncumbranceEffectsBulkOnSpecificActorFlag &&
-            enableVarianEncumbranceWeightBulkOnSpecificActorFlag
-          ) {
-            mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableWEBulkOnSpecificActor`);
-            myiconBulk = "fas fa-balance-scale-left";
-            indexBulk = 1;
-          } else if (
-            !enableVarianEncumbranceEffectsBulkOnSpecificActorFlag &&
-            !enableVarianEncumbranceWeightBulkOnSpecificActorFlag
-          ) {
-            mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.disableVEAndWEBulkOnSpecificActor`);
-            myiconBulk = "fas fa-feather-alt";
-            indexBulk = 2;
-          } else if (
-            enableVarianEncumbranceEffectsBulkOnSpecificActorFlag &&
-            !enableVarianEncumbranceWeightBulkOnSpecificActorFlag
-          ) {
-            // THIS USE CASE CAN'T BE HAPPENED WE REST TO THE STANDARD
-            mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEBulkOnSpecificActor`);
-            myiconBulk = "fas fa-bold";
-            indexBulk = 3;
-          } else {
-            throw new Logger.error("Something is wrong");
-          }
-
-          // varianEncumbranceButtons.push({
-          buttons.unshift({
-            icon: myiconBulk,
-            class: "enable-disable-variant-encumbrance-bulk",
-            label: removeLabelButtonsSheetHeader ? "" : mylabelBulk,
-            onclick: async (ev) => {
-              if (indexBulk === 0) {
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = false;
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag = true;
-                mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableWEBulkOnSpecificActor`);
-                myiconBulk = "fas fa-balance-scale-left";
-                indexBulk = 1;
-              } else if (indexBulk === 1) {
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = false;
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag = false;
-                mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.disableVEAndWEBulkOnSpecificActor`);
-                myiconBulk = "fas fa-feather-alt";
-                indexBulk = 2;
-              } else if (indexBulk === 2) {
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = true;
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag = true;
-                mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEBulkOnSpecificActor`);
-                myiconBulk = "fas fa-bold";
-                indexBulk = 0;
-              } else if (indexBulk === 3) {
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag = true;
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag = true;
-                mylabelBulk = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.enableVEAndWEBulkOnSpecificActor`);
-                myiconBulk = "fas fa-bold";
-                indexBulk = 0;
-              }
-
-              // THIS LOOP ON RENDER ACTOR ?
-              await actorEntity.setFlag(
-                CONSTANTS.MODULE_ID,
-                EncumbranceFlags.ENABLED_AE_BULK,
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag,
-              );
-              await actorEntity.setFlag(
-                CONSTANTS.MODULE_ID,
-                EncumbranceFlags.ENABLED_WE_BULK,
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag,
-              );
-
-              if (
-                enableVarianEncumbranceEffectsBulkOnSpecificActorFlag &&
-                enableVarianEncumbranceWeightBulkOnSpecificActorFlag
-              ) {
-                await VariantEncumbranceBulkImpl.updateEncumbrance(
-                  actorEntity,
-                  undefined,
-                  true,
-                  EncumbranceMode.UPDATE,
-                );
-              } else if (!enableVarianEncumbranceEffectsBulkOnSpecificActorFlag) {
-                await VariantEncumbranceBulkImpl.manageActiveEffect(actorEntity, ENCUMBRANCE_TIERS.NONE);
-                if (enableVarianEncumbranceWeightBulkOnSpecificActorFlag) {
-                  await VariantEncumbranceBulkImpl.updateEncumbrance(
-                    actorEntity,
-                    undefined,
-                    false,
-                    EncumbranceMode.UPDATE,
-                  );
-                }
-              } else if (enableVarianEncumbranceWeightBulkOnSpecificActorFlag) {
-                await VariantEncumbranceBulkImpl.updateEncumbrance(
-                  actorEntity,
-                  undefined,
-                  false,
-                  EncumbranceMode.UPDATE,
-                );
-              }
-
-              if (removeLabelButtonsSheetHeader) {
-                mylabelBulk = "";
-              }
-              ev.currentTarget.innerHTML = `<i class="${myiconBulk}"></i>${mylabelBulk}`;
-            },
-          });
-        }
-        //buttons.unshift(...varianEncumbranceButtons);
-      } else {
-        if (foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_AE}`)) {
-          actorEntity.unsetFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE);
-        }
-        if (foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE}`)) {
-          actorEntity.unsetFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_WE);
-        }
-        await VariantEncumbranceImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
-
-        // System Bulk
-
-        if (
-          foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_AE_BULK}`)
-        ) {
-          actorEntity.unsetFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_BULK);
-        }
-        if (
-          foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE_BULK}`)
-        ) {
-          actorEntity.unsetFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_WE_BULK);
-        }
-        await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
       }
     }
   });

@@ -1,5 +1,5 @@
 ﻿// Import JavaScript modules
-import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./VariantEncumbranceModels.js";
+import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
 import Effect from "./effects/effect.js";
 import {
   daeActive,
@@ -15,17 +15,28 @@ import {
   retrieveAttributeCapacityCargo,
   retrieveVehicleCargoCapacity,
   getItemQuantity,
+  getItemSubtype,
   getItemWeight,
+  getMovementSpeed,
+  getMovementSpeedKey,
+  getNativeEncumbranceRule,
+  getSizeCapacityMultiplier,
+  getUnitSystem,
+  isCurrencyWeightEnabled,
+  isNativeEncumbranceEffect,
   isWeightlessContainer,
+  renderEncumbranceMeter,
   retrieveBackPackManagerItem,
   calculateBackPackManagerWeight,
 } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
-import Logger from "./lib/Logger.js";
+import Logger from "./lib/logger-utility.js";
 
 /* ------------------------------------ */
 /* Constants         					*/
 /* ------------------------------------ */
+
+const MOVEMENT_SPEED_TYPES = ["burrow", "climb", "fly", "swim", "walk"];
 
 export const VariantEncumbranceImpl = {
   /**
@@ -89,48 +100,48 @@ export const VariantEncumbranceImpl = {
       ? actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.WALK)
       : {};
 
-    if (burrow !== actorEntity.system.attributes.movement.burrow) {
+    if (burrow !== getMovementSpeed(actorEntity.system.attributes.movement, "burrow")) {
       await actorEntity.setFlag(
         CONSTANTS.MODULE_ID,
         EncumbranceFlags.BURROW,
 
-        actorEntity.system.attributes.movement.burrow,
+        getMovementSpeed(actorEntity.system.attributes.movement, "burrow"),
       );
     }
 
-    if (climb !== actorEntity.system.attributes.movement.climb) {
+    if (climb !== getMovementSpeed(actorEntity.system.attributes.movement, "climb")) {
       await actorEntity.setFlag(
         CONSTANTS.MODULE_ID,
         EncumbranceFlags.CLIMB,
 
-        actorEntity.system.attributes.movement.climb,
+        getMovementSpeed(actorEntity.system.attributes.movement, "climb"),
       );
     }
 
-    if (fly !== actorEntity.system.attributes.movement.fly) {
+    if (fly !== getMovementSpeed(actorEntity.system.attributes.movement, "fly")) {
       await actorEntity.setFlag(
         CONSTANTS.MODULE_ID,
         EncumbranceFlags.FLY,
 
-        actorEntity.system.attributes.movement.fly,
+        getMovementSpeed(actorEntity.system.attributes.movement, "fly"),
       );
     }
 
-    if (swim !== actorEntity.system.attributes.movement.swim) {
+    if (swim !== getMovementSpeed(actorEntity.system.attributes.movement, "swim")) {
       await actorEntity.setFlag(
         CONSTANTS.MODULE_ID,
         EncumbranceFlags.SWIM,
 
-        actorEntity.system.attributes.movement.swim,
+        getMovementSpeed(actorEntity.system.attributes.movement, "swim"),
       );
     }
 
-    if (walk !== actorEntity.system.attributes.movement.walk) {
+    if (walk !== getMovementSpeed(actorEntity.system.attributes.movement, "walk")) {
       await actorEntity.setFlag(
         CONSTANTS.MODULE_ID,
         EncumbranceFlags.WALK,
 
-        actorEntity.system.attributes.movement.walk,
+        getMovementSpeed(actorEntity.system.attributes.movement, "walk"),
       );
     }
   },
@@ -237,9 +248,11 @@ export const VariantEncumbranceImpl = {
         continue;
       }
 
-      // Remove encumbrance effect with same name used in this module
+      // Remove encumbrance effect with same name used in this module, leaving the native
+      // dnd5e encumbrance status effect to the system
       if (
         !foundry.utils.hasProperty(effectEntity, `flags.${CONSTANTS.MODULE_ID}`) &&
+        !isNativeEncumbranceEffect(effectEntity) &&
         (effectNameToSet === ENCUMBRANCE_STATE.UNENCUMBERED ||
           effectNameToSet === ENCUMBRANCE_STATE.ENCUMBERED ||
           effectNameToSet === ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED ||
@@ -442,7 +455,7 @@ export const VariantEncumbranceImpl = {
 
           // Feature: Do Not increase weight by quantity for no ammunition item
           if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-            if (item.system?.consumableType !== "ammo") {
+            if (getItemSubtype(item) !== "ammo") {
               itemQuantity = 1;
             }
           }
@@ -547,13 +560,13 @@ export const VariantEncumbranceImpl = {
       if (
         !ignoreCurrency &&
         game.settings.get(CONSTANTS.MODULE_ID, "enableCurrencyWeight") &&
-        game.settings.get("dnd5e", "currencyWeight") &&
+        isCurrencyWeightEnabled() &&
         actorEntity.system.currency
       ) {
         const currency = actorEntity.system.currency;
         const numCoins = Object.values(currency).reduce((val, denom) => val + Math.max(denom, 0), 0);
 
-        const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+        const unitSystem = getUnitSystem();
         const currencyPerWeight =
           unitSystem === "metric"
             ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
@@ -580,22 +593,7 @@ export const VariantEncumbranceImpl = {
 
       let modForSize = 1; //actorEntity.system.abilities.str.value;
       if (game.settings.get(CONSTANTS.MODULE_ID, "sizeMultipliers")) {
-        const size = actorEntity.system.traits.size;
-        if (size === "tiny") {
-          modForSize *= 0.5;
-        } else if (size === "sm") {
-          modForSize *= 1;
-        } else if (size === "med") {
-          modForSize *= 1;
-        } else if (size === "lg") {
-          modForSize *= 2;
-        } else if (size === "huge") {
-          modForSize *= 4;
-        } else if (size === "grg") {
-          modForSize *= 8;
-        } else {
-          modForSize *= 1;
-        }
+        modForSize = getSizeCapacityMultiplier(actorEntity.system.traits.size);
         // Powerful build support
 
         if (actorEntity.flags?.dnd5e?.powerfulBuild) {
@@ -606,7 +604,7 @@ export const VariantEncumbranceImpl = {
       }
 
       let strengthMultiplier = 1;
-      const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+      const unitSystem = getUnitSystem();
       if (game.settings.get(CONSTANTS.MODULE_ID, "useStrengthMultiplier")) {
         strengthMultiplier =
           unitSystem === "metric"
@@ -958,7 +956,7 @@ export const VariantEncumbranceImpl = {
    * @param {number} speedDecrease - the speed penalty to apply
    */
   addDynamicEffects: async function (effectName, actor, speedDecrease) {
-    const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+    const unitSystem = getUnitSystem();
     // const invMidiQol = game.modules.get(CONSTANTS.MIDI_QOL_MODULE_ID)?.active;
     switch (effectName.toLowerCase()) {
       case ENCUMBRANCE_STATE.ENCUMBERED.toLowerCase(): {
@@ -1173,46 +1171,21 @@ export const VariantEncumbranceImpl = {
    * @returns {Promise<void>} A promise resolved once the effect is applied
    */
   _addEncumbranceEffects: function (effect, actor, value) {
+    if (getNativeEncumbranceRule() === "variant") {
+      Logger.debug(
+        `_addEncumbranceEffects | The dnd5e variant encumbrance rule is active, the speed changes are left to the system`,
+      );
+      return;
+    }
     const movement = actor.system.attributes.movement;
-    // if (!daeActive) {
-    effect.changes.push({
-      key: "system.attributes.movement.burrow",
-      type: "add",
-      value: movement.burrow > value ? `-${value}` : `-${movement.burrow}`,
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.climb",
-      type: "add",
-      value: movement.climb > value ? `-${value}` : `-${movement.climb}`,
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.fly",
-      type: "add",
-      value: movement.fly > value ? `-${value}` : `-${movement.fly}`,
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.swim",
-      type: "add",
-      value: movement.swim > value ? `-${value}` : `-${movement.swim}`,
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.walk",
-      type: "add",
-      value: movement.walk > value ? `-${value}` : `-${movement.walk}`,
-    });
-    // THIS IS THE DAE SOLUTION
-    // } else {
-    //   effect.changes.push({
-    //     key: 'system.attributes.movement.all',
-    //     type: "custom",
-    //     value: value ? `-${value}` : `-0`,
-    //     priority: 5,
-    //   });
-    // }
+    for (const type of MOVEMENT_SPEED_TYPES) {
+      const speed = Number(getMovementSpeed(movement, type)) || 0;
+      effect.changes.push({
+        key: getMovementSpeedKey(type),
+        type: "add",
+        value: speed > value ? `-${value}` : `-${speed}`,
+      });
+    }
   },
 
   /**
@@ -1221,37 +1194,19 @@ export const VariantEncumbranceImpl = {
    * @returns {Promise<void>} A promise resolved once the effect is applied
    */
   _addEncumbranceEffectsOverburdened: function (effect) {
-    // const movement = actor.system.attributes.movement;
-    // if (!daeActive) {
-    effect.changes.push({
-      key: "system.attributes.movement.burrow",
-      type: "override",
-      value: "0",
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.climb",
-      type: "override",
-      value: "0",
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.fly",
-      type: "override",
-      value: "0",
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.swim",
-      type: "override",
-      value: "0",
-    });
-
-    effect.changes.push({
-      key: "system.attributes.movement.walk",
-      type: "override",
-      value: "0",
-    });
+    if (getNativeEncumbranceRule() === "variant") {
+      Logger.debug(
+        `_addEncumbranceEffectsOverburdened | The dnd5e variant encumbrance rule is active, the speed changes are left to the system`,
+      );
+      return;
+    }
+    for (const type of MOVEMENT_SPEED_TYPES) {
+      effect.changes.push({
+        key: getMovementSpeedKey(type),
+        type: "override",
+        value: "0",
+      });
+    }
   },
 
   /**
@@ -1264,7 +1219,7 @@ export const VariantEncumbranceImpl = {
    * @param {string} encumbranceTier - the encumbrance tier driving the effect data
    */
   async addEffect(effectName, actor, origin, encumbranceTier) {
-    const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+    const unitSystem = getUnitSystem();
     let speedDecrease = 0;
     if (encumbranceTier === ENCUMBRANCE_TIERS.NONE) {
       speedDecrease = 0;
@@ -1376,7 +1331,7 @@ export const VariantEncumbranceImpl = {
     // options.push(
     //   `<option data-image="icons/svg/mystery-man.svg" value="">${Logger.i18n(`${CONSTANTS.MODULE_ID}.default`)}</option>`,
     // );
-    const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+    const unitSystem = getUnitSystem();
     const displayedUnits =
       unitSystem === "metric"
         ? game.settings.get(CONSTANTS.MODULE_ID, "unitsMetric")
@@ -1415,70 +1370,15 @@ export const VariantEncumbranceImpl = {
   },
 
   /**
-   * Update the dnd5e 6 encumbrance meter with the variant encumbrance values.
-   * The native meter reads the bar size and the two breakpoints from custom properties,
-   * so the module writes those values instead of rebuilding the legacy markup.
-   * @param {object} htmlElementEncumbranceVariant - the encumbrance element as a jQuery object
-   * @param {object} encumbranceData - the computed encumbrance data
-   * @param {string} displayedUnits - the unit label used by the module
-   * @returns {void} Nothing
-   */
-  renderActorSheetV2(htmlElementEncumbranceVariant, encumbranceData, displayedUnits) {
-    const meter = htmlElementEncumbranceVariant.find(".meter")[0] ?? htmlElementEncumbranceVariant[0];
-    if (!meter) {
-      return;
-    }
-    const maximum = encumbranceData.heavyMax > 0 ? encumbranceData.heavyMax : 1;
-    const pct = Math.clamp((encumbranceData.totalWeightToDisplay * 100) / maximum, 0, 100);
-    const round = (value) => Math.round(value * 100000) / 100000;
-    meter.style.setProperty("--bar-percentage", `${round(pct)}%`);
-    meter.style.setProperty(
-      "--breakpoint-low",
-      `${round(Math.clamp((encumbranceData.lightMax * 100) / maximum, 0, 100))}%`,
-    );
-    meter.style.setProperty(
-      "--breakpoint-high",
-      `${round(Math.clamp((encumbranceData.mediumMax * 100) / maximum, 0, 100))}%`,
-    );
-    meter.setAttribute("aria-valuenow", String(round(pct)));
-    meter.setAttribute("aria-valuemax", String(round(maximum)));
-    meter.setAttribute("aria-valuetext", `${round(encumbranceData.totalWeightToDisplay)} ${displayedUnits}`);
-    const value = meter.querySelector(".label .value");
-    const max = meter.querySelector(".label .max");
-    if (value) {
-      value.textContent = String(round(encumbranceData.totalWeightToDisplay));
-    }
-    if (max) {
-      max.textContent = String(round(maximum));
-    }
-    meter.classList.remove("medium", "heavy", "max");
-    if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-      meter.classList.add("medium");
-    } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-      meter.classList.add("heavy");
-    } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-      meter.classList.add("max");
-    }
-  },
-
-  /**
    * Render the encumbrance information on an actor sheet.
-   * @param {object} actorSheet - the actor sheet application
-   * @param {object} htmlElement - the rendered sheet markup
+   * The D&D 5th Edition 6 sheets render the encumbrance meter as an ApplicationV2 element, so
+   * the module updates the native meter instead of rebuilding the legacy markup.
    * @param {object} actorObject - the actor data being rendered
    * @param {object} actorEntityTmp - the temporary actor document
-   * @param {object} htmlElementEncumbranceVariant - the encumbrance element to replace
-   * @param {string} sheetClass - the css class of the rendered sheet
+   * @param {object} htmlElementEncumbranceVariant - the encumbrance element as a jQuery object
    * @returns {Promise<void>} A promise resolved once the sheet is updated
    */
-  async renderActorSheet(
-    actorSheet,
-    htmlElement,
-    actorObject,
-    actorEntityTmp,
-    htmlElementEncumbranceVariant,
-    sheetClass,
-  ) {
+  async renderActorSheet(actorObject, actorEntityTmp, htmlElementEncumbranceVariant) {
     if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
       if (actorObject.actor?.flags) {
         foundry.utils.setProperty(actorEntityTmp, "flags", actorObject.actor.flags);
@@ -1497,627 +1397,7 @@ export const VariantEncumbranceImpl = {
       // ===============================
       // CUSTOMIZE ENCUMBRANCE VARIANT
       // =============================
-      switch (sheetClass) {
-        case "CharacterActorSheet":
-        case "NPCActorSheet":
-        case "VehicleActorSheet":
-        case "GroupActorSheet":
-        case "EncounterActorSheet":
-        case "FactionActorSheet": {
-          VariantEncumbranceImpl.renderActorSheetV2(htmlElementEncumbranceVariant, encumbranceData, displayedUnits);
-          break;
-        }
-        case "dnd5e.Tidy5eCharacterSheet": {
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-variant");
-          });
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint-label").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-label-variant");
-          });
-          let encumbranceElements = $(htmlElementEncumbranceVariant.find("span.encumbrance-label")[0]); // htmlElementEncumbranceVariant[0]?.children;
-          /*
-                    const span1 = document.createElement("span");
-                    span1.classList.add("encumbrance-bar");
-                    span1.style.width = encumbranceData.pct + "%";
-
-                    const span2 = document.createElement("span");
-                    span2.classList.add("encumbrance-label");
-                    span2.textContent = htmlElementEncumbranceVariant[0].firstElementChild.textContent;
-
-                    htmlElementEncumbranceVariant.find("i").addClass("encumbrance-breakpoint").removeClass("breakpoint");
-
-                    htmlElementEncumbranceVariant[0].firstElementChild.remove();
-
-                    htmlElementEncumbranceVariant[0].prepend(span2);
-                    htmlElementEncumbranceVariant[0].prepend(span1);
-                    */
-
-          htmlElementEncumbranceVariant[0].setAttribute(
-            "aria-value",
-            Math.round(encumbranceData.totalWeight * 100000) / 100000,
-          );
-          htmlElementEncumbranceVariant[0].setAttribute(
-            "style",
-            `--percentage: ${
-              Math.round((encumbranceData.totalWeight / encumbranceData.heavyMax) * 100 * 100000) / 100000
-            }%`,
-          );
-          htmlElementEncumbranceVariant[0].setAttribute(
-            "aria-valuetext",
-            encumbranceData.totalWeightToDisplay + " " + displayedUnits,
-          );
-          htmlElementEncumbranceVariant[0].setAttribute(
-            "aria-valuemax",
-            Math.round(encumbranceData.heavyMax * 100000) / 100000,
-          );
-          // aria-value="0.4" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="150" style="--percentage: 0.4%"
-
-          encumbranceElements[0].textContent =
-            Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-            "/" +
-            encumbranceData.heavyMax +
-            " " +
-            displayedUnits;
-
-          htmlElementEncumbranceVariant[0].classList.remove("medium");
-          htmlElementEncumbranceVariant[0].classList.remove("heavy");
-          htmlElementEncumbranceVariant[0].classList.remove("max");
-
-          if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-            htmlElementEncumbranceVariant[0].classList.add("medium");
-          } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-            htmlElementEncumbranceVariant[0].classList.add("heavy");
-          } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-            htmlElementEncumbranceVariant[0].classList.add("max");
-          }
-
-          htmlElementEncumbranceVariant.find("i.encumbrance-33").each(function () {
-            $(this).attr("data-tooltip", encumbranceData.lightMax).attr("data-tooltip-direction", "UP");
-          });
-
-          htmlElementEncumbranceVariant.find("i.encumbrance-66").each(function () {
-            $(this).attr("data-tooltip", encumbranceData.mediumMax).attr("data-tooltip-direction", "UP");
-          });
-
-          if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-            htmlElementEncumbranceVariant
-              .find(".breakpoint.encumbrance-33.arrow-up")
-              .parent()
-              .css("margin-bottom", "4px");
-          } else {
-            htmlElementEncumbranceVariant
-              .find(".breakpoint.encumbrance-33.arrow-up")
-              .parent()
-              .css("margin-bottom", "14px");
-          }
-          break;
-        }
-        case "dnd5e.ActorSheet5eCharacter": {
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-variant");
-          });
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint-label").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-label-variant");
-          });
-          let encumbranceElements = htmlElementEncumbranceVariant[0]?.children;
-          if (parseInt(game.system.version) >= 3) {
-            /*
-                        const span1 = document.createElement("span");
-                        span1.classList.add("encumbrance-bar");
-                        span1.style.width = encumbranceData.pct + "%";
-
-                        const span2 = document.createElement("span");
-                        span2.classList.add("encumbrance-label");
-                        span2.textContent = htmlElementEncumbranceVariant[0].firstElementChild.textContent;
-
-                        htmlElementEncumbranceVariant.find("i").addClass("encumbrance-breakpoint").removeClass("breakpoint");
-
-                        htmlElementEncumbranceVariant[0].firstElementChild.remove();
-
-                        htmlElementEncumbranceVariant[0].prepend(span2);
-                        htmlElementEncumbranceVariant[0].prepend(span1);
-                        */
-
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-value",
-              Math.round(encumbranceData.totalWeight * 100000) / 100000,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "style",
-              `--percentage: ${
-                Math.round((encumbranceData.totalWeight / encumbranceData.heavyMax) * 100 * 100000) / 100000
-              }%`,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-valuetext",
-              encumbranceData.totalWeightToDisplay + " " + displayedUnits,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-valuemax",
-              Math.round(encumbranceData.heavyMax * 100000) / 100000,
-            );
-            // aria-value="0.4" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="150" style="--percentage: 0.4%"
-
-            encumbranceElements[0].textContent =
-              Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-              "/" +
-              encumbranceData.heavyMax +
-              " " +
-              displayedUnits;
-
-            htmlElementEncumbranceVariant[0].classList.remove("medium");
-            htmlElementEncumbranceVariant[0].classList.remove("heavy");
-            htmlElementEncumbranceVariant[0].classList.remove("max");
-
-            if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-              htmlElementEncumbranceVariant[0].classList.add("medium");
-            } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-              htmlElementEncumbranceVariant[0].classList.add("heavy");
-            } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-              htmlElementEncumbranceVariant[0].classList.add("max");
-            }
-
-            htmlElementEncumbranceVariant.find("i.encumbrance-33").each(function () {
-              $(this).attr("data-tooltip", encumbranceData.lightMax).attr("data-tooltip-direction", "UP");
-            });
-
-            htmlElementEncumbranceVariant.find("i.encumbrance-66").each(function () {
-              $(this).attr("data-tooltip", encumbranceData.mediumMax).attr("data-tooltip-direction", "UP");
-            });
-
-            if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-              htmlElementEncumbranceVariant
-                .find(".breakpoint.encumbrance-33.arrow-up")
-                .parent()
-                .css("margin-bottom", "4px");
-            } else {
-              htmlElementEncumbranceVariant
-                .find(".breakpoint.encumbrance-33.arrow-up")
-                .parent()
-                .css("margin-bottom", "14px");
-            }
-          } else {
-            // TODO MADE BETTER CODE
-            if (
-              !encumbranceElements &&
-              ((game.modules.get("compact-beyond-5e-sheet")?.active &&
-                actorSheet.template.includes("compact-beyond-5e-sheet")) ||
-                (game.modules.get("dndbeyond-character-sheet")?.active &&
-                  actorSheet.template.includes("dndbeyond-character-sheet")))
-            ) {
-              const encumbranceElementsTmp = htmlElement.find(".encumberance")[0]?.children;
-
-              encumbranceElementsTmp[0].textContent =
-                "Weight Carried: " +
-                Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-                " " +
-                displayedUnits;
-
-              encumbranceElementsTmp[1].textContent = "Max: " + encumbranceData.heavyMax + " " + displayedUnits;
-              // TODO visual integration with compact-beyond-5e-sheet
-              //const div = document.createElement('div');
-              //div.classList.add('encumbrance');
-              /*
-                            const div = htmlElement.find('.encumberance')[0];
-
-                            const span1 = document.createElement('span');
-                            span1.classList.add('encumbrance-bar');
-
-                            const span2 = document.createElement('span');
-                            span2.classList.add('encumbrance-label');
-
-                            const icon1 = document.createElement('icon');
-                            icon1.classList.add('encumbrance-breakpoint');
-                            icon1.classList.add('encumbrance-33');
-                            icon1.classList.add('arrow-up');
-
-                            const icon2 = document.createElement('icon');
-                            icon2.classList.add('encumbrance-breakpoint');
-                            icon2.classList.add('encumbrance-33');
-                            icon2.classList.add('arrow-down');
-
-                            const icon3 = document.createElement('icon');
-                            icon3.classList.add('encumbrance-breakpoint');
-                            icon3.classList.add('encumbrance-66');
-                            icon3.classList.add('arrow-up');
-
-                            const icon4 = document.createElement('icon');
-                            icon4.classList.add('encumbrance-breakpoint');
-                            icon4.classList.add('encumbrance-66');
-                            icon4.classList.add('arrow-down');
-
-                            div.appendChild(span1)
-                            div.appendChild(span2)
-                            div.appendChild(icon1)
-                            div.appendChild(icon2)
-                            div.appendChild(icon3)
-                            div.appendChild(icon4)
-
-                            encumbranceElements = htmlElement.find('.encumberance')[0]?.children;
-                            */
-              /*
-                            <div class="encumbrance ">
-                                <span class="encumbrance-bar" style="width:36.166666666666664%"></span>
-                                <span class="encumbrance-label">108.5 / 300</span>
-                                <i class="encumbrance-breakpoint encumbrance-33 arrow-up"></i>
-                                <i class="encumbrance-breakpoint encumbrance-33 arrow-down"></i>
-                                <i class="encumbrance-breakpoint encumbrance-66 arrow-up"></i>
-                                <i class="encumbrance-breakpoint encumbrance-66 arrow-down"></i>
-                            </div>
-                            */
-            }
-
-            if (encumbranceElements) {
-              encumbranceElements[2].style.left = (encumbranceData.lightMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[3].style.left = (encumbranceData.lightMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[4].style.left = (encumbranceData.mediumMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[5].style.left = (encumbranceData.mediumMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[0].style.cssText =
-                "width: " +
-                Math.min(Math.max((encumbranceData.totalWeightToDisplay / encumbranceData.heavyMax) * 100, 0), 99.8) +
-                "%;";
-
-              encumbranceElements[1].textContent =
-                Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-                "/" +
-                encumbranceData.heavyMax +
-                " " +
-                displayedUnits;
-
-              encumbranceElements[0].classList.remove("medium");
-              encumbranceElements[0].classList.remove("heavy");
-              encumbranceElements[0].classList.remove("max");
-
-              if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-                encumbranceElements[0].classList.add("medium");
-              } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-                encumbranceElements[0].classList.add("heavy");
-              } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-                encumbranceElements[0].classList.add("max");
-              }
-
-              if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-                htmlElementEncumbranceVariant
-                  .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                  .parent()
-                  .css("margin-bottom", "4px");
-              } else {
-                htmlElementEncumbranceVariant
-                  .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                  .parent()
-                  .css("margin-bottom", "14px");
-              }
-              htmlElementEncumbranceVariant
-                .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                .append(`<div class="encumbrance-breakpoint-label-variant VELabel">${encumbranceData.lightMax}<div>`);
-              htmlElementEncumbranceVariant
-                .find(".encumbrance-breakpoint.encumbrance-66.arrow-up")
-                .append(`<div class="encumbrance-breakpoint-label-variant VELabel">${encumbranceData.mediumMax}<div>`);
-              encumbranceElements[1].insertAdjacentHTML(
-                "afterend",
-                `<span class="VELabel" style="right:0%">${encumbranceData.heavyMax}</span>`,
-              );
-              encumbranceElements[1].insertAdjacentHTML("afterend", `<span class="VELabel">0</span>`);
-            }
-          }
-          break;
-        }
-        case "dnd5e.ActorSheet5eCharacter2": {
-          // htmlElementEncumbranceVariant.find(".encumbrance-breakpoint").each(function (el) {
-          //     $(this).addClass("encumbrance-breakpoint-variant");
-          // });
-          // htmlElementEncumbranceVariant.find(".encumbrance-breakpoint-label").each(function (el) {
-          //     $(this).addClass("encumbrance-breakpoint-label-variant");
-          // });
-          // let encumbranceElements = htmlElementEncumbranceVariant[0]?.children;
-          // /* new 3.0.0
-          // <div class="encumbrance" role="meter" aria-label="Encumbrance" aria-value="0.4" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="150" style="--percentage: 0.4%">
-          //     <label>0.6 / 150</label>
-          //     <i class="breakpoint encumbrance-33 arrow-up" role="presentation"></i>
-          //     <i class="breakpoint encumbrance-33 arrow-down" role="presentation"></i>
-          //     <i class="breakpoint encumbrance-66 arrow-up" role="presentation"></i>
-          //     <i class="breakpoint encumbrance-66 arrow-down" role="presentation"></i>
-          // </div>
-          // */
-
-          // /*
-          // <div class="encumbrance encumbrance-variant" role="meter" aria-label="Encumbrance" aria-value="6" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="10" style="--percentage: 6%">
-          //     <label style="width: 0.4%;">0.6 / 10</label>
-          //     <i class="breakpoint encumbrance-33 arrow-up" role="presentation">0.6/150 lbs.</i><span class="VELabel">0</span><span class="VELabel" style="right:0%">150</span>
-          //     <i class="breakpoint encumbrance-33 arrow-down" role="presentation" style="left: 33.3333%;"></i>
-          //     <i class="breakpoint encumbrance-66 arrow-up" role="presentation" style="left: 33.3333%;"></i>
-          //     <i class="breakpoint encumbrance-66 arrow-down" role="presentation" style="left: 66.6667%;"></i>
-          // </div>
-          // */
-          // /*
-          // const span1 = document.createElement("span");
-          // span1.classList.add("encumbrance-bar");
-          // span1.style.width = encumbranceData.pct + "%";
-
-          // const span2 = document.createElement("span");
-          // span2.classList.add("encumbrance-label");
-          // span2.textContent = htmlElementEncumbranceVariant[0].firstElementChild.textContent;
-
-          // htmlElementEncumbranceVariant.find("i").addClass("encumbrance-breakpoint").removeClass("breakpoint");
-
-          // htmlElementEncumbranceVariant[0].firstElementChild.remove();
-
-          // htmlElementEncumbranceVariant[0].prepend(span2);
-          // htmlElementEncumbranceVariant[0].prepend(span1);
-          // */
-
-          // htmlElementEncumbranceVariant[0].setAttribute(
-          //     "aria-value",
-          //     Math.round(encumbranceData.totalWeight * 100000) / 100000,
-          // );
-          // htmlElementEncumbranceVariant[0].setAttribute(
-          //     "style",
-          //     `--percentage: ${
-          //         Math.round((encumbranceData.totalWeight / encumbranceData.heavyMax) * 100 * 100000) / 100000
-          //     }%`,
-          // );
-          // htmlElementEncumbranceVariant[0].setAttribute(
-          //     "aria-valuetext",
-          //     encumbranceData.totalWeightToDisplay + " " + displayedUnits,
-          // );
-          // htmlElementEncumbranceVariant[0].setAttribute(
-          //     "aria-valuemax",
-          //     Math.round(encumbranceData.heavyMax * 100000) / 100000,
-          // );
-          // // aria-value="0.4" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="150" style="--percentage: 0.4%"
-
-          // encumbranceElements[0].textContent =
-          //     Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-          //     "/" +
-          //     encumbranceData.heavyMax +
-          //     " " +
-          //     displayedUnits;
-
-          // htmlElementEncumbranceVariant[0].classList.remove("medium");
-          // htmlElementEncumbranceVariant[0].classList.remove("heavy");
-          // htmlElementEncumbranceVariant[0].classList.remove("max");
-
-          // if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-          //     htmlElementEncumbranceVariant[0].classList.add("medium");
-          // } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-          //     htmlElementEncumbranceVariant[0].classList.add("heavy");
-          // } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-          //     htmlElementEncumbranceVariant[0].classList.add("max");
-          // }
-
-          // htmlElementEncumbranceVariant.find("i.encumbrance-33").each(function () {
-          //     $(this).attr("data-tooltip", encumbranceData.lightMax).attr("data-tooltip-direction", "UP");
-          // });
-
-          // htmlElementEncumbranceVariant.find("i.encumbrance-66").each(function () {
-          //     $(this).attr("data-tooltip", encumbranceData.mediumMax).attr("data-tooltip-direction", "UP");
-          // });
-
-          // if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          //     htmlElementEncumbranceVariant
-          //         .find(".breakpoint.encumbrance-33.arrow-up")
-          //         .parent()
-          //         .css("margin-bottom", "4px");
-          // } else {
-          //     htmlElementEncumbranceVariant
-          //         .find(".breakpoint.encumbrance-33.arrow-up")
-          //         .parent()
-          //         .css("margin-bottom", "14px");
-          // }
-          break;
-        }
-        // THE DEFAULT CASE IS THE LEGACY SHEET
-        default: {
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-variant");
-          });
-          htmlElementEncumbranceVariant.find(".encumbrance-breakpoint-label").each(function (_el) {
-            $(this).addClass("encumbrance-breakpoint-label-variant");
-          });
-          let encumbranceElements = htmlElementEncumbranceVariant[0]?.children;
-          if (parseInt(game.system.version) >= 3) {
-            /*
-                        const span1 = document.createElement("span");
-                        span1.classList.add("encumbrance-bar");
-                        span1.style.width = encumbranceData.pct + "%";
-
-                        const span2 = document.createElement("span");
-                        span2.classList.add("encumbrance-label");
-                        span2.textContent = htmlElementEncumbranceVariant[0].firstElementChild.textContent;
-
-                        htmlElementEncumbranceVariant.find("i").addClass("encumbrance-breakpoint").removeClass("breakpoint");
-
-                        htmlElementEncumbranceVariant[0].firstElementChild.remove();
-
-                        htmlElementEncumbranceVariant[0].prepend(span2);
-                        htmlElementEncumbranceVariant[0].prepend(span1);
-                        */
-
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-value",
-              Math.round(encumbranceData.totalWeight * 100000) / 100000,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "style",
-              `--percentage: ${
-                Math.round((encumbranceData.totalWeight / encumbranceData.heavyMax) * 100 * 100000) / 100000
-              }%`,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-valuetext",
-              encumbranceData.totalWeightToDisplay + " " + displayedUnits,
-            );
-            htmlElementEncumbranceVariant[0].setAttribute(
-              "aria-valuemax",
-              Math.round(encumbranceData.heavyMax * 100000) / 100000,
-            );
-            // aria-value="0.4" aria-valuetext="0.6 lbs." aria-valuemin="0" aria-valuemax="150" style="--percentage: 0.4%"
-
-            encumbranceElements[0].textContent =
-              Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-              "/" +
-              encumbranceData.heavyMax +
-              " " +
-              displayedUnits;
-
-            htmlElementEncumbranceVariant[0].classList.remove("medium");
-            htmlElementEncumbranceVariant[0].classList.remove("heavy");
-            htmlElementEncumbranceVariant[0].classList.remove("max");
-
-            if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-              htmlElementEncumbranceVariant[0].classList.add("medium");
-            } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-              htmlElementEncumbranceVariant[0].classList.add("heavy");
-            } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-              htmlElementEncumbranceVariant[0].classList.add("max");
-            }
-
-            htmlElementEncumbranceVariant.find("i.encumbrance-33").each(function () {
-              $(this).attr("data-tooltip", encumbranceData.lightMax).attr("data-tooltip-direction", "UP");
-            });
-
-            htmlElementEncumbranceVariant.find("i.encumbrance-66").each(function () {
-              $(this).attr("data-tooltip", encumbranceData.mediumMax).attr("data-tooltip-direction", "UP");
-            });
-
-            if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-              htmlElementEncumbranceVariant
-                .find(".breakpoint.encumbrance-33.arrow-up")
-                .parent()
-                .css("margin-bottom", "4px");
-            } else {
-              htmlElementEncumbranceVariant
-                .find(".breakpoint.encumbrance-33.arrow-up")
-                .parent()
-                .css("margin-bottom", "14px");
-            }
-          } else {
-            // TODO MADE BETTER CODE
-            if (
-              !encumbranceElements &&
-              ((game.modules.get("compact-beyond-5e-sheet")?.active &&
-                actorSheet.template.includes("compact-beyond-5e-sheet")) ||
-                (game.modules.get("dndbeyond-character-sheet")?.active &&
-                  actorSheet.template.includes("dndbeyond-character-sheet")))
-            ) {
-              const encumbranceElementsTmp = htmlElement.find(".encumberance")[0]?.children;
-
-              encumbranceElementsTmp[0].textContent =
-                "Weight Carried: " +
-                Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-                " " +
-                displayedUnits;
-
-              encumbranceElementsTmp[1].textContent = "Max: " + encumbranceData.heavyMax + " " + displayedUnits;
-              // TODO visual integration with compact-beyond-5e-sheet
-              //const div = document.createElement('div');
-              //div.classList.add('encumbrance');
-              /*
-                            const div = htmlElement.find('.encumberance')[0];
-
-                            const span1 = document.createElement('span');
-                            span1.classList.add('encumbrance-bar');
-
-                            const span2 = document.createElement('span');
-                            span2.classList.add('encumbrance-label');
-
-                            const icon1 = document.createElement('icon');
-                            icon1.classList.add('encumbrance-breakpoint');
-                            icon1.classList.add('encumbrance-33');
-                            icon1.classList.add('arrow-up');
-
-                            const icon2 = document.createElement('icon');
-                            icon2.classList.add('encumbrance-breakpoint');
-                            icon2.classList.add('encumbrance-33');
-                            icon2.classList.add('arrow-down');
-
-                            const icon3 = document.createElement('icon');
-                            icon3.classList.add('encumbrance-breakpoint');
-                            icon3.classList.add('encumbrance-66');
-                            icon3.classList.add('arrow-up');
-
-                            const icon4 = document.createElement('icon');
-                            icon4.classList.add('encumbrance-breakpoint');
-                            icon4.classList.add('encumbrance-66');
-                            icon4.classList.add('arrow-down');
-
-                            div.appendChild(span1)
-                            div.appendChild(span2)
-                            div.appendChild(icon1)
-                            div.appendChild(icon2)
-                            div.appendChild(icon3)
-                            div.appendChild(icon4)
-
-                            encumbranceElements = htmlElement.find('.encumberance')[0]?.children;
-                            */
-              /*
-                            <div class="encumbrance ">
-                                <span class="encumbrance-bar" style="width:36.166666666666664%"></span>
-                                <span class="encumbrance-label">108.5 / 300</span>
-                                <i class="encumbrance-breakpoint encumbrance-33 arrow-up"></i>
-                                <i class="encumbrance-breakpoint encumbrance-33 arrow-down"></i>
-                                <i class="encumbrance-breakpoint encumbrance-66 arrow-up"></i>
-                                <i class="encumbrance-breakpoint encumbrance-66 arrow-down"></i>
-                            </div>
-                            */
-            }
-
-            if (encumbranceElements) {
-              encumbranceElements[2].style.left = (encumbranceData.lightMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[3].style.left = (encumbranceData.lightMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[4].style.left = (encumbranceData.mediumMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[5].style.left = (encumbranceData.mediumMax / encumbranceData.heavyMax) * 100 + "%";
-              encumbranceElements[0].style.cssText =
-                "width: " +
-                Math.min(Math.max((encumbranceData.totalWeightToDisplay / encumbranceData.heavyMax) * 100, 0), 99.8) +
-                "%;";
-
-              encumbranceElements[1].textContent =
-                Math.round(encumbranceData.totalWeightToDisplay * 100000) / 100000 +
-                "/" +
-                encumbranceData.heavyMax +
-                " " +
-                displayedUnits;
-
-              encumbranceElements[0].classList.remove("medium");
-              encumbranceElements[0].classList.remove("heavy");
-              encumbranceElements[0].classList.remove("max");
-
-              if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-                encumbranceElements[0].classList.add("medium");
-              } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-                encumbranceElements[0].classList.add("heavy");
-              } else if (encumbranceData.encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-                encumbranceElements[0].classList.add("max");
-              }
-
-              if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-                htmlElementEncumbranceVariant
-                  .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                  .parent()
-                  .css("margin-bottom", "4px");
-              } else {
-                htmlElementEncumbranceVariant
-                  .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                  .parent()
-                  .css("margin-bottom", "14px");
-              }
-              htmlElementEncumbranceVariant
-                .find(".encumbrance-breakpoint-variant.encumbrance-33.arrow-up")
-                .append(`<div class="encumbrance-breakpoint-label-variant VELabel">${encumbranceData.lightMax}<div>`);
-              htmlElementEncumbranceVariant
-                .find(".encumbrance-breakpoint.encumbrance-66.arrow-up")
-                .append(`<div class="encumbrance-breakpoint-label-variant VELabel">${encumbranceData.mediumMax}<div>`);
-              encumbranceElements[1].insertAdjacentHTML(
-                "afterend",
-                `<span class="VELabel" style="right:0%">${encumbranceData.heavyMax}</span>`,
-              );
-              encumbranceElements[1].insertAdjacentHTML("afterend", `<span class="VELabel">0</span>`);
-            }
-          }
-          break;
-        }
-      }
+      renderEncumbranceMeter(htmlElementEncumbranceVariant, encumbranceData, displayedUnits);
     }
   },
 };
@@ -2217,14 +1497,14 @@ function calcItemWeight(
   if (
     !ignoreCurrency &&
     game.settings.get(CONSTANTS.MODULE_ID, "enableCurrencyWeight") &&
-    game.settings.get("dnd5e", "currencyWeight") &&
+    isCurrencyWeightEnabled() &&
     item.system.currency
   ) {
     Logger.debug(`calcItemWeight | Check out currency = true => ${weight}`);
 
     const currency = item.system.currency ?? {};
     const numCoins = Object.values(currency).reduce((val, denom) => val + Math.max(denom, 0), 0);
-    const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+    const unitSystem = getUnitSystem();
     const currencyPerWeight =
       unitSystem === "metric"
         ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
@@ -2258,7 +1538,7 @@ function _calcItemWeight(item, doNotIncreaseWeightByQuantityForNoAmmunition) {
   let quantity;
   // Feature: Do Not increase weight by quantity for no ammunition item
   if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-    if (item.system?.consumableType !== "ammo") {
+    if (getItemSubtype(item) !== "ammo") {
       quantity = 1;
     } else {
       quantity = getItemQuantity(item);
@@ -2277,22 +1557,7 @@ function _calcItemWeight(item, doNotIncreaseWeightByQuantityForNoAmmunition) {
 function _standardActorWeightCalculation(actorEntity) {
   let modForSize = 1; //actorEntity.system.abilities.str.value;
   if (game.settings.get(CONSTANTS.MODULE_ID, "sizeMultipliers")) {
-    const size = actorEntity.system.traits.size;
-    if (size === "tiny") {
-      modForSize *= 0.5;
-    } else if (size === "sm") {
-      modForSize *= 1;
-    } else if (size === "med") {
-      modForSize *= 1;
-    } else if (size === "lg") {
-      modForSize *= 2;
-    } else if (size === "huge") {
-      modForSize *= 4;
-    } else if (size === "grg") {
-      modForSize *= 8;
-    } else {
-      modForSize *= 1;
-    }
+    modForSize = getSizeCapacityMultiplier(actorEntity.system.traits.size);
     // Powerful build support
 
     if (actorEntity.flags?.dnd5e?.powerfulBuild) {
@@ -2303,7 +1568,7 @@ function _standardActorWeightCalculation(actorEntity) {
   }
 
   let strengthMultiplier = 1;
-  const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
+  const unitSystem = getUnitSystem();
   if (game.settings.get(CONSTANTS.MODULE_ID, "useStrengthMultiplier")) {
     strengthMultiplier =
       unitSystem === "metric"
@@ -2531,16 +1796,16 @@ function _standardActorWeightCalculation(actorEntity) {
   const totalWeight = dataEncumbrance.value;
   // const max = dataEncumbrance.max;
 
-  if (dataEncumbrance.encumbered) {
-    if (totalWeight > lightMax && totalWeight <= mediumMax) {
-      encumbranceTier = ENCUMBRANCE_TIERS.LIGHT;
-    }
-    if (totalWeight > mediumMax && totalWeight <= heavyMax) {
-      encumbranceTier = ENCUMBRANCE_TIERS.HEAVY;
-    }
-    if (totalWeight > heavyMax) {
-      encumbranceTier = ENCUMBRANCE_TIERS.MAX;
-    }
+  // dnd5e 6 no longer exposes a usable `encumbered` flag on the encumbrance object, so the
+  // tier is derived from the computed thresholds instead of the system flag.
+  if (totalWeight > lightMax && totalWeight <= mediumMax) {
+    encumbranceTier = ENCUMBRANCE_TIERS.LIGHT;
+  }
+  if (totalWeight > mediumMax && totalWeight <= heavyMax) {
+    encumbranceTier = ENCUMBRANCE_TIERS.HEAVY;
+  }
+  if (totalWeight > heavyMax) {
+    encumbranceTier = ENCUMBRANCE_TIERS.MAX;
   }
 
   return {

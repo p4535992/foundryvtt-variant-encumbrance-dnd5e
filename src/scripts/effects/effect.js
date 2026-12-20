@@ -1,4 +1,4 @@
-import Logger from "../lib/Logger.js";
+import Logger from "../lib/logger-utility.js";
 
 /**
  * Data class for defining an effect

@@ -1,4 +1,4 @@
-﻿import Logger from "./Logger.js";
+﻿import Logger from "./logger-utility.js";
 
 /**
  * Helpers resolving Foundry documents from identifiers, uuids and placeables.

@@ -6,10 +6,10 @@
 import { checkBulkCategory, isStringEquals } from "./lib/lib.js";
 import { invPlusActive } from "./main.js";
 import { RetrieveHelpers } from "./lib/retrieve-helpers.js";
-import { VariantEncumbranceBulkImpl } from "./VariantEncumbranceBulkImpl.js";
+import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
-import { VariantEncumbranceImpl } from "./VariantEncumbranceImpl.js";
-import Logger from "./lib/Logger.js";
+import { VariantEncumbranceImpl } from "./variant-encumbrance-impl.js";
+import Logger from "./lib/logger-utility.js";
 
 /** Inventory item types counted by the encumbrance calculations. */
 const PHYSICAL_ITEM_TYPES = ["weapon", "equipment", "consumable", "tool", "backpack", "loot", "container"];
