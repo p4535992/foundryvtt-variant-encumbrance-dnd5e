@@ -312,7 +312,7 @@ Tidy 5e Sheets 15.2.0 keeps its own encumbrance bar: the module writes the varia
 
 #### Encumbrance tier colours
 
-The weight meter keeps the same four tier colours on the character, NPC and vehicle sheets: green below the light threshold, orange in the light tier, red in the heavy tier and the yellow-black stripes in the maximum tier.
+The weight meter keeps the same four tier colours on the character, NPC and vehicle sheets: green below the light threshold, orange in the light tier, red in the heavy tier and the yellow-black stripes in the maximum tier. The bulk meter keeps three of them, green, red and the yellow-black stripes, because the Active Inventory rules define no light tier.
 
 | Sheet     | Weight meter                                                                         | Bulk meter                                                                       |
 | --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -320,7 +320,7 @@ The weight meter keeps the same four tier colours on the character, NPC and vehi
 | NPC       | ![Weight tier colours on the NPC sheet](wiki/sheet_tiers_npc_weight.png)             | ![Bulk tier colours on the NPC sheet](wiki/sheet_tiers_npc_bulk.png)             |
 | Vehicle   | ![Weight tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_weight.png)     | ![Bulk tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_bulk.png)     |
 
-The bulk meter follows its own thresholds and has no light tier: it turns red above half of the inventory slots and yellow-black above the full inventory slots.
+The bulk meter turns red above the full inventory slots, where the actor is encumbered, and yellow-black above the maximum capacity, which is half the inventory slots more than the capacity, rounded down.
 
 - D&D 5th Edition 6 character, NPC, vehicle, group, encounter and faction sheets, which are ApplicationV2 classes.
 - Tidy 5e Sheets 15.2.0 character sheet, where the module drives the native encumbrance bar.

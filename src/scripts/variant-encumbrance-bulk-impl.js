@@ -722,9 +722,9 @@ export const VariantEncumbranceBulkImpl = {
             : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier");
       }
       const displayedUnits = game.settings.get(CONSTANTS.MODULE_ID, "unitsBulk");
-      const lightMax = 0;
-      const mediumMax = inventorySlot * 0.5; // This is a fixed value to half of the inventory
-      const heavyMax = inventorySlot;
+      const lightMax = 0; // The bulk system has no light tier
+      const mediumMax = inventorySlot; // Encumbered above the full inventory slots
+      const heavyMax = inventorySlot + Math.floor(inventorySlot / 2); // Maximum capacity: half the slots more, rounded down
 
       let encumbranceTier = ENCUMBRANCE_TIERS.NONE;
 

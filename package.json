@@ -1,6 +1,6 @@
 {
   "name": "variant-encumbrance-dnd5e",
-  "version": "0.16.1",
+  "version": "14.0.0",
   "description": "A Foundry Virtual Tabletop module for D&D 5th Edition that applies the Variant Encumbrance optional rule and the Bulk inventory system.",
   "private": true,
   "type": "module",
