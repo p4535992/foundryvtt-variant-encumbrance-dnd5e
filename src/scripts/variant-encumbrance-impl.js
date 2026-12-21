@@ -198,6 +198,19 @@ export const VariantEncumbranceImpl = {
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
   manageActiveEffect: async function (actorEntity, encumbranceTier) {
+    await VariantEncumbranceDnd5eHelpers.runEffectSync(actorEntity, () =>
+      VariantEncumbranceImpl._manageActiveEffectInternal(actorEntity, encumbranceTier),
+    );
+  },
+
+  /**
+   * Synchronize the encumbrance active effects of an actor with its tier.
+   * The caller must hold the actor effect synchronization lock.
+   * @param {object} actorEntity - the actor to update
+   * @param {string} encumbranceTier - the encumbrance tier reached
+   * @returns {Promise<void>} A promise resolved once the effects are synchronized
+   */
+  _manageActiveEffectInternal: async function (actorEntity, encumbranceTier) {
     let effectEntityPresent;
 
     for (const effectEntity of actorEntity.effects) {
@@ -341,6 +354,7 @@ export const VariantEncumbranceImpl = {
    * Optionally include the weight of carried currency across all denominations by applying the standard rule
    * from the PHB pg. 143
    * @param {Object} actorData      The data object for the Actor being rendered
+   * @param {boolean} [skipItemFlagWrite=false] Skip the per-item flag write while the actor data is being prepared
    * @returns {{totalWeight, totalWeightToDisplay, lightMax, mediumMax, heavyMax, encumbranceTier, speedDecrease, unit, encumbrance, mapItemEncumbrance}}  An object describing the character's encumbrance level
    * @private
    */
@@ -350,6 +364,7 @@ export const VariantEncumbranceImpl = {
     inventoryItems,
     ignoreCurrency,
     invPlusActiveTmp,
+    skipItemFlagWrite = false,
   ) {
     actorEntity.system.attributes.encumbrance ??= {};
 
@@ -421,8 +436,9 @@ export const VariantEncumbranceImpl = {
           );
           mapItemEncumbrance[item.id] = itemQuantity * itemWeight;
           if (
+            !skipItemFlagWrite &&
             foundry.utils.getProperty(item, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.veweight}`) !==
-            itemWeight
+              itemWeight
           ) {
             // NOTE IS ASYNC
             item.setFlag(CONSTANTS.MODULE_ID, CONSTANTS.FLAGS.ITEM.veweight, itemWeight);
@@ -537,8 +553,9 @@ export const VariantEncumbranceImpl = {
 
         mapItemEncumbrance[item.id] = appliedWeight;
         if (
+          !skipItemFlagWrite &&
           foundry.utils.getProperty(item, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.veweight}`) !==
-          itemWeight
+            itemWeight
         ) {
           // NOTE IS ASYNC
           item.setFlag(CONSTANTS.MODULE_ID, CONSTANTS.FLAGS.ITEM.veweight, itemWeight);
@@ -913,6 +930,35 @@ export const VariantEncumbranceImpl = {
     } else {
       throw new Logger.error("Something is wrong");
     }
+  },
+
+  /**
+   * Synchronize the variant encumbrance values while the actor data is prepared.
+   * The calculation runs after the system preparation, so every sheet reading the native
+   * `system.attributes.encumbrance` object shows the variant weight without any sheet
+   * specific integration. The per-item flag write is skipped because a document update is
+   * not allowed while the actor data is being prepared.
+   * @param {object} actorEntity - the actor being prepared
+   * @returns {void}
+   */
+  applyVariantEncumbranceOnPrepare: function (actorEntity) {
+    if (!actorEntity?.system?.attributes || !actorEntity.items) {
+      return;
+    }
+    if (!game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
+      return;
+    }
+    if (!VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity)) {
+      return;
+    }
+    const enableVarianEncumbranceWeightOnActorFlag = actorEntity.getFlag(
+      CONSTANTS.MODULE_ID,
+      EncumbranceFlags.ENABLED_WE,
+    );
+    if (!enableVarianEncumbranceWeightOnActorFlag) {
+      return;
+    }
+    VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, invPlusActive, true);
   },
 
   /**

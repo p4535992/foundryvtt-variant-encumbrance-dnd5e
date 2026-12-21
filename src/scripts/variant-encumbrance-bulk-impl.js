@@ -137,6 +137,19 @@ export const VariantEncumbranceBulkImpl = {
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
   manageActiveEffect: async function (actorEntity, encumbranceTier) {
+    await VariantEncumbranceDnd5eHelpers.runEffectSync(actorEntity, () =>
+      VariantEncumbranceBulkImpl._manageActiveEffectInternal(actorEntity, encumbranceTier),
+    );
+  },
+
+  /**
+   * Synchronize the bulk encumbrance active effects of an actor with its tier.
+   * The caller must hold the actor effect synchronization lock.
+   * @param {object} actorEntity - the actor to update
+   * @param {string} encumbranceTier - the encumbrance tier reached
+   * @returns {Promise<void>} A promise resolved once the effects are synchronized
+   */
+  _manageActiveEffectInternal: async function (actorEntity, encumbranceTier) {
     let effectEntityPresent;
 
     for (const effectEntity of actorEntity.effects) {

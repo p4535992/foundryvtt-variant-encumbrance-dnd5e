@@ -18,6 +18,8 @@ import Logger from "./logger-utility.js";
 import { EncumbranceFlags, EncumbranceMode } from "../variant-encumbrance-models.js";
 import { VariantEncumbranceBulkImpl, calcBulkItemCollection } from "../variant-encumbrance-bulk-impl.js";
 
+const pendingEffectSyncByActor = new Map();
+
 /**
  * Helpers applying the module weight and bulk rules to dnd5e documents.
  */
@@ -1066,6 +1068,33 @@ export class VariantEncumbranceDnd5eHelpers {
   // ==============================
   // EFFECT UTILITIES
   // ================================
+
+  /**
+   * Run an active effect synchronization exclusively for one actor.
+   * Concurrent document updates would otherwise create or delete the same
+   * encumbrance effect more than once.
+   *
+   * @param {object} actor - the actor whose effects are synchronized
+   * @param {Function} callback - the synchronization to run for the actor
+   * @returns {Promise<void>} A promise resolved once the callback completes
+   */
+  static async runEffectSync(actor, callback) {
+    const key = actor?.uuid ?? actor?.id ?? "unknown";
+    const previous = pendingEffectSyncByActor.get(key) ?? Promise.resolve();
+    const current = previous.then(() => callback());
+    const tail = current.then(
+      () => undefined,
+      () => undefined,
+    );
+    pendingEffectSyncByActor.set(key, tail);
+    try {
+      await current;
+    } finally {
+      if (pendingEffectSyncByActor.get(key) === tail) {
+        pendingEffectSyncByActor.delete(key);
+      }
+    }
+  }
 
   /**
    * Checks to see if any of the current active effects applied to the actor

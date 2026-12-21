@@ -5,6 +5,7 @@ import CONSTANTS from "./constants.js";
 import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
+import { registerWrapper } from "./wrappers.js";
 
 export let ENCUMBRANCE_STATE = {
   UNENCUMBERED: "", // "Unencumbered",
@@ -20,6 +21,9 @@ export let invMidiQol = false;
 export let dfQualityLifeActive = false;
 export let daeActive = false;
 export let backPackManagerActive = false;
+
+/** In-flight per-actor flag synchronization, shared by the concurrent sheet render hooks. */
+const pendingFlagSync = new Map();
 
 /** Per-actor variant encumbrance switch states for the weight system. */
 const ACTOR_HEADER_STATES = [
@@ -95,7 +99,9 @@ function readItemUpdateData(itemData) {
 
 /**
  * Create or remove the per-actor variant encumbrance flags according to the module settings.
- * Foundry 14 no longer calls the legacy header hook that used to prepare these flags.
+ * Foundry 14 no longer calls the legacy header hook that used to prepare these flags, so the
+ * ApplicationV2 actor sheet render hooks do it. The in-flight synchronization is shared per
+ * actor because a sheet render fires both the dnd5e and the generic ApplicationV2 hook.
  * @param {object} actorEntity - the actor shown by the sheet
  * @returns {Promise<void>} A promise resolved once the flags are synchronized
  */
@@ -103,20 +109,33 @@ async function syncActorEncumbranceFlags(actorEntity) {
   if (!game.user?.isGM || !VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity)) {
     return;
   }
-  const enableOnSpecificActor = game.settings.get(CONSTANTS.MODULE_ID, "enableVarianEncumbranceOnSpecificActor");
-  const flagGroups = [[EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE]];
-  if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-    flagGroups.push([EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK]);
+  const actorKey = actorEntity.uuid ?? actorEntity.id;
+  const pending = pendingFlagSync.get(actorKey);
+  if (pending) {
+    return pending;
   }
-  for (const group of flagGroups) {
-    for (const flag of group) {
-      const hasFlag = foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${flag}`);
-      if (enableOnSpecificActor && !hasFlag) {
-        await actorEntity.setFlag(CONSTANTS.MODULE_ID, flag, true);
-      } else if (!enableOnSpecificActor && hasFlag) {
-        await actorEntity.unsetFlag(CONSTANTS.MODULE_ID, flag);
+  const synchronization = (async () => {
+    const enableOnSpecificActor = game.settings.get(CONSTANTS.MODULE_ID, "enableVarianEncumbranceOnSpecificActor");
+    const flagGroups = [[EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE]];
+    if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
+      flagGroups.push([EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK]);
+    }
+    for (const group of flagGroups) {
+      for (const flag of group) {
+        const hasFlag = foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${flag}`);
+        if (enableOnSpecificActor && !hasFlag) {
+          await actorEntity.setFlag(CONSTANTS.MODULE_ID, flag, true);
+        } else if (!enableOnSpecificActor && hasFlag) {
+          await actorEntity.unsetFlag(CONSTANTS.MODULE_ID, flag);
+        }
       }
     }
+  })();
+  pendingFlagSync.set(actorKey, synchronization);
+  try {
+    await synchronization;
+  } finally {
+    pendingFlagSync.delete(actorKey);
   }
 }
 
@@ -255,6 +274,21 @@ export const initHooks = () => {
  * @returns {Promise<void>} A promise resolved once the setup hooks are registered
  */
 export const setupHooks = async () => {
+  // The variant encumbrance values are written into the native dnd5e encumbrance object
+  // right after the system preparation, so every sheet reading that object shows them.
+  registerWrapper(
+    "CONFIG.Actor.documentClass.prototype.prepareData",
+    function (wrapped, ...args) {
+      const result = wrapped.apply(this, args);
+      try {
+        VariantEncumbranceImpl.applyVariantEncumbranceOnPrepare(this);
+      } catch (error) {
+        Logger.error(`applyVariantEncumbranceOnPrepare | ${error?.message ?? error}`, false);
+      }
+      return result;
+    },
+    "WRAPPER",
+  );
   // module specific
   //
   // libWrapper.register(
@@ -446,6 +480,8 @@ export const readyHooks = async () => {
   }
 
   // Foundry 14 renders the dnd5e actor sheets through ApplicationV2 classes.
+  // The DOM integration is limited to the dnd5e markup, the other actor sheets only
+  // receive the per-actor flags.
   Hooks.on("renderBaseActorSheet", async function (app, element) {
     const actorEntity = app.actor ?? app.document;
     if (!actorEntity) {
@@ -454,8 +490,17 @@ export const readyHooks = async () => {
     await syncActorEncumbranceFlags(actorEntity);
     await handleRenderActorSheet($(element), { actor: actorEntity });
   });
+  // Every ApplicationV2 actor sheet, the dnd5e and the Tidy 5e ones included, prepares
+  // the per-actor flags here.
+  Hooks.on("renderActorSheetV2", async function (app) {
+    const actorEntity = app.actor ?? app.document;
+    if (!actorEntity) {
+      return;
+    }
+    await syncActorEncumbranceFlags(actorEntity);
+  });
   // Foundry 14 exposes the sheet header controls through ApplicationV2.
-  Hooks.on("getHeaderControlsBaseActorSheet", (app, controls) => {
+  Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
     const actorEntity = app.actor ?? app.document;
     for (const control of buildActorHeaderControls(actorEntity)) {
       controls.push(control);
