@@ -78,12 +78,17 @@ Concurrent opening calls share the same in-flight operation and application inst
 
 Foundry 14 renders the D&D 5th Edition 6 sheets as ApplicationV2 classes, so the module registers only the ApplicationV2 hooks; the legacy `renderActorSheet`, `renderItemSheet` and `getActorSheetHeaderButtons` hooks are not registered:
 
-| Hook                                     | Purpose                                                                           |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `renderBaseActorSheet`                   | Encumbrance calculation, weight display, meter update and per-actor flag creation |
-| `renderItemSheet5e`                      | Suggested weight tooltip on the `system.weight.value` field                       |
-| `getHeaderControlsBaseActorSheet`        | Per-actor switch cycling the variant encumbrance effects and weight calculation   |
-| `createItem`, `updateItem`, `deleteItem` | Encumbrance recalculation after the document change and the actor data reset      |
+| Hook                                     | Purpose                                                                             |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `renderBaseActorSheet`                   | Encumbrance calculation, weight display, meter update and per-actor flag creation   |
+| `renderActorSheetV2`                     | Per-actor flag creation on every ApplicationV2 actor sheet, Tidy 5e Sheets included |
+| `createActor`                            | Per-actor flag creation on a new actor, without waiting for its sheet               |
+| `updateActor`                            | Encumbrance recalculation after an actor change and after the bulk weight switch    |
+| `renderItemSheet5e`                      | Suggested weight tooltip on the `system.weight.value` field                         |
+| `getHeaderControlsActorSheetV2`          | Per-actor switch cycling the variant encumbrance effects and weight calculation     |
+| `createItem`, `updateItem`, `deleteItem` | Encumbrance recalculation after the document change and the actor data reset        |
+
+The per-actor flags are created on actor creation, on every ApplicationV2 actor sheet render and by a sweep of `game.actors` when the module is ready, so an actor whose sheet was never rendered still receives the variant encumbrance values. The item hooks keep the historical `sheet.rendered` guard.
 
 The hooks are dispatched by class name, so `renderBaseActorSheet` covers the character, NPC, vehicle, group, encounter and faction sheets. The renderer receives the ApplicationV2 instance and its root element; the module reads the actor from the instance and updates the native `.encumbrance` meter and the `li.item .item-detail.item-weight` cells, without sheet class branches.
 
@@ -91,6 +96,7 @@ The module keeps the D&D 5th Edition 6 data contracts:
 
 - `system.attributes.encumbrance` is updated in place, so `thresholds`, `stops` and `mod` remain available to the sheet meter and to `Actor5e#updateEncumbrance`.
 - The meter reads `--bar-percentage`, `--breakpoint-low` and `--breakpoint-high`, while the value and maximum are written into the `.label .value` and `.label .max` spans.
+- The meter fill is the `.meter.progress::before` pseudo element, so the tier classes `medium`, `heavy` and `max` written on the `.meter` element drive the green, orange, red and yellow-black colours of the module stylesheet.
 - Active Effect changes use `system.changes` with string types (`add`, `multiply`, `override`, `upgrade`, `downgrade`, `custom`), because `CONST.ACTIVE_EFFECT_MODES` is deprecated since Foundry 14.
 - `item.system.totalWeightIn(units)` returns the weight of the whole stack, so the item weight helper divides it by the quantity to keep returning the weight of a single item.
 - Vehicle cargo capacity is read from `system.attributes.capacity.cargo.value`.

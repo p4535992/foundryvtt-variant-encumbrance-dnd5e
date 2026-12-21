@@ -100,8 +100,9 @@ function readItemUpdateData(itemData) {
 /**
  * Create or remove the per-actor variant encumbrance flags according to the module settings.
  * Foundry 14 no longer calls the legacy header hook that used to prepare these flags, so the
- * ApplicationV2 actor sheet render hooks do it. The in-flight synchronization is shared per
- * actor because a sheet render fires both the dnd5e and the generic ApplicationV2 hook.
+ * actor creation hook, the ApplicationV2 actor sheet render hooks and the ready sweep do it.
+ * The in-flight synchronization is shared per actor because a sheet render fires both the
+ * dnd5e and the generic ApplicationV2 hook.
  * @param {object} actorEntity - the actor shown by the sheet
  * @returns {Promise<void>} A promise resolved once the flags are synchronized
  */
@@ -137,6 +138,35 @@ async function syncActorEncumbranceFlags(actorEntity) {
   } finally {
     pendingFlagSync.delete(actorKey);
   }
+}
+
+/**
+ * Prepare the per-actor variant encumbrance flags of the actors already in the world.
+ * The sheet render hooks only prepare the flags of the actor they show, so this sweep
+ * covers the actors whose sheet was never rendered. A failure on one actor is logged
+ * and does not stop the remaining actors.
+ * @returns {Promise<void>} A promise resolved once every actor is synchronized
+ */
+async function prepareWorldActorFlags() {
+  for (const actorEntity of game.actors?.contents ?? []) {
+    try {
+      await syncActorEncumbranceFlags(actorEntity);
+    } catch (error) {
+      Logger.warn(`prepareWorldActorFlags | ${error?.message ?? error}`);
+    }
+  }
+}
+
+/**
+ * Detect the actor update that turns on the per-actor bulk weight switch.
+ * @param {object} update - the actor update payload
+ * @returns {boolean} True when the update enables the bulk weight calculation
+ */
+function isBulkWeightEnabled(update) {
+  if (!game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
+    return false;
+  }
+  return foundry.utils.getProperty(update, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE_BULK}`) === true;
 }
 
 /**
@@ -499,6 +529,10 @@ export const readyHooks = async () => {
     }
     await syncActorEncumbranceFlags(actorEntity);
   });
+  // A new actor receives the per-actor flags without waiting for its sheet.
+  Hooks.on("createActor", async (actorEntity) => {
+    await syncActorEncumbranceFlags(actorEntity);
+  });
   // Foundry 14 exposes the sheet header controls through ApplicationV2.
   Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
     const actorEntity = app.actor ?? app.document;
@@ -510,6 +544,12 @@ export const readyHooks = async () => {
   Hooks.on("updateActor", async (actorEntity, update) => {
     if (!actorEntity) {
       return;
+    }
+
+    // Enabling the per-actor bulk weight switch computes the bulk values right away, so the
+    // bulk data flag does not wait for the next item update.
+    if (isBulkWeightEnabled(update)) {
+      await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
     }
 
     const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
@@ -576,6 +616,10 @@ export const readyHooks = async () => {
     const itemData = item.toObject();
     VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actorEntity, readItemUpdateData(itemData), itemData);
   });
+
+  // The world actors whose sheet was never rendered still need the per-actor flags, so the
+  // sweep runs once the module is ready without delaying its readiness.
+  void prepareWorldActorFlags();
 };
 /*
 export async function createEmbeddedDocuments(wrapped, embeddedName, data, context) {

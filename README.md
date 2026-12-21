@@ -302,7 +302,28 @@ The module no longer requires socketlib: the template socket service provides th
 
 ### Character sheets
 
+![Variant weight and bulk meters on the default D&D 5th Edition character sheet](wiki/sheet_dnd5e_encumbrance.png)
+
+The default D&D 5th Edition character sheet draws the variant weight meter and, when the bulk system is enabled, the bulk meter, both with the Strength, Size and Multiplier labels.
+
+![Variant encumbrance meter on the Tidy 5e Sheets character sheet](wiki/sheet_tidy5e_encumbrance.png)
+
+Tidy 5e Sheets 15.2.0 keeps its own encumbrance bar: the module writes the variant weight and bulk values into the dnd5e encumbrance data, so the bar, its tier colour and the Strength, Size and Multiplier labels show the variant values without a Tidy specific patch.
+
+#### Encumbrance tier colours
+
+The weight meter keeps the same four tier colours on the character, NPC and vehicle sheets: green below the light threshold, orange in the light tier, red in the heavy tier and the yellow-black stripes in the maximum tier.
+
+| Sheet     | Weight meter                                                                         | Bulk meter                                                                       |
+| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Character | ![Weight tier colours on the character sheet](wiki/sheet_tiers_character_weight.png) | ![Bulk tier colours on the character sheet](wiki/sheet_tiers_character_bulk.png) |
+| NPC       | ![Weight tier colours on the NPC sheet](wiki/sheet_tiers_npc_weight.png)             | ![Bulk tier colours on the NPC sheet](wiki/sheet_tiers_npc_bulk.png)             |
+| Vehicle   | ![Weight tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_weight.png)     | ![Bulk tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_bulk.png)     |
+
+The bulk meter follows its own thresholds and has no light tier: it turns red above half of the inventory slots and yellow-black above the full inventory slots.
+
 - D&D 5th Edition 6 character, NPC, vehicle, group, encounter and faction sheets, which are ApplicationV2 classes.
+- Tidy 5e Sheets 15.2.0 character sheet, where the module drives the native encumbrance bar.
 - Other ApplicationV2 sheets that keep the system encumbrance meter: the Active Effects and the weight calculation work, and the meter is updated only when the sheet renders the `.encumbrance` element of the system.
 - The legacy Foundry 13 sheets and the sheets that replace the system templates with their own markup are not supported: the module registers the ApplicationV2 hooks only.
 

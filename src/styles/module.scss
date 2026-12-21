@@ -97,25 +97,36 @@
     text-align: center;
 }
 
+/* The D&D 5th Edition 6 meters paint the fill through the ::before pseudo element, so the
+   tier classes that renderEncumbranceMeter writes on the .meter element colour that fill. */
+
 .encumbrance-bar,
+.encumbrance-variant .meter.progress::before,
+.encumbrance-bulk .meter.progress::before,
 .dnd5e dnd5e-inventory .capacity::after,
 .dnd5e dnd5e-inventory .encumbrance::after {
     background: #6eb313 !important;
 }
 
 .encumbrance-bar.medium,
+.encumbrance-variant .meter.progress.medium::before,
+.encumbrance-bulk .meter.progress.medium::before,
 .dnd5e dnd5e-inventory .capacity.medium::after,
 .dnd5e dnd5e-inventory .encumbrance.medium::after {
     background: #ea7e20 !important;
 }
 
 .encumbrance-bar.heavy,
+.encumbrance-variant .meter.progress.heavy::before,
+.encumbrance-bulk .meter.progress.heavy::before,
 .dnd5e dnd5e-inventory .capacity.heavy::after,
 .dnd5e dnd5e-inventory .encumbrance.heavy::after {
     background: #e40000 !important;
 }
 
 .encumbrance-bar.max,
+.encumbrance-variant .meter.progress.max::before,
+.encumbrance-bulk .meter.progress.max::before,
 .dnd5e dnd5e-inventory .capacity.max::after,
 .dnd5e dnd5e-inventory .encumbrance.max::after {
     background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
