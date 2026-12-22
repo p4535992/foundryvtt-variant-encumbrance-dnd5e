@@ -71,6 +71,10 @@ export const EncumbranceFlags = {
   DATA_BULK: CONSTANTS.FLAGS.ACTOR.bulk_base,
   ENABLED_AE_BULK: CONSTANTS.FLAGS.ACTOR.enabledaebulk,
   ENABLED_WE_BULK: CONSTANTS.FLAGS.ACTOR.enabledwebulk,
+  // System custom
+  DATA_CUSTOM: CONSTANTS.FLAGS.ACTOR.custom_base,
+  ENABLED_AE_CUSTOM: CONSTANTS.FLAGS.ACTOR.enabledaecustom,
+  ENABLED_WE_CUSTOM: CONSTANTS.FLAGS.ACTOR.enabledwecustom,
 };
 
 // export class EncumbranceFlagData {

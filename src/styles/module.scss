@@ -191,3 +191,113 @@
     border-left: 1px solid #c9c7b8;
     border-right: 1px solid #c9c7b8;
 }
+
+/* Custom system indicators on the dnd5e actor sheets. */
+
+.encumbrance-custom {
+    margin-bottom: 16px !important;
+}
+
+.encumbrance-custom .meter,
+.encumbrance-variant .meter,
+.encumbrance-bulk .meter {
+    position: relative;
+}
+
+.encumbrance-custom .meter.progress::before,
+.encumbrance-bar-custom {
+    background: #6eb313 !important;
+}
+
+.encumbrance-custom .meter.progress.medium::before,
+.encumbrance-bar-custom.medium {
+    background: #ea7e20 !important;
+}
+
+.encumbrance-custom .meter.progress.heavy::before,
+.encumbrance-bar-custom.heavy {
+    background: #e40000 !important;
+}
+
+.encumbrance-custom .meter.progress.max::before,
+.encumbrance-bar-custom.max {
+    background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
+}
+
+/* Threshold marker drawn for the tiers beyond the two native breakpoints. */
+
+.encumbrance-breakpoint-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+.enable-disable-variant-encumbrance-custom .fa-sliders-h {
+    color: #33d6ff;
+    text-shadow: 0 0 8px #33d6ff;
+}
+
+.enable-disable-variant-encumbrance-custom .fa-sliders {
+    color: #33a6ff;
+    text-shadow: 0 0 8px #33a6ff;
+}
+
+.enable-disable-variant-encumbrance-custom .fa-feather {
+    color: lightgreen;
+    text-shadow: 0 0 8px lightgreen;
+}
+
+/* Rules editor dialogs. */
+
+.#{$module-id} .encumbrance-rules__body {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.#{$module-id} .encumbrance-rules__hint,
+.#{$module-id} .encumbrance-rules__variables {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.#{$module-id} .encumbrance-rules__variables code {
+    display: inline-block;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    background: rgba(0, 0, 0, 0.08);
+    font-size: 0.8rem;
+}
+
+.#{$module-id} .encumbrance-rules__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.#{$module-id} .encumbrance-rules__table th {
+    padding: 0.35rem 0.4rem;
+    text-align: left;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.#{$module-id} .encumbrance-rules__table td {
+    padding: 0.25rem 0.4rem;
+    vertical-align: middle;
+}
+
+.#{$module-id} .encumbrance-rules__table input[type="text"],
+.#{$module-id} .encumbrance-rules__table input[type="number"],
+.#{$module-id} .encumbrance-rules__table select {
+    width: 100%;
+    min-width: 0;
+}
+
+.#{$module-id} .encumbrance-rules__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}

@@ -66,6 +66,28 @@ export const RULES_SETTING_KEYS = Object.freeze({
 /** World setting holding the preferred dominant system. */
 export const DOMINANT_SYSTEM_SETTING = "dominantEncumbranceSystem";
 
+/** Systems the custom system can inherit its threshold formulas from. */
+export const CUSTOM_BASES = Object.freeze({
+  STANDARD: ENCUMBRANCE_SYSTEMS.STANDARD,
+  BULK: ENCUMBRANCE_SYSTEMS.BULK,
+});
+
+/** Sample actor values used to validate a formula before an actor is available. */
+export const VALIDATION_CONTEXT = Object.freeze({
+  str: 10,
+  strMod: 0,
+  sizeMult: 1,
+  strMult: 1,
+  level: 1,
+  prof: 2,
+  lightMult: 5,
+  mediumMult: 10,
+  heavyMult: 15,
+  slots: 18,
+  bulkMin: 20,
+  cargo: 0,
+});
+
 /**
  * Build the default threshold rows of the standard system.
  * The formulas reproduce the multiplier thresholds used before the rules editor existed.
@@ -132,41 +154,100 @@ export function defaultThresholds(system) {
 
 /**
  * Build the default rules object of one system.
+ * The custom system also declares the base system its rows inherit the formula from.
  * @param {string} system The system identifier
  * @returns {object} The default rules
  */
 export function createDefaultRules(system) {
+  const thresholds = defaultThresholds(system).map((row) => ({ ...row }));
+  if (system === ENCUMBRANCE_SYSTEMS.CUSTOM) {
+    return {
+      version: 1,
+      base: CUSTOM_BASES.STANDARD,
+      thresholds: thresholds.map((row) => ({ ...row, useCustomFormula: false })),
+    };
+  }
   return {
     version: 1,
-    thresholds: defaultThresholds(system).map((row) => ({ ...row })),
+    thresholds,
   };
 }
 
 /**
  * Normalize a stored rules object, falling back to the supplied defaults when unusable.
  * The last threshold always carries the overburdened effect because it opens the last tier.
+ * The custom system also keeps its base system and the per-row formula override switch.
  * @param {unknown} rules The stored rules
  * @param {object} [fallback] The rules used when the stored object has no threshold
+ * @param {string} [system] The system identifier the rules belong to
  * @returns {object} The normalized rules
  */
-export function normalizeRules(rules, fallback) {
+export function normalizeRules(rules, fallback, system = undefined) {
   const source = rules && typeof rules === "object" ? rules : {};
   const rows = Array.isArray(source.thresholds) ? source.thresholds : [];
+  const isCustom = system === ENCUMBRANCE_SYSTEMS.CUSTOM;
   const thresholds = rows
     .filter((row) => row && typeof row === "object")
-    .map((row, index) => ({
-      id: typeof row.id === "string" && row.id.trim() ? row.id.trim() : `tier-${index + 1}`,
-      formula: typeof row.formula === "string" ? row.formula.trim() : "",
-      speedDecrease:
-        Number.isFinite(Number(row.speedDecrease)) && Number(row.speedDecrease) >= 0 ? Number(row.speedDecrease) : 0,
-      effect: Object.values(THRESHOLD_EFFECTS).includes(row.effect) ? row.effect : THRESHOLD_EFFECTS.ENCUMBERED,
-    }));
+    .map((row, index) => {
+      const normalized = {
+        id: typeof row.id === "string" && row.id.trim() ? row.id.trim() : `tier-${index + 1}`,
+        formula: typeof row.formula === "string" ? row.formula.trim() : "",
+        speedDecrease:
+          Number.isFinite(Number(row.speedDecrease)) && Number(row.speedDecrease) >= 0 ? Number(row.speedDecrease) : 0,
+        effect: Object.values(THRESHOLD_EFFECTS).includes(row.effect) ? row.effect : THRESHOLD_EFFECTS.ENCUMBERED,
+      };
+      if (isCustom) {
+        normalized.useCustomFormula = row.useCustomFormula === true;
+      }
+      return normalized;
+    });
   if (!thresholds.length) {
     const fallbackRows = Array.isArray(fallback?.thresholds) ? fallback.thresholds : [];
-    return { version: 1, thresholds: fallbackRows.map((row) => ({ ...row })) };
+    const fallbackRules = { version: 1, thresholds: fallbackRows.map((row) => ({ ...row })) };
+    if (isCustom) {
+      fallbackRules.base = getCustomBase(fallback);
+    }
+    return fallbackRules;
   }
   thresholds[thresholds.length - 1].effect = THRESHOLD_EFFECTS.OVERBURDENED;
-  return { version: 1, thresholds };
+  const normalizedRules = { version: 1, thresholds };
+  if (isCustom) {
+    normalizedRules.base = getCustomBase(source?.base === undefined ? fallback : source);
+  }
+  return normalizedRules;
+}
+
+/**
+ * Read the base system of the custom rules, falling back to the standard system.
+ * @param {unknown} rules The custom rules
+ * @returns {string} The base system identifier
+ */
+export function getCustomBase(rules) {
+  return rules?.base === CUSTOM_BASES.BULK ? CUSTOM_BASES.BULK : CUSTOM_BASES.STANDARD;
+}
+
+/**
+ * Resolve the effective thresholds of the custom system.
+ * A row inherits the formula of the base system unless its override switch is on; the base row
+ * is matched by identifier first and by position when the identifier is unknown.
+ * @param {object} customRules The normalized custom rules
+ * @param {object} baseRules The normalized rules of the base system
+ * @returns {object} The resolved rules
+ */
+export function resolveCustomRules(customRules, baseRules) {
+  const baseRows = Array.isArray(baseRules?.thresholds) ? baseRules.thresholds : [];
+  const rows = (Array.isArray(customRules?.thresholds) ? customRules.thresholds : []).map((row, index) => {
+    const baseRow = baseRows.find((candidate) => candidate.id === row.id) ?? baseRows[index];
+    const useCustomFormula = row.useCustomFormula === true;
+    return {
+      id: row.id,
+      formula: useCustomFormula || !baseRow ? row.formula : baseRow.formula,
+      speedDecrease: row.speedDecrease,
+      effect: row.effect,
+      useCustomFormula,
+    };
+  });
+  return { version: 1, base: getCustomBase(customRules), thresholds: rows };
 }
 
 /**
@@ -372,7 +453,7 @@ export function readRules(system) {
   if (!key) {
     return fallback;
   }
-  return normalizeRules(game.settings.get(MODULE_ID, key), fallback);
+  return normalizeRules(game.settings.get(MODULE_ID, key), fallback, system);
 }
 
 /**

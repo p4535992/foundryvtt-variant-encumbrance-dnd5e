@@ -1,0 +1,130 @@
+<div class="encumbrance-rules__body">
+    <p class="encumbrance-rules__hint">{{localize hint}}</p>
+    <p class="encumbrance-rules__variables">
+        {{localize variablesLabel}}
+        <code>{{ variablesList }}</code>
+    </p>
+
+    {{#if isCustom}}
+    <div class="form-group encumbrance-rules__base">
+        <label for="encumbrance-rules-base">{{localize labels.base}}</label>
+        <select id="encumbrance-rules-base" name="base">
+            {{#each bases}}
+            <option value="{{ value }}" {{selectedAttr}}>{{localize label}}</option>
+            {{/each}}
+        </select>
+    </div>
+    {{/if}}
+
+    <table class="encumbrance-rules__table">
+        <thead>
+            <tr>
+                <th scope="col">{{localize labels.threshold}}</th>
+                <th scope="col">{{localize labels.formula}}</th>
+                {{#if isCustom}}
+                <th scope="col">{{localize labels.useCustomFormula}}</th>
+                {{/if}}
+                <th scope="col">{{localize labels.speed}}</th>
+                <th scope="col">{{localize labels.effect}}</th>
+                <th scope="col">
+                    <span class="sr-only">{{localize labels.removeRow}}</span>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each rows}}
+            <tr data-rules-row="{{ index }}">
+                <td>
+                    <label class="sr-only" for="encumbrance-rules-id-{{ index }}">
+                        {{localize ../labels.threshold}}
+                    </label>
+                    <input
+                        id="encumbrance-rules-id-{{ index }}"
+                        type="text"
+                        name="rows.{{ index }}.id"
+                        value="{{ id }}"
+                    />
+                </td>
+                <td>
+                    <label class="sr-only" for="encumbrance-rules-formula-{{ index }}">
+                        {{localize ../labels.formula}}
+                    </label>
+                    <input
+                        id="encumbrance-rules-formula-{{ index }}"
+                        type="text"
+                        name="rows.{{ index }}.formula"
+                        value="{{ formula }}"
+                    />
+                </td>
+                {{#if ../isCustom}}
+                <td>
+                    <label class="sr-only" for="encumbrance-rules-custom-{{ index }}">
+                        {{localize ../labels.useCustomFormula}}
+                    </label>
+                    <input
+                        id="encumbrance-rules-custom-{{ index }}"
+                        type="checkbox"
+                        name="rows.{{ index }}.useCustomFormula"
+                        {{checkedAttr}}
+                    />
+                </td>
+                {{/if}}
+                <td>
+                    <label class="sr-only" for="encumbrance-rules-speed-{{ index }}">
+                        {{localize ../labels.speed}}
+                    </label>
+                    <input
+                        id="encumbrance-rules-speed-{{ index }}"
+                        type="number"
+                        name="rows.{{ index }}.speedDecrease"
+                        value="{{ speedDecrease }}"
+                        min="0"
+                        step="any"
+                    />
+                </td>
+                <td>
+                    <label class="sr-only" for="encumbrance-rules-effect-{{ index }}">
+                        {{localize ../labels.effect}}
+                    </label>
+                    <select
+                        id="encumbrance-rules-effect-{{ index }}"
+                        name="rows.{{ index }}.effect"
+                        {{effectDisabledAttr}}
+                    >
+                        {{#each effectOptions}}
+                        <option value="{{ value }}" {{selectedAttr}}>{{localize label}}</option>
+                        {{/each}}
+                    </select>
+                </td>
+                <td>
+                    <button
+                        type="button"
+                        data-action="removeRow"
+                        data-index="{{ index }}"
+                        aria-label="{{localize ../labels.removeRow}}"
+                        {{removeDisabledAttr}}
+                    >
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    </button>
+                </td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+
+    <button type="button" data-action="addRow">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        {{localize labels.addRow}}
+    </button>
+
+    <footer class="encumbrance-rules__footer">
+        <button type="button" data-action="resetRules">
+            <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+            {{localize labels.reset}}
+        </button>
+        <button type="submit">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            {{localize labels.save}}
+        </button>
+    </footer>
+</div>

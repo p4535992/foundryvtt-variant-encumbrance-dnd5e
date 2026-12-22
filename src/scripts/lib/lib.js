@@ -821,6 +821,87 @@ export function getSizeCapacityMultiplier(size) {
 }
 
 /**
+ * Compute the weight multipliers of an actor and the formula context built from them.
+ * The standard system and the custom system with a standard base share these values, so the
+ * settings are read once instead of duplicating the metric and imperial branches.
+ * @param {object} actorEntity The actor being weighed
+ * @returns {{unitSystem: string, displayedUnits: string, modForSize: number, strengthMultiplier: number, lightMultiplier: number, mediumMultiplier: number, heavyMultiplier: number, context: object}} The multipliers and the formula context
+ */
+export function computeStandardRuleContext(actorEntity) {
+  let modForSize = 1;
+  if (game.settings.get(CONSTANTS.MODULE_ID, "sizeMultipliers")) {
+    modForSize = getSizeCapacityMultiplier(actorEntity.system.traits.size);
+    // Powerful build support
+    if (actorEntity.flags?.dnd5e?.powerfulBuild) {
+      modForSize = Math.min(modForSize * 2, 8);
+    }
+  }
+
+  let strengthMultiplier = 1;
+  const unitSystem = getUnitSystem();
+  if (game.settings.get(CONSTANTS.MODULE_ID, "useStrengthMultiplier")) {
+    strengthMultiplier =
+      unitSystem === "metric"
+        ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
+          ? game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier")
+          : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric")
+        : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier");
+  }
+
+  const displayedUnits =
+    unitSystem === "metric"
+      ? game.settings.get(CONSTANTS.MODULE_ID, "unitsMetric")
+      : game.settings.get(CONSTANTS.MODULE_ID, "units");
+
+  const lightMultiplier =
+    unitSystem === "metric"
+      ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
+        ? game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier")
+        : game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplierMetric")
+      : game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier");
+
+  const mediumMultiplier =
+    unitSystem === "metric"
+      ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
+        ? game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier")
+        : game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplierMetric")
+      : game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier");
+
+  const heavyMultiplier =
+    unitSystem === "metric"
+      ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
+        ? game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplier")
+        : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplierMetric")
+      : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplier");
+
+  const str = Number(actorEntity.system?.abilities?.str?.value ?? 0) || 0;
+  const strMod = Number(actorEntity.system?.abilities?.str?.mod);
+  return {
+    unitSystem,
+    displayedUnits,
+    modForSize,
+    strengthMultiplier,
+    lightMultiplier,
+    mediumMultiplier,
+    heavyMultiplier,
+    context: {
+      str,
+      strMod: Number.isFinite(strMod) ? strMod : Math.floor((str - 10) / 2),
+      sizeMult: modForSize,
+      strMult: strengthMultiplier,
+      level: Number(actorEntity.system?.details?.level ?? 0) || 0,
+      prof: Number(actorEntity.system?.attributes?.prof ?? 0) || 0,
+      lightMult: lightMultiplier,
+      mediumMult: mediumMultiplier,
+      heavyMult: heavyMultiplier,
+      slots: 0,
+      bulkMin: 0,
+      cargo: 0,
+    },
+  };
+}
+
+/**
  * Compute the bulk of an item, including the carried contents for containers.
  * @param {object} item The item to weigh
  * @param {"character"|"npc"|"vehicle"} [_baseUnits=null]
@@ -1049,6 +1130,19 @@ export function renderEncumbranceMeter(encumbranceElement, encumbranceData, disp
   meter.setAttribute("aria-valuenow", String(round(pct)));
   meter.setAttribute("aria-valuemax", String(round(maximum)));
   meter.setAttribute("aria-valuetext", `${round(encumbranceData.totalWeightToDisplay)} ${displayedUnits}`);
+  // The native meter carries two breakpoints; a rules system with more tiers draws the
+  // remaining thresholds as extra markers so every tier boundary stays visible.
+  const thresholds = Array.isArray(encumbranceData.thresholds) ? encumbranceData.thresholds : [];
+  for (const marker of meter.querySelectorAll(".encumbrance-breakpoint-marker")) {
+    marker.remove();
+  }
+  thresholds.slice(2).forEach((threshold, index) => {
+    const marker = document.createElement("span");
+    marker.className = "encumbrance-breakpoint-marker";
+    marker.dataset.tier = String(index + 3);
+    marker.style.left = `${round(Math.clamp((threshold * 100) / maximum, 0, 100))}%`;
+    meter.appendChild(marker);
+  });
   const value = meter.querySelector(".label .value");
   const max = meter.querySelector(".label .max");
   if (value) {

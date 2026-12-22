@@ -3,6 +3,7 @@ import { EncumbranceMode, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-
 import { getBulkLabel, getItemBulk, getItemQuantity, getItemWeight, getWeightLabel } from "./lib/lib.js";
 import CONSTANTS from "./constants.js";
 import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
+import { VariantEncumbranceCustomImpl } from "./variant-encumbrance-custom-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
 import { registerWrapper } from "./wrappers.js";
@@ -47,6 +48,13 @@ const ACTOR_HEADER_STATES_BULK = [
   { effects: true, weight: true, label: "label.enableVEAndWEBulkOnSpecificActor", icon: "fas fa-bold" },
   { effects: false, weight: true, label: "label.enableWEBulkOnSpecificActor", icon: "fas fa-balance-scale-left" },
   { effects: false, weight: false, label: "label.disableVEAndWEBulkOnSpecificActor", icon: "fas fa-feather-alt" },
+];
+
+/** Per-actor variant encumbrance switch states for the custom system. */
+const ACTOR_HEADER_STATES_CUSTOM = [
+  { effects: true, weight: true, label: "label.enableVEAndWECustomOnSpecificActor", icon: "fas fa-sliders-h" },
+  { effects: false, weight: true, label: "label.enableWECustomOnSpecificActor", icon: "fas fa-sliders" },
+  { effects: false, weight: false, label: "label.disableVEAndWECustomOnSpecificActor", icon: "fas fa-feather" },
 ];
 
 /**
@@ -134,6 +142,9 @@ async function syncActorEncumbranceFlags(actorEntity) {
     if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
       flagGroups.push([EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK]);
     }
+    if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+      flagGroups.push([EncumbranceFlags.ENABLED_AE_CUSTOM, EncumbranceFlags.ENABLED_WE_CUSTOM]);
+    }
     for (const group of flagGroups) {
       for (const flag of group) {
         const hasFlag = foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${flag}`);
@@ -180,6 +191,20 @@ function isBulkWeightEnabled(update) {
     return false;
   }
   return foundry.utils.getProperty(update, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE_BULK}`) === true;
+}
+
+/**
+ * Detect the actor update that turns on the per-actor custom weight switch.
+ * @param {object} update - the actor update payload
+ * @returns {boolean} True when the update enables the custom weight calculation
+ */
+function isCustomWeightEnabled(update) {
+  if (!game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+    return false;
+  }
+  return (
+    foundry.utils.getProperty(update, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.ENABLED_WE_CUSTOM}`) === true
+  );
 }
 
 /**
@@ -235,6 +260,33 @@ function buildActorHeaderControls(actorEntity) {
             }
           } else if (weight) {
             await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
+          }
+        },
+      }),
+    );
+  }
+
+  if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+    controls.push(
+      buildActorHeaderControl(actorEntity, {
+        flags: [EncumbranceFlags.ENABLED_AE_CUSTOM, EncumbranceFlags.ENABLED_WE_CUSTOM],
+        states: ACTOR_HEADER_STATES_CUSTOM,
+        removeLabel,
+        apply: async (effects, weight) => {
+          if (effects && weight) {
+            await VariantEncumbranceCustomImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
+          } else if (!effects) {
+            await VariantEncumbranceCustomImpl.manageActiveEffect(actorEntity, ENCUMBRANCE_TIERS.NONE);
+            if (weight) {
+              await VariantEncumbranceCustomImpl.updateEncumbrance(
+                actorEntity,
+                undefined,
+                false,
+                EncumbranceMode.UPDATE,
+              );
+            }
+          } else if (weight) {
+            await VariantEncumbranceCustomImpl.updateEncumbrance(actorEntity, undefined, false, EncumbranceMode.UPDATE);
           }
         },
       }),
@@ -406,6 +458,9 @@ export const readyHooks = async () => {
     if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
       VariantEncumbranceBulkImpl.renderItemSheet(app, html, system, item);
     }
+    if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+      VariantEncumbranceCustomImpl.renderItemSheet(app, html, system, item);
+    }
   }
 
   // Foundry 14 renders the dnd5e item sheets through ApplicationV2 classes.
@@ -436,6 +491,7 @@ export const readyHooks = async () => {
       const replaceStandardWeightValue = game.settings.get(CONSTANTS.MODULE_ID, "replaceStandardWeightValue");
       const isStandardEnable = game.settings.get(CONSTANTS.MODULE_ID, "enabled");
       const isBulkEnable = game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem");
+      const isCustomEnable = game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem");
 
       const listHeaders = htmlElement.find(".items-header .item-weight");
       for (const liHeaderB of listHeaders) {
@@ -461,6 +517,9 @@ export const readyHooks = async () => {
         : undefined;
       const encumbranceDataBulk = isBulkEnable
         ? VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        : undefined;
+      const encumbranceDataCustom = isCustomEnable
+        ? VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
         : undefined;
       // The D&D 5th Edition 6 inventory rows carry the item id on the `li.item` element and
       // render the weight into the `.item-detail.item-weight` cell.
@@ -488,16 +547,24 @@ export const readyHooks = async () => {
         } else {
           lines.push(currentText);
         }
+        if (hideStandardWeightUnits && (isBulkEnable || isCustomEnable)) {
+          lines.length = 0;
+        }
         if (isBulkEnable) {
           const bulk =
             encumbranceDataBulk.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
             (quantity * getItemBulk(item)).toNearest(0.1) ??
             0;
           const totalBulkS = `${bulk} ${getBulkLabel()}`;
-          if (hideStandardWeightUnits) {
-            lines.length = 0;
-          }
           lines.push(totalBulkS);
+        }
+        if (isCustomEnable) {
+          const custom =
+            encumbranceDataCustom?.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
+            (quantity * getItemWeight(item)).toNearest(0.1) ??
+            0;
+          const customLabel = encumbranceDataCustom?.base === "bulk" ? getBulkLabel() : getWeightLabel();
+          lines.push(`${custom} ${customLabel}`);
         }
         const weightIcon = liItem.children("i").first().detach();
         liItem.empty().append(weightIcon);
@@ -511,6 +578,15 @@ export const readyHooks = async () => {
 
       if (isBulkEnable) {
         await VariantEncumbranceBulkImpl.renderActorSheet(
+          htmlElement,
+          actorObject,
+          actorEntityTmp,
+          htmlElementEncumbranceVariant,
+        );
+      }
+
+      if (isCustomEnable) {
+        await VariantEncumbranceCustomImpl.renderActorSheet(
           htmlElement,
           actorObject,
           actorEntityTmp,
@@ -573,6 +649,9 @@ export const readyHooks = async () => {
     if (isBulkWeightEnabled(update)) {
       await VariantEncumbranceBulkImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
     }
+    if (isCustomWeightEnabled(update)) {
+      await VariantEncumbranceCustomImpl.updateEncumbrance(actorEntity, undefined, true, EncumbranceMode.UPDATE);
+    }
 
     const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
 
@@ -584,6 +663,14 @@ export const readyHooks = async () => {
         }
         if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
           VariantEncumbranceBulkImpl.calculateEncumbrance(
+            actorEntity,
+            actorEntity.items.contents,
+            false,
+            invPlusActive,
+          );
+        }
+        if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+          VariantEncumbranceCustomImpl.calculateEncumbrance(
             actorEntity,
             actorEntity.items.contents,
             false,
@@ -604,6 +691,14 @@ export const readyHooks = async () => {
             actorEntity,
             undefined,
             actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_BULK),
+            EncumbranceMode.ADD,
+          );
+        }
+        if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
+          await VariantEncumbranceCustomImpl.updateEncumbrance(
+            actorEntity,
+            undefined,
+            actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_CUSTOM),
             EncumbranceMode.ADD,
           );
         }

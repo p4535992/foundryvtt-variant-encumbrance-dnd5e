@@ -303,6 +303,32 @@
         "bulk": "Sistema Volume",
         "custom": "Sistema Personalizado"
       },
+      "title": {
+        "standard": "Regras do sistema padrão",
+        "bulk": "Regras do sistema volume",
+        "custom": "Regras do sistema personalizado"
+      },
+      "menu": {
+        "standard": {
+          "name": "Regras do sistema padrão",
+          "label": "Editar limites padrão",
+          "hint": "Edite as fórmulas de limite do sistema padrão de sobrecarga."
+        },
+        "bulk": {
+          "name": "Regras do sistema volume",
+          "label": "Editar limites de volume",
+          "hint": "Edite as fórmulas de limite do sistema de volume."
+        },
+        "custom": {
+          "name": "Regras do sistema personalizado",
+          "label": "Editar limites personalizados",
+          "hint": "Edite as fórmulas de limite do sistema personalizado e o sistema base do qual elas são herdadas."
+        }
+      },
+      "base": {
+        "standard": "Padrão",
+        "bulk": "Volume"
+      },
       "column": {
         "threshold": "Limite",
         "formula": "Fórmula",
@@ -363,6 +389,10 @@
       "enableWEBulkOnSpecificActor": "Bulk WE Habilitado",
       "disableVEBulkOnSpecificActor": "Bulk VE Desabilitado",
       "enableVEAndWEBulkOnSpecificActor": "Bulk VE+WE Habilitado",
+      "disableVEAndWECustomOnSpecificActor": "Personalizado VE+WE Desabilitado",
+      "enableWECustomOnSpecificActor": "Personalizado WE Habilitado",
+      "disableVECustomOnSpecificActor": "Personalizado VE Desabilitado",
+      "enableVEAndWECustomOnSpecificActor": "Personalizado VE+WE Habilitado",
       "units_LongTon": "Tonelada Longa (2240 lb.)",
       "units_ShortTon": "Tonelada curta (2000 lb.)",
       "units_Pounds": "Libras (1 lb.)",
@@ -371,6 +401,10 @@
       "veweight": {
         "VEWeight": "Peso VE",
         "VEWeightSuggestion": "Este é o peso modificado do módulo VE"
+      },
+      "custom": {
+        "VECustom": "Peso personalizado",
+        "suggestedValue": "Valor personalizado sugerido: {suggestedCustomWeight}"
       },
       "bulk": {
         "VEBulk": "Peso do Volume",

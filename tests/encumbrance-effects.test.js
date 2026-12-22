@@ -8,6 +8,7 @@ import test from "node:test";
 import { MODULE_ID } from "../src/scripts/constants.js";
 import {
   isDominantEncumbranceSystem,
+  isForeignSystemEffect,
   readSystemTier,
   resolveActorDominantSystem,
 } from "../src/scripts/encumbrance-effects.js";
@@ -91,4 +92,27 @@ test("no active system leaves the actor without a dominant system", (t) => {
   assert.equal(resolution.dominant, null);
   assert.deepEqual(resolution.tiers, {});
   assert.equal(isDominantEncumbranceSystem(actor, "standard"), false);
+});
+
+test("an effect created by another system is recognized as stale", (t) => {
+  const previous = globalThis.foundry;
+  globalThis.foundry = {
+    utils: {
+      getProperty(object, path) {
+        return path.split(".").reduce((value, key) => value?.[key], object);
+      },
+    },
+  };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previous;
+  });
+  const standardEffect = { flags: { [MODULE_ID]: { tier: 1, system: "standard" } } };
+  const bulkEffect = { flags: { [MODULE_ID]: { tier: 1, system: "bulk" } } };
+  const unownedEffect = { flags: { [MODULE_ID]: { tier: 1 } } };
+  assert.equal(isForeignSystemEffect(standardEffect, "custom"), true);
+  assert.equal(isForeignSystemEffect(standardEffect, "standard"), false);
+  assert.equal(isForeignSystemEffect(bulkEffect, "bulk"), false);
+  assert.equal(isForeignSystemEffect(unownedEffect, "standard"), false);
+  assert.equal(isForeignSystemEffect({}, "standard"), false);
 });

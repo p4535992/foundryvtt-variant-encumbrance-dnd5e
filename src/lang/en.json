@@ -303,6 +303,32 @@
         "bulk": "Bulk system",
         "custom": "Custom system"
       },
+      "title": {
+        "standard": "Standard encumbrance rules",
+        "bulk": "Bulk encumbrance rules",
+        "custom": "Custom encumbrance rules"
+      },
+      "menu": {
+        "standard": {
+          "name": "Standard system rules",
+          "label": "Edit standard thresholds",
+          "hint": "Edit the threshold formulas of the standard encumbrance system."
+        },
+        "bulk": {
+          "name": "Bulk system rules",
+          "label": "Edit bulk thresholds",
+          "hint": "Edit the threshold formulas of the bulk encumbrance system."
+        },
+        "custom": {
+          "name": "Custom system rules",
+          "label": "Edit custom thresholds",
+          "hint": "Edit the threshold formulas of the custom encumbrance system and the base system they inherit from."
+        }
+      },
+      "base": {
+        "standard": "Standard",
+        "bulk": "Bulk"
+      },
       "column": {
         "threshold": "Threshold",
         "formula": "Formula",
@@ -363,6 +389,10 @@
       "enableWEBulkOnSpecificActor": "Enabled Bulk WE",
       "disableVEBulkOnSpecificActor": "Disabled Bulk VE",
       "enableVEAndWEBulkOnSpecificActor": "Enabled Bulk VE+WE",
+      "disableVEAndWECustomOnSpecificActor": "Disabled Custom VE+WE",
+      "enableWECustomOnSpecificActor": "Enabled Custom WE",
+      "disableVECustomOnSpecificActor": "Disabled Custom VE",
+      "enableVEAndWECustomOnSpecificActor": "Enabled Custom VE+WE",
       "units_LongTon": "Long Ton (2240 lb.)",
       "units_ShortTon": "Short Ton (2000 lb.)",
       "units_Pounds": "Pounds (1 lb.)",
@@ -371,6 +401,10 @@
       "veweight": {
         "VEWeight": "VE Weight",
         "VEWeightSuggestion": "This is the modified weight from the VE module"
+      },
+      "custom": {
+        "VECustom": "Custom weight",
+        "suggestedValue": "Suggested Custom value: {suggestedCustomWeight}"
       },
       "bulk": {
         "VEBulk": "Bulk Weight",

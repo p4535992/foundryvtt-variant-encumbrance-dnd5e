@@ -12,6 +12,7 @@ import {
 import CONSTANTS from "./constants.js";
 import {
   calculateEncumbranceThresholds,
+  computeStandardRuleContext,
   retrieveAttributeCapacityCargo,
   retrieveVehicleCargoCapacity,
   getItemQuantity,
@@ -39,7 +40,7 @@ import {
   getTierForThresholds,
   readRules,
 } from "./lib/encumbrance-rules.js";
-import { isDominantEncumbranceSystem } from "./encumbrance-effects.js";
+import { isDominantEncumbranceSystem, isForeignSystemEffect } from "./encumbrance-effects.js";
 
 /* ------------------------------------ */
 /* Constants         					*/
@@ -63,31 +64,6 @@ const EFFECT_STATE_KEYS = {
  */
 function isDefaultStandardRules(rules) {
   return JSON.stringify(rules) === JSON.stringify(createDefaultRules(ENCUMBRANCE_SYSTEMS.STANDARD));
-}
-
-/**
- * Build the variables available to the standard threshold formulas.
- * @param {object} actorEntity - the actor being weighed
- * @param {object} values - the multipliers computed for the actor
- * @returns {object} The formula context
- */
-function buildStandardRuleContext(actorEntity, values) {
-  const str = Number(actorEntity.system?.abilities?.str?.value ?? 0) || 0;
-  const strMod = Number(actorEntity.system?.abilities?.str?.mod);
-  return {
-    str,
-    strMod: Number.isFinite(strMod) ? strMod : Math.floor((str - 10) / 2),
-    sizeMult: values.modForSize,
-    strMult: values.strengthMultiplier,
-    level: Number(actorEntity.system?.details?.level ?? 0) || 0,
-    prof: Number(actorEntity.system?.attributes?.prof ?? 0) || 0,
-    lightMult: values.lightMultiplier,
-    mediumMult: values.mediumMultiplier,
-    heavyMult: values.heavyMultiplier,
-    slots: 0,
-    bulkMin: 0,
-    cargo: 0,
-  };
 }
 
 /**
@@ -273,11 +249,26 @@ export const VariantEncumbranceImpl = {
    * Synchronize the encumbrance active effects of an actor with its tier.
    * @param {object} actorEntity - the actor to update
    * @param {string} encumbranceTier - the encumbrance tier reached
+   * @param {string} [effectKey] - the effect to apply, resolved from the standard rules by default
+   * @param {string} [system] - the system owning the effect
+   * @param {number} [speedDecreaseOverride] - the speed penalty to apply instead of the standard rule
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
-  manageActiveEffect: async function (actorEntity, encumbranceTier) {
+  manageActiveEffect: async function (
+    actorEntity,
+    encumbranceTier,
+    effectKey = undefined,
+    system = undefined,
+    speedDecreaseOverride = undefined,
+  ) {
     await VariantEncumbranceDnd5eHelpers.runEffectSync(actorEntity, () =>
-      VariantEncumbranceImpl._manageActiveEffectInternal(actorEntity, encumbranceTier),
+      VariantEncumbranceImpl._manageActiveEffectInternal(
+        actorEntity,
+        encumbranceTier,
+        effectKey,
+        system,
+        speedDecreaseOverride,
+      ),
     );
   },
 
@@ -286,9 +277,18 @@ export const VariantEncumbranceImpl = {
    * The caller must hold the actor effect synchronization lock.
    * @param {object} actorEntity - the actor to update
    * @param {string} encumbranceTier - the encumbrance tier reached
+   * @param {string} [effectKey] - the effect to apply, resolved from the standard rules by default
+   * @param {string} [system] - the system owning the effect
+   * @param {number} [speedDecreaseOverride] - the speed penalty to apply instead of the standard rule
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
-  _manageActiveEffectInternal: async function (actorEntity, encumbranceTier) {
+  _manageActiveEffectInternal: async function (
+    actorEntity,
+    encumbranceTier,
+    effectKey = undefined,
+    system = ENCUMBRANCE_SYSTEMS.STANDARD,
+    speedDecreaseOverride = undefined,
+  ) {
     let effectEntityPresent;
 
     for (const effectEntity of actorEntity.effects) {
@@ -303,6 +303,13 @@ export const VariantEncumbranceImpl = {
       }
 
       if (!effectNameToSet) {
+        continue;
+      }
+
+      // Drop the encumbrance effect owned by another system: only the dominant system keeps
+      // its effect applied, so a stale effect of a previously dominant system is removed.
+      if (isForeignSystemEffect(effectEntity, system)) {
+        await VariantEncumbranceDnd5eHelpers.removeEffectFromId(effectEntity, actorEntity);
         continue;
       }
 
@@ -369,8 +376,8 @@ export const VariantEncumbranceImpl = {
       }
     }
 
-    const effectKey = getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.STANDARD), encumbranceTier);
-    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[effectKey]] ?? null;
+    const resolvedEffectKey = effectKey ?? getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.STANDARD), encumbranceTier);
+    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[resolvedEffectKey]] ?? null;
 
     if (!game.settings.get(CONSTANTS.MODULE_ID, "useVariantEncumbrance")) {
       effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
@@ -403,7 +410,14 @@ export const VariantEncumbranceImpl = {
           const effectIsApplied3 = await VariantEncumbranceDnd5eHelpers.hasEffectApplied(effectName, actorEntity);
           if (!effectIsApplied3) {
             const origin = `Actor.${actorEntity.id}`;
-            await VariantEncumbranceImpl.addEffect(effectName, actorEntity, origin, encumbranceTier);
+            await VariantEncumbranceImpl.addEffect(
+              effectName,
+              actorEntity,
+              origin,
+              encumbranceTier,
+              system,
+              speedDecreaseOverride,
+            );
           }
         }
       }
@@ -428,6 +442,7 @@ export const VariantEncumbranceImpl = {
     ignoreCurrency,
     invPlusActiveTmp,
     skipItemFlagWrite = false,
+    forceWeightCalculation = false,
   ) {
     // An active effect overriding the whole encumbrance object leaves a non-object value behind.
     if (!actorEntity.system.attributes.encumbrance || typeof actorEntity.system.attributes.encumbrance !== "object") {
@@ -448,7 +463,7 @@ export const VariantEncumbranceImpl = {
       CONSTANTS.MODULE_ID,
       "useEquippedUnequippedItemCollectionFeature",
     );
-    if (!enableVarianEncumbranceWeightOnActorFlag && !useStandardWeightCalculation) {
+    if (!enableVarianEncumbranceWeightOnActorFlag && !useStandardWeightCalculation && !forceWeightCalculation) {
       // if (foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.DATA}`)) {
       //   return actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA);
       // } else {
@@ -464,7 +479,7 @@ export const VariantEncumbranceImpl = {
       // Inventory encumbrance STANDARD
       const dataEncumbrance = _standardActorWeightCalculation(actorEntity) ?? actorEntity.system.attributes.encumbrance;
       return dataEncumbrance;
-    } else if (enableVarianEncumbranceWeightOnActorFlag && !useStandardWeightCalculation) {
+    } else if ((enableVarianEncumbranceWeightOnActorFlag || forceWeightCalculation) && !useStandardWeightCalculation) {
       const invPlusCategoriesWeightToAdd = new Map();
 
       // START TOTAL WEIGHT
@@ -674,70 +689,20 @@ export const VariantEncumbranceImpl = {
 
       let speedDecrease = 0;
 
-      let modForSize = 1; //actorEntity.system.abilities.str.value;
-      if (game.settings.get(CONSTANTS.MODULE_ID, "sizeMultipliers")) {
-        modForSize = getSizeCapacityMultiplier(actorEntity.system.traits.size);
-        // Powerful build support
-
-        if (actorEntity.flags?.dnd5e?.powerfulBuild) {
-          //jshint ignore:line
-          // mod *= 2;
-          modForSize = Math.min(modForSize * 2, 8);
-        }
-      }
-
-      let strengthMultiplier = 1;
-      const unitSystem = getUnitSystem();
-      if (game.settings.get(CONSTANTS.MODULE_ID, "useStrengthMultiplier")) {
-        strengthMultiplier =
-          unitSystem === "metric"
-            ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
-              ? game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier")
-              : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric")
-            : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier");
-      }
-
-      let displayedUnits =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "unitsMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "units");
-
-      const lightMultiplier =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
-            ? game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier")
-            : game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplierMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier");
-      let lightMax; // lightMultiplier * strengthScore;
-
-      const mediumMultiplier =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
-            ? game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier")
-            : game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplierMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier");
-      let mediumMax; // mediumMultiplier * strengthScore;
-
-      const heavyMultiplier =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
-            ? game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplier")
-            : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplierMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplier");
-      let heavyMax; // heavyMultiplier * strengthScore;
+      const standardValues = computeStandardRuleContext(actorEntity);
+      const { unitSystem, modForSize, strengthMultiplier, lightMultiplier, mediumMultiplier, heavyMultiplier } =
+        standardValues;
+      let displayedUnits = standardValues.displayedUnits;
+      let lightMax;
+      let mediumMax;
+      let heavyMax;
 
       let max;
       const totalWeightOriginal = totalWeight;
       const daeIntegration = daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration");
 
       const standardRules = readRules(ENCUMBRANCE_SYSTEMS.STANDARD);
-      const ruleContext = buildStandardRuleContext(actorEntity, {
-        modForSize,
-        strengthMultiplier,
-        lightMultiplier,
-        mediumMultiplier,
-        heavyMultiplier,
-      });
+      const ruleContext = standardValues.context;
       let ruleThresholds;
 
       if (actorEntity.type === EncumbranceActorType.CHARACTER) {
@@ -925,6 +890,7 @@ export const VariantEncumbranceImpl = {
         mediumMax: mediumMax.toNearest(0.1),
         heavyMax: heavyMax.toNearest(0.1),
         // totalMax: max,
+        thresholds: ruleThresholds,
         encumbranceTier: encumbranceTier,
         speedDecrease: speedDecrease,
         unit: displayedUnits,
@@ -1273,11 +1239,18 @@ export const VariantEncumbranceImpl = {
    * @param {string} origin - the origin uuid recorded on the effect
    * @param {string} encumbranceTier - the encumbrance tier driving the effect data
    */
-  async addEffect(effectName, actor, origin, encumbranceTier) {
+  async addEffect(
+    effectName,
+    actor,
+    origin,
+    encumbranceTier,
+    system = ENCUMBRANCE_SYSTEMS.STANDARD,
+    speedDecreaseOverride = undefined,
+  ) {
     const unitSystem = getUnitSystem();
     const standardRules = readRules(ENCUMBRANCE_SYSTEMS.STANDARD);
-    let speedDecrease = 0;
-    if (encumbranceTier > 0) {
+    let speedDecrease = speedDecreaseOverride ?? 0;
+    if (encumbranceTier > 0 && speedDecreaseOverride === undefined) {
       if (isDefaultStandardRules(standardRules)) {
         if (encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
           speedDecrease =
@@ -1302,7 +1275,7 @@ export const VariantEncumbranceImpl = {
       effect.flags = {
         [CONSTANTS.MODULE_ID]: {
           tier: encumbranceTier,
-          system: ENCUMBRANCE_SYSTEMS.STANDARD,
+          system: system,
         },
       };
       effect.isTemporary = true;

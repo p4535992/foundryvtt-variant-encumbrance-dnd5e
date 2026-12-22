@@ -18,6 +18,7 @@ A module for Foundry Virtual Tabletop 14 and the D&D 5th Edition system 6 that a
 - If you carry weight in excess of 5 times your Strength score, you are encumbered, which means your speed drops by 10 feet.
 - If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls and saving throws that use Strength, Dexterity or Constitution.
 - The module draws the four weight thresholds on the character sheet, applies the speed penalties through Active Effects and, when the bulk system is enabled, replaces weight with inventory slots and bulk.
+- The Standard, Bulk and Custom systems are independent toggles: each one has its own threshold formulas, edited from its own dialog, and only the dominant system owns the single encumbrance Active Effect. Disabling all three leaves the native dnd5e encumbrance untouched.
 
 ![tutorial](wiki/tutorial_ve_2022.gif)
 
@@ -255,7 +256,7 @@ Hooks.on("variant-encumbrance-dnd5e.customizeItemWeight", (actor, item, itemWeig
 
 ## Settings
 
-The full list of the 61 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
+The full list of the 66 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
 
 | Setting                                                           | Key                                    | Default             | Description                                                                                                            |
 | ----------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -267,6 +268,7 @@ The full list of the 61 registered settings, with keys, defaults and description
 | Heavily Encumbered (old Strength Multiplier)                      | `heavyMultiplier`                      | `15`                | Weight multiplier for the maximum carrying capacity.                                                                   |
 | Variant Encumbrance Speed Penalties                               | `useVariantEncumbrance`                | `true`              | Applies the automatic speed penalties from the carry weight.                                                           |
 | Enable Bulk System                                                | `enableBulkSystem`                     | `false`             | Enables the bulk inventory system.                                                                                     |
+| Enable Custom System                                              | `enableCustomSystem`                   | `false`             | Enables the custom system, whose thresholds are edited from the Custom system rules dialog.                            |
 | Unequipped Item Weight Multiplier                                 | `unequippedMultiplier`                 | `1`                 | Weight multiplier for items that are not equipped.                                                                     |
 | Equipped Item Weight Multiplier                                   | `equippedMultiplier`                   | `1`                 | Weight multiplier for equipped items.                                                                                  |
 | Proficient Equipped Item Weight Multiplier                        | `profEquippedMultiplier`               | `1`                 | Weight multiplier for proficient equipped items.                                                                       |

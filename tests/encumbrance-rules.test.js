@@ -11,10 +11,12 @@ import {
   evaluateFormula,
   evaluateThresholds,
   getActiveSystems,
+  getCustomBase,
   getEffectForTier,
   getEffectSeverity,
   getTierForThresholds,
   normalizeRules,
+  resolveCustomRules,
   resolveDominantSystem,
   THRESHOLD_EFFECTS,
   validateRules,
@@ -138,11 +140,55 @@ test("the default bulk rules reproduce the inventory slot thresholds", (t) => {
   assert.equal(validateRules(rules, STANDARD_CONTEXT).valid, true);
 });
 
-test("the custom rules start from the standard thresholds", (t) => {
+test("the custom rules start from the standard thresholds and inherit their formulas", (t) => {
   installRoll(t);
   const custom = createDefaultRules(ENCUMBRANCE_SYSTEMS.CUSTOM);
   const standard = createDefaultRules(ENCUMBRANCE_SYSTEMS.STANDARD);
-  assert.deepEqual(custom, standard);
+  assert.equal(custom.base, ENCUMBRANCE_SYSTEMS.STANDARD);
+  assert.deepEqual(
+    custom.thresholds,
+    standard.thresholds.map((row) => ({ ...row, useCustomFormula: false })),
+  );
+  const resolved = resolveCustomRules(custom, standard);
+  assert.deepEqual(
+    resolved.thresholds.map((row) => row.formula),
+    standard.thresholds.map((row) => row.formula),
+  );
+});
+
+test("a custom row overrides the base formula only when its switch is on", () => {
+  const custom = {
+    version: 1,
+    base: ENCUMBRANCE_SYSTEMS.BULK,
+    thresholds: [
+      { id: "encumbered", formula: "@slots * 2", speedDecrease: 0.5, effect: "encumbered", useCustomFormula: true },
+      { id: "overburdened", formula: "@slots * 4", speedDecrease: 0, effect: "overburdened", useCustomFormula: false },
+    ],
+  };
+  const base = createDefaultRules(ENCUMBRANCE_SYSTEMS.BULK);
+  const resolved = resolveCustomRules(custom, base);
+  assert.equal(resolved.base, ENCUMBRANCE_SYSTEMS.BULK);
+  assert.equal(resolved.thresholds[0].formula, "@slots * 2");
+  assert.equal(resolved.thresholds[1].formula, base.thresholds[1].formula);
+  assert.equal(resolved.thresholds[0].useCustomFormula, true);
+  assert.equal(resolved.thresholds[1].useCustomFormula, false);
+});
+
+test("the custom rules keep their base system and override switches when normalized", () => {
+  const stored = {
+    base: ENCUMBRANCE_SYSTEMS.BULK,
+    thresholds: [
+      { id: "encumbered", formula: "@slots", speedDecrease: 0.5, effect: "encumbered", useCustomFormula: true },
+      { id: "overburdened", formula: "@slots * 3", speedDecrease: 0, effect: "encumbered" },
+    ],
+  };
+  const normalized = normalizeRules(stored, createDefaultRules(ENCUMBRANCE_SYSTEMS.CUSTOM), ENCUMBRANCE_SYSTEMS.CUSTOM);
+  assert.equal(normalized.base, ENCUMBRANCE_SYSTEMS.BULK);
+  assert.equal(normalized.thresholds[0].useCustomFormula, true);
+  assert.equal(normalized.thresholds[1].useCustomFormula, false);
+  assert.equal(normalized.thresholds[1].effect, THRESHOLD_EFFECTS.OVERBURDENED);
+  assert.equal(getCustomBase({ base: "unknown" }), ENCUMBRANCE_SYSTEMS.STANDARD);
+  assert.equal(getCustomBase(undefined), ENCUMBRANCE_SYSTEMS.STANDARD);
 });
 
 test("the tier index counts the thresholds strictly below the carried weight", () => {

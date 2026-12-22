@@ -84,3 +84,16 @@ function readPreferredSystem() {
 export function isDominantEncumbranceSystem(actorEntity, system) {
   return resolveActorDominantSystem(actorEntity).dominant === system;
 }
+
+/**
+ * Check whether an active effect was created by another encumbrance system.
+ * Only the dominant system keeps its effect applied, so an effect flagged with a different
+ * system is stale and must be removed when the dominance changes.
+ * @param {object} effectEntity The active effect to inspect
+ * @param {string} system The system that is currently synchronizing the effects
+ * @returns {boolean} True when the effect belongs to another system
+ */
+export function isForeignSystemEffect(effectEntity, system) {
+  const effectSystem = foundry.utils.getProperty(effectEntity, `flags.${MODULE_ID}.system`);
+  return Boolean(effectSystem) && effectSystem !== system;
+}

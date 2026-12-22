@@ -5,6 +5,11 @@
 
 import CONSTANTS from "./constants.js";
 import {
+  BulkRulesApplication,
+  CustomRulesApplication,
+  StandardRulesApplication,
+} from "./applications/encumbrance-rules.js";
+import {
   createDefaultRules,
   DOMINANT_SYSTEM_SETTING,
   ENCUMBRANCE_SYSTEMS,
@@ -593,13 +598,11 @@ export function registerEncumbranceSettings() {
   // CUSTOM SYSTEM AND RULES
   // ======================================================
 
-  // Reserved for the Custom system: the setting stays hidden until that system ships, so the
-  // world settings of this release only expose the systems the module can actually apply.
   game.settings.register(CONSTANTS.MODULE_ID, "enableCustomSystem", {
     name: `${CONSTANTS.MODULE_ID}.setting.enableCustomSystem.name`,
     hint: `${CONSTANTS.MODULE_ID}.setting.enableCustomSystem.hint`,
     scope: "world",
-    config: false,
+    config: true,
     default: false,
     type: Boolean,
   });
@@ -626,6 +629,24 @@ export function registerEncumbranceSettings() {
       config: false,
       default: createDefaultRules(system),
       type: Object,
+    });
+  }
+
+  // Each system exposes its own editor; the settings stay hidden because the dialog owns the
+  // whole rules object and writes it in one step.
+  const rulesMenus = {
+    [ENCUMBRANCE_SYSTEMS.STANDARD]: StandardRulesApplication,
+    [ENCUMBRANCE_SYSTEMS.BULK]: BulkRulesApplication,
+    [ENCUMBRANCE_SYSTEMS.CUSTOM]: CustomRulesApplication,
+  };
+  for (const [system, application] of Object.entries(rulesMenus)) {
+    game.settings.registerMenu(CONSTANTS.MODULE_ID, `${RULES_SETTING_KEYS[system]}Menu`, {
+      name: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.name`,
+      label: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.label`,
+      hint: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.hint`,
+      icon: "fa-solid fa-scale-balanced",
+      type: application,
+      restricted: true,
     });
   }
 

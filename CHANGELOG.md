@@ -12,10 +12,14 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 - The Standard and Bulk systems read their thresholds from configurable rules (`standardRules`, `bulkRules`): each row is a threshold formula evaluated against the actor context (`@str`, `@strMult`, `@sizeMult`, `@lightMult`, `@mediumMult`, `@heavyMult` for Standard; `@slots` and `@bulkMin` for Bulk), so a system exposes N tiers with N-1 thresholds. The shipped defaults reproduce the previous thresholds exactly.
 - The `dominantEncumbranceSystem` setting chooses which active system owns the single encumbrance Active Effect when two systems reach the same encumbrance level; when the preferred system is disabled the first active system in the order Standard, Bulk, Custom wins. The effect records its owning system in the module flag.
 - When the Standard, Bulk and Custom systems are all disabled the module leaves the native dnd5e encumbrance untouched: no thresholds, no meter, no item weight field and no Active Effect are applied.
+- The Custom system is available as the third independently toggleable system (`enableCustomSystem`): it measures the load with the Standard or Bulk base chosen in its dialog, evaluates its own thresholds and shows its own encumbrance bar and item weight field (`customWeight`). A row without the custom formula switch inherits the formula of the base row with the same identifier.
+- The threshold rules of the three systems are edited from three ApplicationV2 dialogs registered as module settings menus (Standard, Bulk and Custom system rules): the dialogs add and remove threshold rows, validate the formulas, keep the last row as the overburdened tier and restore the shipped defaults.
+- The encumbrance meter draws a marker for every threshold beyond the two native breakpoints, so a rules system with more than three tiers keeps all its tier boundaries visible.
 
 ### Changed
 
 - The Standard and Bulk systems only manage the encumbrance Active Effect when they are the dominant system, so two enabled systems no longer fight over the same effect name.
+- An encumbrance Active Effect left by a system that is no longer dominant is removed when the dominant system synchronizes the effect, so the single Active Effect always belongs to the system that owns it.
 
 ### Fixed
 

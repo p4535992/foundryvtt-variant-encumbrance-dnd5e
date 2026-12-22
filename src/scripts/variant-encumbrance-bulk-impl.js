@@ -33,7 +33,7 @@ import {
   getTierForThresholds,
   readRules,
 } from "./lib/encumbrance-rules.js";
-import { isDominantEncumbranceSystem } from "./encumbrance-effects.js";
+import { isDominantEncumbranceSystem, isForeignSystemEffect } from "./encumbrance-effects.js";
 
 /* ------------------------------------ */
 /* Constants         					*/
@@ -208,11 +208,26 @@ export const VariantEncumbranceBulkImpl = {
    * Synchronize the bulk encumbrance active effects of an actor with its tier.
    * @param {object} actorEntity - the actor to update
    * @param {string} encumbranceTier - the encumbrance tier reached
+   * @param {string} [effectKey] - the effect to apply, resolved from the bulk rules by default
+   * @param {string} [system] - the system owning the effect
+   * @param {number} [speedDecreaseOverride] - the speed multiplier to apply instead of the bulk rule
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
-  manageActiveEffect: async function (actorEntity, encumbranceTier) {
+  manageActiveEffect: async function (
+    actorEntity,
+    encumbranceTier,
+    effectKey = undefined,
+    system = undefined,
+    speedDecreaseOverride = undefined,
+  ) {
     await VariantEncumbranceDnd5eHelpers.runEffectSync(actorEntity, () =>
-      VariantEncumbranceBulkImpl._manageActiveEffectInternal(actorEntity, encumbranceTier),
+      VariantEncumbranceBulkImpl._manageActiveEffectInternal(
+        actorEntity,
+        encumbranceTier,
+        effectKey,
+        system,
+        speedDecreaseOverride,
+      ),
     );
   },
 
@@ -221,9 +236,18 @@ export const VariantEncumbranceBulkImpl = {
    * The caller must hold the actor effect synchronization lock.
    * @param {object} actorEntity - the actor to update
    * @param {string} encumbranceTier - the encumbrance tier reached
+   * @param {string} [effectKey] - the effect to apply, resolved from the bulk rules by default
+   * @param {string} [system] - the system owning the effect
+   * @param {number} [speedDecreaseOverride] - the speed multiplier to apply instead of the bulk rule
    * @returns {Promise<void>} A promise resolved once the effects are synchronized
    */
-  _manageActiveEffectInternal: async function (actorEntity, encumbranceTier) {
+  _manageActiveEffectInternal: async function (
+    actorEntity,
+    encumbranceTier,
+    effectKey = undefined,
+    system = ENCUMBRANCE_SYSTEMS.BULK,
+    speedDecreaseOverride = undefined,
+  ) {
     let effectEntityPresent;
 
     for (const effectEntity of actorEntity.effects) {
@@ -238,6 +262,13 @@ export const VariantEncumbranceBulkImpl = {
       }
 
       if (!effectNameToSet) {
+        continue;
+      }
+
+      // Drop the encumbrance effect owned by another system: only the dominant system keeps
+      // its effect applied, so a stale effect of a previously dominant system is removed.
+      if (isForeignSystemEffect(effectEntity, system)) {
+        await VariantEncumbranceDnd5eHelpers.removeEffectFromId(effectEntity, actorEntity);
         continue;
       }
 
@@ -304,8 +335,8 @@ export const VariantEncumbranceBulkImpl = {
       }
     }
 
-    const effectKey = getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.BULK), encumbranceTier);
-    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[effectKey]] ?? null;
+    const resolvedEffectKey = effectKey ?? getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.BULK), encumbranceTier);
+    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[resolvedEffectKey]] ?? null;
 
     if (!game.settings.get(CONSTANTS.MODULE_ID, "useVariantEncumbrance")) {
       effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
@@ -338,7 +369,14 @@ export const VariantEncumbranceBulkImpl = {
           const effectIsApplied3 = await VariantEncumbranceDnd5eHelpers.hasEffectApplied(effectName, actorEntity);
           if (!effectIsApplied3) {
             const origin = `Actor.${actorEntity.id}`;
-            await VariantEncumbranceBulkImpl.addEffect(effectName, actorEntity, origin, encumbranceTier);
+            await VariantEncumbranceBulkImpl.addEffect(
+              effectName,
+              actorEntity,
+              origin,
+              encumbranceTier,
+              system,
+              speedDecreaseOverride,
+            );
           }
         }
       }
@@ -361,6 +399,7 @@ export const VariantEncumbranceBulkImpl = {
     inventoryItems,
     ignoreCurrency,
     invPlusActiveTmp,
+    forceWeightCalculation = false,
   ) {
     const mapItemEncumbrance = {};
     const enableVarianEncumbranceWeightBulkOnActorFlag = actorEntity.getFlag(
@@ -376,9 +415,9 @@ export const VariantEncumbranceBulkImpl = {
       CONSTANTS.MODULE_ID,
       "useEquippedUnequippedItemCollectionFeature",
     );
-    if (!enableVarianEncumbranceWeightBulkOnActorFlag) {
+    if (!enableVarianEncumbranceWeightBulkOnActorFlag && !forceWeightCalculation) {
       return actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA_BULK) || {};
-    } else if (enableVarianEncumbranceWeightBulkOnActorFlag) {
+    } else if (enableVarianEncumbranceWeightBulkOnActorFlag || forceWeightCalculation) {
       const invPlusCategoriesWeightToAdd = new Map();
 
       // START TOTAL WEIGHT
@@ -861,6 +900,7 @@ export const VariantEncumbranceBulkImpl = {
         lightMax: lightMax.toNearest(0.1),
         mediumMax: mediumMax.toNearest(0.1),
         heavyMax: heavyMax.toNearest(0.1),
+        thresholds: bulkThresholds,
         encumbranceTier: encumbranceTier,
         speedDecrease: 0,
         unit: displayedUnits,
@@ -1115,10 +1155,17 @@ export const VariantEncumbranceBulkImpl = {
    * @param {string} origin - the origin uuid recorded on the effect
    * @param {string} encumbranceTier - the encumbrance tier driving the effect data
    */
-  async addEffect(effectName, actor, origin, encumbranceTier) {
+  async addEffect(
+    effectName,
+    actor,
+    origin,
+    encumbranceTier,
+    system = ENCUMBRANCE_SYSTEMS.BULK,
+    speedDecreaseOverride = undefined,
+  ) {
     const bulkRules = readRules(ENCUMBRANCE_SYSTEMS.BULK);
-    let speedDecrease = 1;
-    if (encumbranceTier > 0) {
+    let speedDecrease = speedDecreaseOverride ?? 1;
+    if (encumbranceTier > 0 && speedDecreaseOverride === undefined) {
       if (isDefaultBulkRules(bulkRules)) {
         speedDecrease =
           encumbranceTier <= bulkRules.thresholds.length - 1
@@ -1134,7 +1181,7 @@ export const VariantEncumbranceBulkImpl = {
       effect.flags = {
         [CONSTANTS.MODULE_ID]: {
           tier: encumbranceTier,
-          system: ENCUMBRANCE_SYSTEMS.BULK,
+          system: system,
         },
       };
       effect.isTemporary = true;
