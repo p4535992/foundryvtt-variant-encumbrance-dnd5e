@@ -1,7 +1,7 @@
 ﻿// Import JavaScript modules
 import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
 import Effect from "./effects/effect.js";
-import { daeActive, dfQualityLifeActive, ENCUMBRANCE_STATE, invPlusActive, itemContainerActive } from "./main.js";
+import { daeActive, ENCUMBRANCE_STATE } from "./main.js";
 import CONSTANTS from "./constants.js";
 import {
   calculateEncumbranceThresholds,
@@ -18,10 +18,7 @@ import {
   getUnitSystem,
   isCurrencyWeightEnabled,
   isNativeEncumbranceEffect,
-  isWeightlessContainer,
   renderEncumbranceMeter,
-  retrieveBackPackManagerItem,
-  calculateBackPackManagerWeight,
 } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
@@ -122,9 +119,9 @@ export const VariantEncumbranceImpl = {
       return;
     }
     if (updatedEffect) {
-      await VariantEncumbranceImpl.calculateEncumbranceWithEffect(actorEntity, inventoryItems, false, invPlusActive);
+      await VariantEncumbranceImpl.calculateEncumbranceWithEffect(actorEntity, inventoryItems, false);
     } else {
-      VariantEncumbranceImpl.calculateEncumbrance(actorEntity, inventoryItems, false, invPlusActive);
+      VariantEncumbranceImpl.calculateEncumbrance(actorEntity, inventoryItems, false);
     }
 
     // Finalize some flag (maybe to remove...)
@@ -196,7 +193,6 @@ export const VariantEncumbranceImpl = {
    * @param {object} actorEntity - the actor to evaluate
    * @param {object[]} inventoryItems - the inventory items to weigh
    * @param {boolean} ignoreCurrency - whether currency weight is excluded
-   * @param {boolean} invPlusActive - whether Inventory Plus is active
    * @returns {Promise<object>} The computed encumbrance data
    */
   calculateEncumbranceWithEffect: async function (
@@ -204,14 +200,8 @@ export const VariantEncumbranceImpl = {
     // veItemData: VariantEncumbranceItemData | null,
     inventoryItems,
     ignoreCurrency,
-    invPlusActive,
   ) {
-    const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(
-      actorEntity,
-      inventoryItems,
-      ignoreCurrency,
-      invPlusActive,
-    );
+    const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(actorEntity, inventoryItems, ignoreCurrency);
 
     // SEEM NOT NECESSARY Add pre check for encumbrance tier
     if (game.settings.get(CONSTANTS.MODULE_ID, "enablePreCheckEncumbranceTier")) {
@@ -435,7 +425,6 @@ export const VariantEncumbranceImpl = {
     // veItemData: VariantEncumbranceItemData | null,
     inventoryItems,
     ignoreCurrency,
-    invPlusActiveTmp,
     skipItemFlagWrite = false,
     forceWeightCalculation = false,
   ) {
@@ -454,10 +443,6 @@ export const VariantEncumbranceImpl = {
       CONSTANTS.MODULE_ID,
       "doNotIncreaseWeightByQuantityForNoAmmunition",
     );
-    const useEquippedUnequippedItemCollectionFeature = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "useEquippedUnequippedItemCollectionFeature",
-    );
     if (!enableVarianEncumbranceWeightOnActorFlag && !useStandardWeightCalculation && !forceWeightCalculation) {
       // if (foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.DATA}`)) {
       //   return actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA);
@@ -475,8 +460,6 @@ export const VariantEncumbranceImpl = {
       const dataEncumbrance = _standardActorWeightCalculation(actorEntity) ?? actorEntity.system.attributes.encumbrance;
       return dataEncumbrance;
     } else if ((enableVarianEncumbranceWeightOnActorFlag || forceWeightCalculation) && !useStandardWeightCalculation) {
-      const invPlusCategoriesWeightToAdd = new Map();
-
       // START TOTAL WEIGHT
       // Get the total weight from items
       const physicalItems = ["weapon", "equipment", "consumable", "tool", "backpack", "loot", "container"];
@@ -495,137 +478,26 @@ export const VariantEncumbranceImpl = {
         const isEquipped = item.system.equipped ? true : false;
         const isProficient = item.system.proficient ? item.system.proficient : false;
 
-        let backpackManager = retrieveBackPackManagerItem(item);
-        if (backpackManager) {
-          // Does the weight of the items in the container carry over to the actor?
-          const weightless = isWeightlessContainer(item);
-          // const backpackManagerWeight =
-          // 	API.calculateWeightOnActor(backpackManager)?.totalWeight ?? itemWeight;
-          const backpackManagerWeight = calculateBackPackManagerWeight(item, backpackManager, ignoreCurrency);
-          itemWeight = weightless ? itemWeight : itemWeight + backpackManagerWeight;
-
-          itemWeight = VariantEncumbranceDnd5eHelpers.manageCustomCodeFeature(item, itemWeight, false);
-          itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
-
-          Logger.debug(
-            `Is BackpackManager! Actor '${actorEntity.name}', Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`,
-          );
-          mapItemEncumbrance[item.id] = itemQuantity * itemWeight;
-          if (
-            !skipItemFlagWrite &&
-            foundry.utils.getProperty(item, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.veweight}`) !==
-              itemWeight
-          ) {
-            // NOTE IS ASYNC
-            item.setFlag(CONSTANTS.MODULE_ID, CONSTANTS.FLAGS.ITEM.veweight, itemWeight);
-          }
-          return weight + itemQuantity * itemWeight;
-        }
-
         Logger.debug(
           `Actor '${actorEntity.name}', Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`,
         );
 
         // let ignoreEquipmentCheck = false;
 
-        // External modules calculation
-        let ignoreQuantityCheckForItemCollection = false;
-        // Start Item container check
-        if (foundry.utils.hasProperty(item, `flags.itemcollection`) && itemContainerActive) {
-          itemWeight = calcWeightItemCollection(
-            item,
-            useEquippedUnequippedItemCollectionFeature,
-            ignoreCurrency,
-            doNotIncreaseWeightByQuantityForNoAmmunition,
-          );
-          ignoreQuantityCheckForItemCollection = true;
-        }
-        // End Item container check
-        else {
-          itemWeight = VariantEncumbranceDnd5eHelpers.manageCustomCodeFeature(item, itemWeight, false);
-          itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
+        itemWeight = VariantEncumbranceDnd5eHelpers.manageCustomCodeFeature(item, itemWeight, false);
+        itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
 
-          // Feature: Do Not increase weight by quantity for no ammunition item
-          if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-            if (getItemSubtype(item) !== "ammo") {
-              itemQuantity = 1;
-            }
+        // Feature: Do Not increase weight by quantity for no ammunition item
+        if (doNotIncreaseWeightByQuantityForNoAmmunition) {
+          if (getItemSubtype(item) !== "ammo") {
+            itemQuantity = 1;
           }
         }
-        // Start inventory+ module is active
-        if (invPlusActiveTmp) {
-          // Retrieve flag 'categorys' from inventory plus module
-          const inventoryPlusCategories = actorEntity.getFlag(CONSTANTS.INVENTORY_PLUS_MODULE_ID, "categorys");
-          if (inventoryPlusCategories) {
-            // "weapon", "equipment", "consumable", "tool", "backpack", "loot"
-            let actorHasCustomCategories = false;
-            for (const categoryId in inventoryPlusCategories) {
-              const section = inventoryPlusCategories[categoryId];
-              if (
-                // This is a error from the inventory plus developer flags stay on 'item' not on the 'item'
-
-                item.flags &&
-                item.flags[CONSTANTS.INVENTORY_PLUS_MODULE_ID]?.category === categoryId
-              ) {
-                // Ignore weight
-                if (section?.ignoreWeight === true) {
-                  itemWeight = 0;
-                  // ignoreEquipmentCheck = true;
-                }
-                // EXIT FOR
-                actorHasCustomCategories = true;
-              }
-
-              // Inherent weight
-              if (Number(section?.ownWeight) > 0) {
-                if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-                  invPlusCategoriesWeightToAdd.set(categoryId, Number(section.ownWeight));
-                }
-              }
-              if (actorHasCustomCategories) {
-                break;
-              }
-            }
-            if (!actorHasCustomCategories) {
-              for (const categoryId in inventoryPlusCategories) {
-                if (item.type === categoryId) {
-                  const section = inventoryPlusCategories[categoryId];
-                  // Ignore weight
-                  if (section?.ignoreWeight === true) {
-                    itemWeight = 0;
-                    // ignoreEquipmentCheck = true;
-                  }
-                  // Inherent weight
-                  if (Number(section?.ownWeight) > 0) {
-                    if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-                      invPlusCategoriesWeightToAdd.set(categoryId, Number(section.ownWeight));
-                    }
-                  }
-                  // EXIT FOR
-                  break;
-                }
-              }
-            }
-          }
-        }
-        // End Inventory+ module is active
-
-        // End External modules calculation
-
-        let appliedWeight;
-        if (ignoreQuantityCheckForItemCollection) {
-          appliedWeight = itemWeight;
-          Logger.debug(
-            `Actor '${actorEntity.name}', Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
-               1 * ${itemWeight} = ${appliedWeight} on total ${weight} => ${weight + appliedWeight}`,
-          );
-        } else {
-          appliedWeight = itemQuantity * itemWeight;
-          Logger.debug(
-            `Actor '${actorEntity.name}', Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
+        const appliedWeight = itemQuantity * itemWeight;
+        Logger.debug(
+          `Actor '${actorEntity.name}', Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
                ${itemQuantity} * ${itemWeight} = ${appliedWeight} on total ${weight} => ${weight + appliedWeight}`,
-          );
-        }
+        );
 
         mapItemEncumbrance[item.id] = appliedWeight;
         if (
@@ -639,14 +511,6 @@ export const VariantEncumbranceImpl = {
         return weight + appliedWeight;
       }, 0);
 
-      // Start inventory+ module is active 2
-      if (invPlusActiveTmp) {
-        for (const [key, value] of invPlusCategoriesWeightToAdd) {
-          Logger.debug(`Actor '${actorEntity.name}', Category '${key}' : ${value} => ${totalWeight + value}`);
-          totalWeight = totalWeight + value;
-        }
-      }
-      // End inventory+ module is active 2
       // END TOTAL WEIGHT
 
       // [Optional] add Currency Weight (for non-transformed actors)
@@ -687,7 +551,7 @@ export const VariantEncumbranceImpl = {
       const standardValues = computeStandardRuleContext(actorEntity);
       const { unitSystem, modForSize, strengthMultiplier, lightMultiplier, mediumMultiplier, heavyMultiplier } =
         standardValues;
-      let displayedUnits = standardValues.displayedUnits;
+      const displayedUnits = standardValues.displayedUnits;
       let lightMax;
       let mediumMax;
       let heavyMax;
@@ -736,46 +600,6 @@ export const VariantEncumbranceImpl = {
 				*/
         // TODO
         //totalWeight /= this.document.getFlag(SETTINGS.MOD_NAME, 'unit') || vehicleWeightMultiplier;
-
-        // Integration with DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit Feature
-        if (dfQualityLifeActive && actorEntity.getFlag(CONSTANTS.DF_QUALITY_OF_LIFE_MODULE_ID, `unit`)) {
-          const dfVehicleUnit = actorEntity.getFlag(CONSTANTS.DF_QUALITY_OF_LIFE_MODULE_ID, `unit`);
-          switch (dfVehicleUnit) {
-            case 2240:
-              totalWeight /= dfVehicleUnit;
-              displayedUnits = "L.Ton";
-              break;
-            case 2000:
-              totalWeight /= dfVehicleUnit;
-              displayedUnits = "S.Ton";
-              break;
-            case 1:
-              totalWeight /= dfVehicleUnit;
-              displayedUnits = "lbs";
-              break;
-          }
-        } else if (dfQualityLifeActive && actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA)) {
-          const encumbranceData = actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA);
-          const dfVehicleUnitLabel = encumbranceData.unit;
-          switch (dfVehicleUnitLabel) {
-            case "L.Ton":
-              totalWeight /= 2240;
-              displayedUnits = "L.Ton";
-              break;
-            case "S.Ton":
-              totalWeight /= 2000;
-              displayedUnits = "S.Ton";
-              break;
-            case "lbs":
-              totalWeight /= 1;
-              displayedUnits = "lbs";
-              break;
-            default:
-              totalWeight /= 1;
-              displayedUnits = "lbs";
-              break;
-          }
-        }
 
         const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
         // Compute overall encumbrance
@@ -925,7 +749,7 @@ export const VariantEncumbranceImpl = {
     if (!enableVarianEncumbranceWeightOnActorFlag) {
       return;
     }
-    VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, invPlusActive, true);
+    VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, true);
   },
 
   /**
@@ -1289,12 +1113,7 @@ export const VariantEncumbranceImpl = {
       }
       let itemsToCheck = actorEntityTmp.items.contents;
 
-      let encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(
-        actorEntityTmp,
-        itemsToCheck,
-        false,
-        invPlusActive,
-      );
+      let encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(actorEntityTmp, itemsToCheck, false);
 
       const displayedUnits = encumbranceData.unit;
 
@@ -1305,154 +1124,6 @@ export const VariantEncumbranceImpl = {
     }
   },
 };
-
-// ===========================
-// Item Collection/Container SUPPORT
-// ===========================
-
-/**
- * Compute the weight of an item including the contents of flagged item collections.
- * @param {object} item - the item to weigh
- * @param {boolean} useEquippedUnequippedItemCollectionFeature - whether equipped multipliers apply
- * @param {boolean} ignoreCurrency - whether currency weight is excluded
- * @param {boolean} doNotIncreaseWeightByQuantityForNoAmmunition - whether ammunition ignores quantity
- * @returns {number} The computed item weight
- */
-export function calcWeightItemCollection(
-  item,
-  useEquippedUnequippedItemCollectionFeature,
-  ignoreCurrency,
-  doNotIncreaseWeightByQuantityForNoAmmunition,
-  { ignoreItems, ignoreTypes } = { ignoreItems: undefined, ignoreTypes: undefined },
-) {
-  const isEquipped = item.system?.equipped ? true : false;
-
-  // IF IS NOT A BACKPACK
-
-  if (item.type !== "backpack" || !item.flags.itemcollection) {
-    Logger.debug(`calcWeightItemCollection | Is not a 'backpack' and is not flagged as itemcollection`);
-    let itemWeight = calcItemWeight(item, ignoreCurrency, doNotIncreaseWeightByQuantityForNoAmmunition);
-
-    itemWeight = VariantEncumbranceDnd5eHelpers.manageCustomCodeFeature(item, itemWeight, false);
-    itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
-
-    return itemWeight;
-  }
-  // IF IS A BACKPACK
-  // MOD 4535992 Removed variant encumbrance take care of this
-
-  // FVTT10
-  // if (this.parent instanceof Actor && (!this.system.equipped && this.system.capacity.weightlessUnequipped)) return 0;
-  // const weightless = foundry.utils.getProperty(this, "system.capacity.weightless") ?? false;
-  // if (weightless) return foundry.utils.getProperty(this, "flags.itemcollection.bagWeight") || 0;
-
-  // FVTT11
-  // if (this.parent instanceof Actor && (!this.system.equipped && this.flags.itemcollection.weightlessUnequipped)) return 0;
-  // const weightless = foundry.utils.getProperty(this, "system.capacity.weightless") ?? false;
-  // let itemWeight = getItemWeight(item) || 0;
-  // if (weightless) return foundry.utils.getProperty(this, "flags.itemcollection.bagWeight") ?? 0;
-  let itemWeight;
-
-  if (useEquippedUnequippedItemCollectionFeature && !isEquipped && item.flags?.itemcollection?.weightlessUnequipped) {
-    return 0;
-  }
-  // END MOD 4535992
-  const weightless = isWeightlessContainer(item);
-  if (weightless) {
-    itemWeight = foundry.utils.getProperty(item, "flags.itemcollection.bagWeight") ?? 0;
-  } else {
-    itemWeight =
-      calcItemWeight(item, ignoreCurrency, doNotIncreaseWeightByQuantityForNoAmmunition, {
-        ignoreItems,
-        ignoreTypes,
-      }) + (foundry.utils.getProperty(item, "flags.itemcollection.bagWeight") ?? 0);
-  }
-
-  itemWeight = VariantEncumbranceDnd5eHelpers.manageCustomCodeFeature(item, itemWeight, false);
-  itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
-
-  return itemWeight;
-}
-
-function calcItemWeight(
-  item,
-  ignoreCurrency,
-  doNotIncreaseWeightByQuantityForNoAmmunition,
-  { ignoreItems, ignoreTypes } = { ignoreItems: undefined, ignoreTypes: undefined },
-) {
-  if (item.type !== "backpack" || item.items === undefined) {
-    Logger.debug(
-      `calcItemWeight | Is not a backpack or has not items on it => ${_calcItemWeight(
-        item,
-        doNotIncreaseWeightByQuantityForNoAmmunition,
-      )}`,
-    );
-    return _calcItemWeight(item, doNotIncreaseWeightByQuantityForNoAmmunition);
-  }
-  let weight = item.items.reduce(
-    (acc, item) => {
-      if (ignoreTypes?.some((name) => item.name.includes(name))) return acc;
-      if (ignoreItems?.includes(item.name)) return acc;
-      return acc + getItemWeight(item) * getItemQuantity(item);
-    },
-    (item.type === "backpack" ? 0 : _calcItemWeight(item, doNotIncreaseWeightByQuantityForNoAmmunition)) || 0,
-  );
-  // [Optional] add Currency Weight (for non-transformed actors)
-  if (
-    !ignoreCurrency &&
-    game.settings.get(CONSTANTS.MODULE_ID, "enableCurrencyWeight") &&
-    isCurrencyWeightEnabled() &&
-    item.system.currency
-  ) {
-    Logger.debug(`calcItemWeight | Check out currency = true => ${weight}`);
-
-    const currency = item.system.currency ?? {};
-    const numCoins = Object.values(currency).reduce((val, denom) => val + Math.max(denom, 0), 0);
-    const unitSystem = getUnitSystem();
-    const currencyPerWeight =
-      unitSystem === "metric"
-        ? game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")
-          ? game.settings.get(CONSTANTS.MODULE_ID, "currencyWeight")
-          : game.settings.get(CONSTANTS.MODULE_ID, "currencyWeightMetric")
-        : game.settings.get(CONSTANTS.MODULE_ID, "currencyWeight");
-    if (currencyPerWeight === 0) {
-      weight = weight + 0;
-    } else {
-      weight = weight + numCoins / currencyPerWeight;
-    }
-    weight = Math.round(weight * 100000) / 100000;
-    Logger.debug(
-      `calcItemWeight | Backpack : ${numCoins} / ${currencyPerWeight} = ${
-        currencyPerWeight === 0 ? 0 : numCoins / currencyPerWeight
-      } => ${weight}`,
-    );
-  } else {
-    Logger.debug(`calcItemWeight | Check out currency = false => ${weight}`);
-
-    const currency = item.system.currency ?? {};
-    const numCoins = currency ? Object.keys(currency).reduce((val, denom) => val + currency[denom], 0) : 0;
-    weight = weight + numCoins / 50;
-    weight = Math.round(weight * 100000) / 100000;
-    Logger.debug(`calcItemWeight | Backpack : ${numCoins} / ${50} = ${numCoins / 50} => ${weight}`);
-  }
-  return weight;
-}
-
-function _calcItemWeight(item, doNotIncreaseWeightByQuantityForNoAmmunition) {
-  let quantity;
-  // Feature: Do Not increase weight by quantity for no ammunition item
-  if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-    if (getItemSubtype(item) !== "ammo") {
-      quantity = 1;
-    } else {
-      quantity = getItemQuantity(item);
-    }
-  } else {
-    quantity = getItemQuantity(item);
-  }
-  const weight = getItemWeight(item);
-  return Math.round(weight * quantity * 100000) / 100000;
-}
 
 // ============================
 // STANDARD SYSTEM CALCULATION SUPPORT
@@ -1482,7 +1153,7 @@ function _standardActorWeightCalculation(actorEntity) {
         : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier");
   }
 
-  let displayedUnits =
+  const displayedUnits =
     unitSystem === "metric"
       ? game.settings.get(CONSTANTS.MODULE_ID, "unitsMetric")
       : game.settings.get(CONSTANTS.MODULE_ID, "units");
@@ -1531,45 +1202,6 @@ function _standardActorWeightCalculation(actorEntity) {
     heavyMax = thresholds.heavyMax;
   } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
     dataEncumbrance = _standardVehicleWeightCalculation(actorEntity);
-    // Integration with DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit Feature
-    if (dfQualityLifeActive && actorEntity.getFlag(CONSTANTS.DF_QUALITY_OF_LIFE_MODULE_ID, `unit`)) {
-      const dfVehicleUnit = actorEntity.getFlag(CONSTANTS.DF_QUALITY_OF_LIFE_MODULE_ID, `unit`);
-      switch (dfVehicleUnit) {
-        case 2240:
-          dataEncumbrance.value /= dfVehicleUnit;
-          displayedUnits = "L.Ton";
-          break;
-        case 2000:
-          dataEncumbrance.value /= dfVehicleUnit;
-          displayedUnits = "S.Ton";
-          break;
-        case 1:
-          dataEncumbrance.value /= dfVehicleUnit;
-          displayedUnits = "lbs";
-          break;
-      }
-    } else if (dfQualityLifeActive && actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA)) {
-      const encumbranceData = actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA);
-      const dfVehicleUnitLabel = encumbranceData.unit;
-      switch (dfVehicleUnitLabel) {
-        case "L.Ton":
-          dataEncumbrance.value /= 2240;
-          displayedUnits = "L.Ton";
-          break;
-        case "S.Ton":
-          dataEncumbrance.value /= 2000;
-          displayedUnits = "S.Ton";
-          break;
-        case "lbs":
-          dataEncumbrance.value /= 1;
-          displayedUnits = "lbs";
-          break;
-        default:
-          dataEncumbrance.value /= 1;
-          displayedUnits = "lbs";
-          break;
-      }
-    }
 
     const capacityCargo = retrieveVehicleCargoCapacity(actorEntity);
 

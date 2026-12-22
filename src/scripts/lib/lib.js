@@ -1,8 +1,5 @@
 import { BULK_CATEGORY, ENCUMBRANCE_TIERS } from "./../variant-encumbrance-models.js";
 import CONSTANTS from "../constants.js";
-import { calcBulkItemCollection } from "../variant-encumbrance-bulk-impl.js";
-import { backPackManagerActive, itemContainerActive } from "../main.js";
-import API from "../api.js";
 import Logger from "./logger-utility.js";
 
 // =============================
@@ -378,33 +375,11 @@ export function getMovementSpeedKey(type) {
 /**
  * Classify a bulk value into a bulk category.
  * @param {number} weight The bulk value to classify
- * @param {object} [item] The item providing the container bulk when available
+ * @param {object} [_item] Kept for signature compatibility, the bulk value is already computed
  * @returns {string} The matching bulk category
  */
-export function checkBulkCategory(weight, item) {
-  let bulkRef = weight ?? 0;
-  if (item && foundry.utils.hasProperty(item, `flags.itemcollection`) && itemContainerActive) {
-    const useEquippedUnequippedItemCollectionFeature = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "useEquippedUnequippedItemCollectionFeature",
-    );
-    const doNotIncreaseWeightByQuantityForNoAmmunition = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "doNotIncreaseWeightByQuantityForNoAmmunition",
-    );
-    // TODO IS OK TO DO THIS FOR ITEM CONTAINER ????
-    // bulkRef = calcWeightItemCollection(item, useEquippedUnequippedItemCollectionFeature, false, doNotIncreaseWeightByQuantityForNoAmmunition);
-    // const unitSystem = game.settings.get("dnd5e", "metricWeightUnits") ? "metric" : "imperial";
-    // if (unitSystem === "metric") {
-    // 	bulkRef = bulkRef <= 0 ? 0 : convertPoundsToKg(bulkRef);
-    // }
-    bulkRef = calcBulkItemCollection(
-      item,
-      useEquippedUnequippedItemCollectionFeature,
-      false,
-      doNotIncreaseWeightByQuantityForNoAmmunition,
-    );
-  }
+export function checkBulkCategory(weight, _item) {
+  const bulkRef = weight ?? 0;
   if (bulkRef <= 0) {
     return BULK_CATEGORY.NONE;
   } else if (bulkRef <= 2) {
@@ -948,157 +923,6 @@ export function getWeightLabel() {
 
 function capitalizeFirstLetter(string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
-}
-
-/* Whether this is a valid item to put in a backpack. */
-/**
- * Test whether an item can be stowed in a Backpack Manager bag.
- * @param {object} item The item to validate
- * @returns {boolean} True when the item is a valid stowed item
- */
-export function isValidBackPackManagerItem(item) {
-  if (!backPackManagerActive) {
-    return false;
-  }
-  if (game.system.id === "dnd5e") {
-    if (["class", "subclass", "feat", "spell", "background", "race"].includes(item.type)) {
-      return false;
-    }
-    if (item.system.quantity < 1) {
-      return false;
-    }
-    if (item.type !== "backpack") {
-      return true;
-    }
-  }
-
-  // it must not be setup with this module:
-  const uuid = item.getFlag(CONSTANTS.BACKPACK_MANAGER_MODULE_ID, "containerActorUuid");
-  if (!uuid) {
-    return true;
-  }
-
-  const backpack = fromUuidSync(uuid);
-  if (!backpack) {
-    return true;
-  }
-  // if for some ungodly reason, you put yourself in yourself:
-  if (backpack === item.parent) {
-    return true;
-  }
-  return false;
-}
-
-/* Whether this is a valid item to put in a backpack. */
-/**
- * Retrieve the Backpack Manager actor owning an item.
- * @param {object} item The item carrying the Backpack Manager flag
- * @returns {object|undefined} The owning actor
- */
-export function retrieveBackPackManagerItem(item) {
-  if (!backPackManagerActive || !item) {
-    return undefined;
-  }
-  if (!foundry.utils.hasProperty(item, `flags.${CONSTANTS.BACKPACK_MANAGER_MODULE_ID}.containerActorUuid`)) {
-    return undefined;
-  }
-
-  // it must not be setup with this module:
-  const uuid = foundry.utils.getProperty(item, `flags.${CONSTANTS.BACKPACK_MANAGER_MODULE_ID}.containerActorUuid`);
-  if (!uuid) {
-    return undefined;
-  }
-
-  const backpack = fromUuidSync(uuid);
-  if (!backpack) {
-    Logger.warn(`No backpack (Actor) is been found with uuid:${uuid} on item: ${item.name}`);
-    return undefined;
-  }
-  // if for some ungodly reason, you put yourself in yourself:
-  if (backpack === item.parent) {
-    Logger.warn(
-      `No backpack (Actor) is been evaluate with uuid:${uuid} on item: ${item.name} if for some ungodly reason, you put yourself in yourself`,
-    );
-    return undefined;
-  }
-  return backpack;
-}
-
-// The items stowed on the Backpack Actor.
-/**
- * List the items stowed on a Backpack Manager bag.
- * @param {object} bag The bag actor
- * @returns {object[]} The stowed items sorted by name
- */
-export function stowedItemBackPackManager(bag) {
-  return bag.items
-    .filter((item) => {
-      return isValidBackPackManagerItem(item);
-    })
-    .sort((a, b) => {
-      return a.name.localeCompare(b.name);
-    });
-}
-
-// // The items held on the Actor.
-// export function itemItemBackPackManager(bag) {
-// 	return this.actor.items
-// 		.filter((item) => {
-// 			return isValidBackPackManagerItem(item);
-// 		})
-// 		.sort((a, b) => {
-// 			return a.name.localeCompare(b.name);
-// 		});
-// }
-
-/**
- * Compute the weight stored in a Backpack Manager bag.
- * @param {object} item The bag item
- * @param {object} bag The bag actor
- * @param {boolean} ignoreCurrency Whether currency weight is excluded
- * @returns {number} The stored weight or item count
- */
-export function calculateBackPackManagerWeight(item, bag, ignoreCurrency) {
-  const data = {};
-  const stowed = stowedItemBackPackManager(bag);
-
-  const type = item.system.capacity.type;
-  if (type === "weight") {
-    const backpackManagerWeight =
-      API.calculateWeightOnActorWithItems(bag, stowed, ignoreCurrency)?.totalWeight ?? getItemWeight(item);
-    data.bagValue = backpackManagerWeight;
-  } else if (type === "items") {
-    data.bagValue = stowed.reduce((acc, item) => {
-      return acc + getItemQuantity(item);
-    }, 0);
-  }
-
-  return data.bagValue;
-}
-
-/**
- * Compute the bulk stored in a Backpack Manager bag.
- * @param {object} item The bag item
- * @param {object} bag The bag actor
- * @param {boolean} ignoreCurrency Whether currency bulk is excluded
- * @returns {number} The stored bulk or item count
- */
-export function calculateBackPackManagerBulk(item, bag, ignoreCurrency) {
-  const data = {};
-  const stowed = stowedItemBackPackManager(bag);
-
-  const type = item.system.capacity.type;
-  if (type === "weight") {
-    const backpackManagerBulk =
-      API.calculateBulkOnActorWithItems(bag, stowed, ignoreCurrency)?.totalWeight ?? getItemBulk(item);
-    data.bagValue = backpackManagerBulk;
-  } else if (type === "items") {
-    data.bagValue = stowed.reduce((acc, item) => {
-      return acc + getItemQuantity(item);
-    }, 0);
-  }
-
-  return data.bagValue;
 }
 
 /**

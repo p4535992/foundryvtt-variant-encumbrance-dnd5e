@@ -1,6 +1,5 @@
 // Import JavaScript modules
 import { EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
-import { invPlusActive } from "./main.js";
 import CONSTANTS from "./constants.js";
 import { appendItemSheetField, computeStandardRuleContext, getItemWeight, renderEncumbranceMeter } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
@@ -117,14 +116,9 @@ export const VariantEncumbranceCustomImpl = {
       return;
     }
     if (updatedEffect) {
-      await VariantEncumbranceCustomImpl.calculateEncumbranceWithEffect(
-        actorEntity,
-        inventoryItems,
-        false,
-        invPlusActive,
-      );
+      await VariantEncumbranceCustomImpl.calculateEncumbranceWithEffect(actorEntity, inventoryItems, false);
     } else {
-      VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntity, inventoryItems, false, invPlusActive);
+      VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntity, inventoryItems, false);
     }
   },
 
@@ -133,15 +127,13 @@ export const VariantEncumbranceCustomImpl = {
    * @param {object} actorEntity - the actor to evaluate
    * @param {object[]} inventoryItems - the inventory items to weigh
    * @param {boolean} ignoreCurrency - whether currency is excluded from the load
-   * @param {boolean} invPlusActive - whether Inventory Plus is active
    * @returns {Promise<object>} The computed custom encumbrance data
    */
-  calculateEncumbranceWithEffect: async function (actorEntity, inventoryItems, ignoreCurrency, invPlusActive) {
+  calculateEncumbranceWithEffect: async function (actorEntity, inventoryItems, ignoreCurrency) {
     const encumbranceData = VariantEncumbranceCustomImpl.calculateEncumbrance(
       actorEntity,
       inventoryItems,
       ignoreCurrency,
-      invPlusActive,
     );
 
     if (game.settings.get(CONSTANTS.MODULE_ID, "enablePreCheckEncumbranceTier")) {
@@ -201,29 +193,15 @@ export const VariantEncumbranceCustomImpl = {
    * @param {object} actorEntity - the actor to evaluate
    * @param {object[]} inventoryItems - the inventory items to weigh
    * @param {boolean} ignoreCurrency - whether currency is excluded from the load
-   * @param {boolean} invPlusActiveTmp - whether Inventory Plus is active
    * @returns {object} The computed custom encumbrance data
    */
-  calculateEncumbrance: function (actorEntity, inventoryItems, ignoreCurrency, invPlusActiveTmp) {
+  calculateEncumbrance: function (actorEntity, inventoryItems, ignoreCurrency) {
     const customRules = readRules(ENCUMBRANCE_SYSTEMS.CUSTOM);
     const base = getCustomBase(customRules);
     const baseData =
       base === ENCUMBRANCE_SYSTEMS.BULK
-        ? VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actorEntity,
-            inventoryItems,
-            ignoreCurrency,
-            invPlusActiveTmp,
-            true,
-          )
-        : VariantEncumbranceImpl.calculateEncumbrance(
-            actorEntity,
-            inventoryItems,
-            ignoreCurrency,
-            invPlusActiveTmp,
-            true,
-            true,
-          );
+        ? VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, inventoryItems, ignoreCurrency, true)
+        : VariantEncumbranceImpl.calculateEncumbrance(actorEntity, inventoryItems, ignoreCurrency, true, true);
 
     const resolvedRules = resolveCustomRules(customRules, readRules(base));
     const context = buildCustomRuleContext(actorEntity, base, baseData);
@@ -340,7 +318,6 @@ export const VariantEncumbranceCustomImpl = {
       actorEntityTmp,
       actorEntityTmp.items.contents,
       false,
-      invPlusActive,
     );
     renderEncumbranceMeter(htmlElement.find(".encumbrance-custom"), encumbranceData, encumbranceData.unit ?? "");
   },

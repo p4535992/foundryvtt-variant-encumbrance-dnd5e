@@ -6,6 +6,13 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+## [14.0.2] - 2026-12-22
+
+### Removed
+
+- The integrations with the modules that are not available for Foundry 14 are removed: the Item Collection/Item Container weight and bulk calculation with its `useEquippedUnequippedItemCollectionFeature` setting, the Backpack Manager container weight and bulk calculation, and the DF Quality of Life Vehicle Cargo Capacity Unit handling, together with the `itemcollection`, `backpack-manager` and `df-qol` module identifiers. The `df-qol` conflict declaration stays in the module manifest.
+- The Inventory Plus integration is removed, because the module is not available for Foundry 14: the `inventory-plus` module identifier, the category weight and bulk handling read from the actor flags, the `flags.inventory-plus` update filter, the `invPlusActive` calculation parameter and the `calculateWeightOnActorWithItemsNoInventoryPlus` and `calculateBulkOnActorWithItemsNoInventoryPlus` API methods, which duplicated `calculateWeightOnActorWithItems` and `calculateBulkOnActorWithItems`.
+
 ## [14.0.1] - 2026-12-22
 
 ### Added

@@ -127,13 +127,8 @@
       },
       "useStandardWeightCalculation": {
         "name": "Usa il calcolo standard del peso del sistema dnd5e",
-        "hint": "NON LO CONSIGLIO, ma sembra che alcuni perdano la testa per 2s invece di 1s nel calcolo del peso...? Perderai tutti i vantaggi delle altre funzioni come Equipaggiato, Non equipaggiato, Equipaggiato con competenza, Inventario +, Contenitore oggetti, ecc., ma ehi! hai recuperato il secondo che ti mancava..."
+        "hint": "NON LO CONSIGLIO, ma sembra che alcuni perdano la testa per 2s invece di 1s nel calcolo del peso...? Perderai tutti i vantaggi delle altre funzioni come Equipaggiato, Non equipaggiato, Equipaggiato con competenza, ecc., ma ehi! hai recuperato il secondo che ti mancava..."
       },
-      "useEquippedUnequippedItemCollectionFeature": {
-        "name": "Usa la funzione equipaggiato/non equipaggiato del modulo ItemCollection/Item Container per lo zaino",
-        "hint": "NON LO CONSIGLIO: l'unica differenza (solo per il contenitore oggetti) è che il modulo 'Item container' imposta 0 se non equipaggiato, mentre 'variant encumbrance' prende il valore dall'impostazione del modulo, per impostazione predefinita 1 se non equipaggiato. Il calcolo non ha senso per alcuni perché ci sono due comportamenti per gli oggetti equipaggiati e non equipaggiati a seconda che siano contenitori o oggetti standard. Le borse possono essere non equipaggiate dai giocatori o dal GM, così il loro peso segnalato scende a 0 nell'inventario (solo le borse con capacità diversa da 0 possono essere non equipaggiate)"
-      },
-
       "enableDAEIntegration": {
         "name": "Abilita l'integrazione con DAE",
         "hint": "Se abilitato, il modulo applica le modifiche degli effetti attivi al massimo di ingombro, alle soglie di ingombro e ingombro pesante e alla capacità di carico dei veicoli, quando il modulo 'DAE' è presente e attivo."

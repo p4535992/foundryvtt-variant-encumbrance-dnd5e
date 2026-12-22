@@ -1,22 +1,17 @@
-﻿import { VariantEncumbranceImpl, calcWeightItemCollection } from "../variant-encumbrance-impl.js";
+﻿import { VariantEncumbranceImpl } from "../variant-encumbrance-impl.js";
 import CONSTANTS from "../constants.js";
 import {
-  calculateBackPackManagerBulk,
-  calculateBackPackManagerWeight,
   getItemBulk,
   getItemQuantity,
   getItemSubtype,
   getItemWeight,
   isNativeEncumbranceEffect,
   isRealNumber,
-  isWeightlessContainer,
-  retrieveBackPackManagerItem,
 } from "./lib.js";
-import { invPlusActive, itemContainerActive } from "../main.js";
 import { getPropertyPatched, hasPropertyPatched } from "./foundryvtt-utils-patched.js";
 import Logger from "./logger-utility.js";
 import { EncumbranceFlags, EncumbranceMode } from "../variant-encumbrance-models.js";
-import { VariantEncumbranceBulkImpl, calcBulkItemCollection } from "../variant-encumbrance-bulk-impl.js";
+import { VariantEncumbranceBulkImpl } from "../variant-encumbrance-bulk-impl.js";
 
 const pendingEffectSyncByActor = new Map();
 
@@ -614,138 +609,31 @@ export class VariantEncumbranceDnd5eHelpers {
   static manageItemWeight(item) {
     let itemQuantity = getItemQuantity(item);
     let itemWeight = getItemWeight(item);
-    const ignoreCurrency = false;
     const isEquipped = item.system.equipped ? true : false;
     const isProficient = item.system.proficient === 1 ? true : false;
-    const actorEntity = item.actor;
-    const useEquippedUnequippedItemCollectionFeature = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "useEquippedUnequippedItemCollectionFeature",
-    );
     const doNotIncreaseWeightByQuantityForNoAmmunition = game.settings.get(
       CONSTANTS.MODULE_ID,
       "doNotIncreaseWeightByQuantityForNoAmmunition",
     );
 
-    let backpackManager = retrieveBackPackManagerItem(item);
-    if (backpackManager) {
-      // Does the weight of the items in the container carry over to the actor?
-      const weightless = isWeightlessContainer(item);
-      // const backpackManagerWeight =
-      // 	API.calculateWeightOnActor(backpackManager)?.totalWeight ?? itemWeight;
-      const backpackManagerWeight = calculateBackPackManagerWeight(item, backpackManager, ignoreCurrency);
-      itemWeight = weightless ? itemWeight : itemWeight + backpackManagerWeight;
-
-      itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
-
-      Logger.debug(`Is BackpackManager! Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`);
-      // mapItemEncumbrance[item.id] = itemQuantity * itemWeight;
-      // return itemQuantity * itemWeight;
-      return itemWeight;
-    }
-
     Logger.debug(`Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`);
 
     // let ignoreEquipmentCheck = false;
 
-    // External modules calculation
-    let ignoreQuantityCheckForItemCollection = false;
-    // Start Item container check
-    if (foundry.utils.hasProperty(item, `flags.itemcollection`) && itemContainerActive) {
-      itemWeight = calcWeightItemCollection(
-        item,
-        useEquippedUnequippedItemCollectionFeature,
-        ignoreCurrency,
-        doNotIncreaseWeightByQuantityForNoAmmunition,
-      );
-      ignoreQuantityCheckForItemCollection = true;
-    }
-    // End Item container check
-    else {
-      // getItemWeight already includes the contents of a container
-      itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
+    // getItemWeight already includes the contents of a container
+    itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
 
-      // Feature: Do Not increase weight by quantity for no ammunition item
-      if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-        if (getItemSubtype(item) !== "ammo") {
-          itemQuantity = 1;
-        }
+    // Feature: Do Not increase weight by quantity for no ammunition item
+    if (doNotIncreaseWeightByQuantityForNoAmmunition) {
+      if (getItemSubtype(item) !== "ammo") {
+        itemQuantity = 1;
       }
     }
-    // Start inventory+ module is active
-    if (invPlusActive) {
-      // Retrieve flag 'categorys' from inventory plus module
-      const inventoryPlusCategories = actorEntity.getFlag(CONSTANTS.INVENTORY_PLUS_MODULE_ID, "categorys");
-      if (inventoryPlusCategories) {
-        // "weapon", "equipment", "consumable", "tool", "backpack", "loot"
-        let actorHasCustomCategories = false;
-        for (const categoryId in inventoryPlusCategories) {
-          const section = inventoryPlusCategories[categoryId];
-          if (
-            // This is a error from the inventory plus developer flags stay on 'item' not on the 'item'
-
-            item.flags &&
-            item.flags[CONSTANTS.INVENTORY_PLUS_MODULE_ID]?.category === categoryId
-          ) {
-            // Ignore weight
-            if (section?.ignoreWeight === true) {
-              itemWeight = 0;
-              // ignoreEquipmentCheck = true;
-            }
-            // EXIT FOR
-            actorHasCustomCategories = true;
-          }
-
-          // Inherent weight
-          if (Number(section?.ownWeight) > 0) {
-            // if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-            //   invPlusCategoriesWeightToAdd.set(categoryId, Number(section.ownWeight));
-            // }
-          }
-          if (actorHasCustomCategories) {
-            break;
-          }
-        }
-        if (!actorHasCustomCategories) {
-          for (const categoryId in inventoryPlusCategories) {
-            if (item.type === categoryId) {
-              const section = inventoryPlusCategories[categoryId];
-              // Ignore weight
-              if (section?.ignoreWeight === true) {
-                itemWeight = 0;
-                // ignoreEquipmentCheck = true;
-              }
-              // Inherent weight
-              if (Number(section?.ownWeight) > 0) {
-                // if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-                //   invPlusCategoriesWeightToAdd.set(categoryId, Number(section.ownWeight));
-                // }
-              }
-              // EXIT FOR
-              break;
-            }
-          }
-        }
-      }
-    }
-    // End Inventory+ module is active
-
-    // End External modules calculation
-
-    let appliedWeight;
-    if (ignoreQuantityCheckForItemCollection) {
-      appliedWeight = itemWeight;
-      Logger.debug(
-        `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
-           1 * ${itemWeight} = ${appliedWeight}`,
-      );
-    } else {
-      appliedWeight = itemQuantity * itemWeight;
-      Logger.debug(
-        `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
+    const appliedWeight = itemQuantity * itemWeight;
+    Logger.debug(
+      `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
            ${itemQuantity} * ${itemWeight} = ${appliedWeight}`,
-      );
-    }
+    );
     // mapItemEncumbrance[item.id] = appliedWeight;
     // return weight + appliedWeight;
     return itemWeight;
@@ -759,138 +647,31 @@ export class VariantEncumbranceDnd5eHelpers {
   static manageItemBulk(item) {
     let itemQuantity = getItemQuantity(item);
     let itemWeight = getItemBulk(item);
-    const ignoreCurrency = false;
     const isEquipped = item.system.equipped ? true : false;
     const isProficient = item.system.proficient === 1 ? true : false;
-    const actorEntity = item.actor;
-    const useEquippedUnequippedItemCollectionFeature = game.settings.get(
-      CONSTANTS.MODULE_ID,
-      "useEquippedUnequippedItemCollectionFeature",
-    );
     const doNotIncreaseWeightByQuantityForNoAmmunition = game.settings.get(
       CONSTANTS.MODULE_ID,
       "doNotIncreaseWeightByQuantityForNoAmmunition",
     );
 
-    let backpackManager = retrieveBackPackManagerItem(item);
-    if (backpackManager) {
-      // Does the weight of the items in the container carry over to the actor?
-      const weightless = isWeightlessContainer(item);
-      // const backpackManagerWeight =
-      // 	API.calculateBulkOnActor(backpackManager)?.totalWeight ?? itemWeight;
-      const backpackManagerWeight = calculateBackPackManagerBulk(item, backpackManager, ignoreCurrency);
-      itemWeight = weightless ? itemWeight : itemWeight + backpackManagerWeight;
-
-      itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
-
-      Logger.debug(`Is BackpackManager! Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`);
-      // mapItemEncumbrance[item.id] = itemQuantity * itemWeight;
-      // return itemQuantity * itemWeight;
-      return itemWeight;
-    }
-
     Logger.debug(`Item '${item.name}' : Quantity = ${itemQuantity}, Weight = ${itemWeight}`);
 
     // let ignoreEquipmentCheck = false;
 
-    // External modules calculation
-    let ignoreQuantityCheckForItemCollection = false;
-    // Start Item container check
-    if (foundry.utils.hasProperty(item, `flags.itemcollection`) && itemContainerActive) {
-      itemWeight = calcBulkItemCollection(
-        item,
-        useEquippedUnequippedItemCollectionFeature,
-        ignoreCurrency,
-        doNotIncreaseWeightByQuantityForNoAmmunition,
-      );
-      ignoreQuantityCheckForItemCollection = true;
-    }
-    // End Item container check
-    else {
-      // getItemBulk already includes the contents of a container
-      itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
+    // getItemBulk already includes the contents of a container
+    itemWeight = VariantEncumbranceDnd5eHelpers.manageEquippedAndUnEquippedFeature(item, itemWeight);
 
-      // Feature: Do Not increase weight by quantity for no ammunition item
-      if (doNotIncreaseWeightByQuantityForNoAmmunition) {
-        if (getItemSubtype(item) !== "ammo") {
-          itemQuantity = 1;
-        }
+    // Feature: Do Not increase weight by quantity for no ammunition item
+    if (doNotIncreaseWeightByQuantityForNoAmmunition) {
+      if (getItemSubtype(item) !== "ammo") {
+        itemQuantity = 1;
       }
     }
-    // Start inventory+ module is active
-    if (invPlusActive) {
-      // Retrieve flag 'categorys' from inventory plus module
-      const inventoryPlusCategories = actorEntity.getFlag(CONSTANTS.INVENTORY_PLUS_MODULE_ID, "categorys");
-      if (inventoryPlusCategories) {
-        // "weapon", "equipment", "consumable", "tool", "backpack", "loot"
-        let actorHasCustomCategories = false;
-        for (const categoryId in inventoryPlusCategories) {
-          const section = inventoryPlusCategories[categoryId];
-          if (
-            // This is a error from the inventory plus developer flags stay on 'item' not on the 'item'
-
-            item.flags &&
-            item.flags[CONSTANTS.INVENTORY_PLUS_MODULE_ID]?.category === categoryId
-          ) {
-            // Ignore weight
-            if (section?.ignoreBulk === true) {
-              itemWeight = 0;
-              // ignoreEquipmentCheck = true;
-            }
-            // EXIT FOR
-            actorHasCustomCategories = true;
-          }
-
-          // Inherent weight
-          if (section?.ownBulk > 0) {
-            // if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-            //   invPlusCategoriesWeightToAdd.set(categoryId, section.ownBulk);
-            // }
-          }
-          if (actorHasCustomCategories) {
-            break;
-          }
-        }
-        if (!actorHasCustomCategories) {
-          for (const categoryId in inventoryPlusCategories) {
-            if (item.type === categoryId) {
-              const section = inventoryPlusCategories[categoryId];
-              // Ignore weight
-              if (section?.ignoreBulk === true) {
-                itemWeight = 0;
-                // ignoreEquipmentCheck = true;
-              }
-              // Inherent weight
-              if (section?.ownBulk > 0) {
-                // if (!invPlusCategoriesWeightToAdd.has(categoryId)) {
-                //   invPlusCategoriesWeightToAdd.set(categoryId, section.ownBulk);
-                // }
-              }
-              // EXIT FOR
-              break;
-            }
-          }
-        }
-      }
-    }
-    // End Inventory+ module is active
-
-    // End External modules calculation
-
-    let appliedWeight;
-    if (ignoreQuantityCheckForItemCollection) {
-      appliedWeight = itemWeight;
-      Logger.debug(
-        `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
-           1 * ${itemWeight} = ${appliedWeight}`,
-      );
-    } else {
-      appliedWeight = itemQuantity * itemWeight;
-      Logger.debug(
-        `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
+    const appliedWeight = itemQuantity * itemWeight;
+    Logger.debug(
+      `Item '${item.name}', Equipped '${isEquipped}', Proficient ${isProficient} :
            ${itemQuantity} * ${itemWeight} = ${appliedWeight}`,
-      );
-    }
+    );
 
     // mapItemEncumbrance[item.id] = appliedWeight;
     // return appliedWeight;
@@ -1012,16 +793,6 @@ export class VariantEncumbranceDnd5eHelpers {
             update,
             `system.currency`,
           )}`,
-        );
-      }
-      // For our purpose we filter only the inventory-plus modifier action
-      if (invPlusActive && hasPropertyPatched(update, `flags.${CONSTANTS.INVENTORY_PLUS_MODULE_ID}`)) {
-        doTheUpdate = true;
-        noActiveEffect = false;
-        Logger.debug(
-          `isAEncumbranceUpdated | The update contains key 'flags.${
-            CONSTANTS.INVENTORY_PLUS_MODULE_ID
-          }' => ${getPropertyPatched(update, `flags.${CONSTANTS.INVENTORY_PLUS_MODULE_ID}`)}`,
         );
       }
       // Check change on the cargo property of vehicle
@@ -1172,15 +943,10 @@ export class VariantEncumbranceDnd5eHelpers {
       // if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity) && actorEntity.sheet?.rendered) {
       if (noActiveEffect) {
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, invPlusActive);
+          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
         if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actorEntity,
-            actorEntity.items.contents,
-            false,
-            invPlusActive,
-          );
+          VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
       } else {
         const dataToCheck = data;
@@ -1224,15 +990,10 @@ export class VariantEncumbranceDnd5eHelpers {
       // if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity) && actorEntity.sheet?.rendered) {
       if (noActiveEffect) {
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, invPlusActive);
+          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
         if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actorEntity,
-            actorEntity.items.contents,
-            false,
-            invPlusActive,
-          );
+          VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
       } else {
         const dataToCheck = data;

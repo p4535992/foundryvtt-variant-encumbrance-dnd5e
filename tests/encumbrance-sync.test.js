@@ -110,7 +110,7 @@ test("the prepare-time variant values need the enabled setting and the per-actor
   settings.useVarianEncumbranceWithSpecificType = "character";
   VariantEncumbranceImpl.applyVariantEncumbranceOnPrepare(actor);
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0], [actor, items.contents, false, false, true]);
+  assert.deepEqual(calls[0], [actor, items.contents, false, true]);
 });
 
 /**

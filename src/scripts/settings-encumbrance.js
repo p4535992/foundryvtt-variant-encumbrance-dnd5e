@@ -324,15 +324,6 @@ export function registerEncumbranceSettings() {
     default: false,
   });
 
-  game.settings.register(CONSTANTS.MODULE_ID, "useEquippedUnequippedItemCollectionFeature", {
-    name: CONSTANTS.MODULE_ID + ".setting.useEquippedUnequippedItemCollectionFeature.name",
-    hint: CONSTANTS.MODULE_ID + ".setting.useEquippedUnequippedItemCollectionFeature.hint",
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: false,
-  });
-
   game.settings.register(CONSTANTS.MODULE_ID, "enableDAEIntegration", {
     name: CONSTANTS.MODULE_ID + ".setting.enableDAEIntegration.name",
     hint: CONSTANTS.MODULE_ID + ".setting.enableDAEIntegration.hint",

@@ -4,7 +4,6 @@
  */
 
 import { checkBulkCategory, isStringEquals } from "./lib/lib.js";
-import { invPlusActive } from "./main.js";
 import { RetrieveHelpers } from "./lib/retrieve-helpers.js";
 import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
@@ -111,7 +110,7 @@ export class EncumbranceApi {
       return undefined;
     }
     const inventoryItems = getPhysicalItems(actor);
-    return VariantEncumbranceImpl.calculateEncumbrance(actor, inventoryItems, false, invPlusActive);
+    return VariantEncumbranceImpl.calculateEncumbrance(actor, inventoryItems, false);
   }
 
   /**
@@ -192,7 +191,7 @@ export class EncumbranceApi {
       return undefined;
     }
     const inventoryItems = getPhysicalItems(actor);
-    return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, inventoryItems, false, invPlusActive);
+    return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, inventoryItems, false);
   }
 
   /**
@@ -207,7 +206,7 @@ export class EncumbranceApi {
       Logger.warn(`No actor is been passed`);
       return undefined;
     }
-    return VariantEncumbranceImpl.calculateEncumbrance(actor, items, ignoreCurrency, invPlusActive);
+    return VariantEncumbranceImpl.calculateEncumbrance(actor, items, ignoreCurrency);
   }
 
   /**
@@ -222,7 +221,7 @@ export class EncumbranceApi {
       Logger.warn(`No actor is been passed`);
       return undefined;
     }
-    return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, items, ignoreCurrency, invPlusActive);
+    return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, items, ignoreCurrency);
   }
 
   /**
@@ -233,36 +232,6 @@ export class EncumbranceApi {
    */
   convertLbToBulk(weight, item) {
     return checkBulkCategory(weight, item).bulk;
-  }
-
-  /**
-   * Calculate the variant encumbrance of an actor ignoring Inventory Plus.
-   * @param {object} actor
-   * @param {object[]} items
-   * @param {boolean} [ignoreCurrency]
-   * @returns {object | undefined}
-   */
-  calculateWeightOnActorWithItemsNoInventoryPlus(actor, items, ignoreCurrency = true) {
-    if (!actor) {
-      Logger.warn(`No actor is been passed`);
-      return undefined;
-    }
-    return VariantEncumbranceImpl.calculateEncumbrance(actor, items, ignoreCurrency, false);
-  }
-
-  /**
-   * Calculate the bulk encumbrance of an actor ignoring Inventory Plus.
-   * @param {object} actor
-   * @param {object[]} items
-   * @param {boolean} [ignoreCurrency]
-   * @returns {object | undefined}
-   */
-  calculateBulkOnActorWithItemsNoInventoryPlus(actor, items, ignoreCurrency = true) {
-    if (!actor) {
-      Logger.warn(`No actor is been passed`);
-      return undefined;
-    }
-    return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, items, ignoreCurrency, false);
   }
 
   /**

@@ -3,6 +3,8 @@
 ![Latest Release Download Count](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&label=DOWNLOADS&style=for-the-badge)
 [![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&colorB=006400&style=for-the-badge)](https://forge-vtt.com/bazaar#package=variant-encumbrance-dnd5e)
 ![Foundry Core Compatible Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&label=Foundry%20Version&query=$.compatibility.verified&colorB=orange&style=for-the-badge)
+![Foundry VTT compatibility](https://img.shields.io/badge/Foundry%20VTT-14.371-green?style=for-the-badge)
+![D&D 5th Edition compatibility](https://img.shields.io/badge/dnd5e-6.1.2-green?style=for-the-badge)
 ![Latest Version](https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&label=Latest%20Release&prefix=v&query=$.version&colorB=red&style=for-the-badge)
 [![Foundry Hub Endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fvariant-encumbrance-dnd5e%2Fshield%2Fendorsements&style=for-the-badge)](https://www.foundryvtt-hub.com/package/variant-encumbrance-dnd5e/)
 ![GitHub all releases](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/total?style=for-the-badge)
@@ -10,6 +12,8 @@
 [![JavaScript](https://img.shields.io/badge/source-JavaScript-f7df1e)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Vite](https://img.shields.io/badge/build-Vite-646cff)](https://vite.dev/guide/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+### If you want to buy me a coffee [![alt-text](https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge)](https://www.patreon.com/p4535992)
 
 ## Summary
 
@@ -32,15 +36,15 @@ The default character weight bar is repainted with labels for all four weight th
 
 The encumbrance tier is used to apply a modified speed value: the character speed is reduced by 10 when encumbered, by 20 when heavily encumbered and to 0 when overburdened. The penalties are applied as Active Effects, so other modules can read and modify them.
 
-**NOTE:** If MidiQOL is not installed or not active, the Active Effects apply only the speed reduction without the advantage and disadvantage variations of the rule.
+**NOTE:** The Active Effect changes of the three encumbrance effects are configurable per system from the module settings, see [Encumbrance effect dialogs](#encumbrance-effect-dialogs). A change of type `custom` is applied only by a module listening to the `applyActiveEffect` hook, while every other change type is applied by Foundry to the actor document; the speed reduction is always applied by the module.
 
-**NOTE:** When the D&D 5th Edition system setting _Encumbrance_ uses the variant rule, the system keeps its own encumbrance status effect and applies the speed reduction. The module then keeps the tier Active Effect for the MidiQOL flags but leaves the speed changes to the system, so the penalty is not applied twice.
+**NOTE:** When the D&D 5th Edition system setting _Encumbrance_ uses the variant rule, the system keeps its own encumbrance status effect and applies the speed reduction. The module then keeps the tier Active Effect for its own effect changes but leaves the speed changes to the system, so the penalty is not applied twice.
 
 ### Character size and Powerful Build (optional)
 
 _Powerful Build: You count as one size larger when determining your carrying capacity and the weight you can push, drag or lift._
 
-Enabled by default, the module modifies the maximum carry weight according to the character size and to the Powerful Build special trait. The feature can be disabled in the module settings. Credit to [Eruestani](https://github.com/Eruestani) for implementing it.
+Enabled by default with the module setting _Variant Encumbrance Size Modifiers_, the module modifies the maximum carry weight according to the character size and to the Powerful Build special trait. Credit to [Eruestani](https://github.com/Eruestani) for implementing it.
 
 ### Item weight multipliers (optional)
 
@@ -147,23 +151,25 @@ The Active Effect changes of the three encumbrance effects are configurable for 
 | Heavily Encumbered | Nine `custom` changes on `flags.midi-qol.disadvantage.*`: attack rolls, ability checks and saving throws of Strength, Dexterity and Constitution |
 | Overburdened       | The same nine `custom` changes                                                                                                                   |
 
-A `custom` change is applied only by a module listening to the `applyActiveEffect` hook, so without MidiQOL the shipped disadvantage changes stay inert, while every other change type is applied by Foundry to the actor document.
+A `custom` change is applied only by a module listening to the `applyActiveEffect` hook, such as [Dynamic Active Effects](https://gitlab.com/tposney/dae), so without such a module the shipped `custom` changes stay inert on the effect, while every other change type is applied by Foundry to the actor document.
 
 ### Item weight values
 
 The item sheet shows the values the module computes for the item: the suggested variant weight in the tooltip of the weight field, the bulk weight of the Bulk system and the custom weight of the Custom system. The inventory list of the actor adds the bulk and custom values under the weight of every item row, one line per enabled system.
 
+Container items follow the D&D 5th Edition 6 `weightlessContents` property: a container marked weightless adds its own weight to the actor without the weight of its contents, in the Standard weight and in the Bulk calculation.
+
 ![The Bulk and Custom weight fields on the item sheet](wiki/screenshots/item-sheet.png)
 
 ![The weight, bulk and custom values on the inventory rows](wiki/screenshots/inventory-values.png)
 
-### Header buttons for the bulk features
+### Header buttons for the bulk and custom features
 
-The same header buttons enable or disable the bulk calculation and the bulk Active Effects actor by actor, with the bulk variants of the three states.
+The same header buttons enable or disable the bulk and the custom calculation and their Active Effects actor by actor, with the bulk and custom variants of the three states.
 
 ### Variant Encumbrance flags
 
-Should you wish to integrate some of the module calculations into your own modules, a flag stores the actor encumbrance tier, weight and modified speed. The encumbrance tier is presented as 0, 1, 2, 3, meaning unencumbered, encumbered, heavily encumbered and over encumbered respectively.
+Should you wish to integrate some of the module calculations into your own modules, a flag stores the actor encumbrance tier, weight and modified speed. The encumbrance tier is 0 when the actor is unencumbered and then one value per threshold row of the active system, so with the shipped rules it is 1 encumbered, 2 heavily encumbered and 3 over encumbered.
 
 Flags on the actor document:
 
@@ -213,7 +219,9 @@ variant-encumbrance-dnd5e: {
   enabledae: true,
   enabledwe: true,
   enabledaebulk: false,
-  enabledwebulk: true
+  enabledwebulk: true,
+  enabledaecustom: false,
+  enabledwecustom: false
 }
 ```
 
@@ -222,17 +230,20 @@ Flags on the item document:
 ```javascript
 variant-encumbrance-dnd5e: {
   bulk: 0,
+  customWeight: 0,
   veweight: 0
 }
 ```
 
+The item flags store the bulk weight (`bulk`), the custom weight (`customWeight`) and the variant weight (`veweight`) computed by the module.
+
 - **burrow**, **climb**, **fly**, **swim**, **walk**: the movement values read from `actor.system.attributes.movement`.
 - **totalWeight**: the real total weight, synchronized with the dnd5e system.
-- **totalWeightToDisplay**: the display total weight, not synchronized with the dnd5e system, used by other modules such as the Vehicle Cargo Capacity Unit feature of DF Quality of Life.
+- **totalWeightToDisplay**: the display total weight, not synchronized with the dnd5e system.
 - **lightMax**: the weight value where the actor passes from unencumbered to encumbered and back.
 - **mediumMax**: the weight value where the actor passes from encumbered to heavily encumbered and back.
 - **heavyMax**: the weight value where the actor passes from heavily encumbered to overburdened and back.
-- **encumbranceTier**: the tier currently applied to the actor (0 unencumbered, 1 encumbered, 2 heavily encumbered, 3 over encumbered).
+- **encumbranceTier**: the tier currently applied to the actor: 0 unencumbered, then one value per threshold row of the active system (with the shipped rules 1 encumbered, 2 heavily encumbered, 3 over encumbered).
 - **speedDecrease**: the reduced movement value in units, which changes with the metric system setting.
 - **unit**: the label applied to the weight unit, a visual value only (default `lbs.`, `kg.` with the metric system).
 - **encumbrance**: the standard dnd5e encumbrance data, useful for integration between modules.
@@ -242,7 +253,10 @@ variant-encumbrance-dnd5e: {
 - **enabledwe**: whether the module manages the weight calculation on the actor.
 - **enabledaebulk**: whether the module manages the bulk Active Effects on the actor.
 - **enabledwebulk**: whether the module manages the bulk calculation on the actor.
+- **enabledaecustom**: whether the module manages the custom Active Effects on the actor.
+- **enabledwecustom**: whether the module manages the custom weight calculation on the actor.
 - **mapItemEncumbrance**: the internal map of the item weight values modified by this module.
+- **custom_base**: the custom system data, with the same weight fields as `data` and `bulk` plus the `thresholds` and the `base` system it extends.
 
 ### Dynamic Active Effects (DAE) integration
 
@@ -260,7 +274,7 @@ The change type is applied to the standard value of the key: `add` and `downgrad
 
 ### Hooks
 
-Since version 0.14.X you can add your own code to customize the item weight. The module checks these keys on the options object:
+The `variant-encumbrance-dnd5e.customizeItemWeight` hook lets your own code customize the item weight. The module checks these keys on the options object:
 
 - `veweight`: the new item weight
 - `bulk`: the new item bulk weight
@@ -284,7 +298,7 @@ Hooks.on("variant-encumbrance-dnd5e.customizeItemWeight", (actor, item, itemWeig
 
 ## Settings
 
-The full list of the 69 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
+The full list of the 68 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
 
 | Setting                                                           | Key                                    | Default             | Description                                                                                                            |
 | ----------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -331,14 +345,14 @@ To install this module manually:
 
 ### Requirements and dependencies
 
-| Dependency                                                                        | Type        | Notes                                                                                                                      |
-| --------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Foundry Virtual Tabletop 14                                                       | Required    | Verified on Foundry 14.                                                                                                    |
-| D&D 5th Edition system 6.1.2 or later                                             | Required    | The module reads the dnd5e encumbrance and inventory data.                                                                 |
-| [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                          | Required    | Declared as a module dependency; wraps the core methods used by the weight bar and sheet buttons.                          |
-| [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/) | Recommended | Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.   |
-| [midi-qol](https://gitlab.com/tposney/midi-qol)                                   | Optional    | Not declared as a dependency. When it is active, the module applies the advantage and disadvantage variations of the rule. |
-| [DF Quality of Life](https://github.com/flamewave000/dragonflagon-fvtt)           | Conflict    | The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.                                 |
+| Dependency                                                                        | Type        | Notes                                                                                                                                             |
+| --------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundry Virtual Tabletop 14                                                       | Required    | Verified on Foundry 14.                                                                                                                           |
+| D&D 5th Edition system 6.1.2 or later                                             | Required    | The module reads the dnd5e encumbrance and inventory data.                                                                                        |
+| [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                          | Required    | Declared as a module dependency; wraps the core methods used by the weight bar and sheet buttons.                                                 |
+| [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/) | Recommended | Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.                          |
+| [Dynamic Active Effects](https://gitlab.com/tposney/dae)                          | Recommended | Optional: applies the `custom` changes of the encumbrance effects through the `applyActiveEffect` hook and enables the DAE threshold integration. |
+| [DF Quality of Life](https://github.com/flamewave000/dragonflagon-fvtt)           | Conflict    | The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.                                                        |
 
 The module no longer requires socketlib: the template socket service provides the `game.modules.get("variant-encumbrance-dnd5e").socket` alias and the optional `api.socket.compat` interface described in the [socketlib migration guide](wiki/socketlib-migration.md).
 
@@ -363,14 +377,8 @@ The bulk meter turns red above the full inventory slots, where the actor is encu
 
 ### Other modules
 
-- [Inventory +](https://github.com/p4535992/inventory-plus)
 - [Dynamic Active Effects](https://gitlab.com/tposney/dae)
 - [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/)
-- [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection)
-- [DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit feature](https://github.com/flamewave000/dragonflagon-fvtt/blob/master/df-qol/README.md#vehicle-cargo-capacity-unit)
-- [Backpack Manager](https://github.com/krbz999/backpack-manager)
-
-**It is highly recommended to prefer [Item Collection/Item Containers](https://foundryvtt.com/packages/itemcollection) over [Inventory +](https://github.com/p4535992/inventory-plus).**
 
 ## Known issues
 
@@ -381,9 +389,10 @@ The bulk meter turns red above the full inventory slots, where the actor is encu
 
 ## Documentation
 
+All project guides live in the `wiki/` directory alongside `src/` and `build/`. For local setup, start with the [development guide](wiki/development.md#local-setup) and its [command reference](wiki/development.md#development-commands).
+
 | Guide                                              | What it covers                                                                            |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Documentation index](wiki/README.md)              | All project guides                                                                        |
 | [Settings reference](wiki/settings.md)             | Every registered setting with key, default and description                                |
 | [Module API](wiki/api/api.md)                      | Public methods, readiness, remote calls and integration examples                          |
 | [Runtime](wiki/runtime.md)                         | Lifecycle, settings, public API, optional wrappers and Foundry smoke tests                |
@@ -393,6 +402,11 @@ The bulk meter turns red above the full inventory slots, where the actor is encu
 | [Upstream](wiki/upstream.md)                       | Checking for changes in the template used to create the module                            |
 | [Verification](wiki/verification.md)               | Automated release checks and Foundry runtime validation requirements                      |
 | [Socketlib migration](wiki/socketlib-migration.md) | The optional `api.socket.compat` interface and the native socket service                  |
+| [Build tools](build/README.md)                     | Packaging and the local build, link and compendium tooling                                |
+
+The screenshots embedded in this README live in `wiki/screenshots/`. The superseded screenshots, animations and videos kept for reference remain in `wiki/` and are no longer linked from this README.
+
+The `wiki/` guides document the repository: they are excluded from the installed module and its release archive, like the developer utilities in `build/`.
 
 ## Issues
 

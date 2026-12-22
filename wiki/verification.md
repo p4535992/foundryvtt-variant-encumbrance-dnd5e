@@ -22,6 +22,24 @@ The `SocketlibProxy` tests exercise cached access and shared readiness, registra
 
 These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
+## Version 14.0.2
+
+Version 14.0.2 removes the integrations with the modules that are not available for Foundry 14: the
+Item Collection/Item Container weight and bulk calculation with its `useEquippedUnequippedItemCollectionFeature`
+setting, the Backpack Manager container weight and bulk calculation, the DF Quality of Life Vehicle
+Cargo Capacity Unit handling, and the Inventory Plus integration with its category weight and bulk
+handling, its `flags.inventory-plus` update filter, the `invPlusActive` calculation parameter and the
+`calculateWeightOnActorWithItemsNoInventoryPlus` and `calculateBulkOnActorWithItemsNoInventoryPlus` API
+methods. The `df-qol` conflict declaration stays in the module manifest, and the container weightless
+handling keeps reading the D&D 5th Edition 6 `weightlessContents` property.
+
+On 2026-12-22, on this tree, `npm run lint`, `npm run format:check`, `npm run types:check`,
+`npm run docs:check`, the 172 unit tests, the production build and the distribution check passed with
+Node.js 26.13.1 and npm 11.6.2; the isolated release packaging with
+`npm run release:prepare -- --tag 14.0.2` and `npm run verify:package -- --tag 14.0.2` produced the
+12-file package. The removed integrations were not exercised in a Foundry world, because those modules
+are not available for Foundry 14.
+
 ## Version 14.0.1
 
 Version 14.0.1 adds the configurable threshold rules of the Standard, Bulk and Custom systems, the

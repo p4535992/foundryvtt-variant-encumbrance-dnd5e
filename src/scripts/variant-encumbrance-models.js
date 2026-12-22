@@ -11,9 +11,7 @@ export class VariantEncumbranceItemData {
   proficient = false;
   equipped = false;
   type = "";
-  // invPlusCategoryId = "";
   flags = {};
-  itemCollectionWeightless = false;
 }
 
 // export class VariantEncumbranceEffectData {

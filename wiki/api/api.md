@@ -55,24 +55,22 @@ See the [runtime guide](../runtime.md) for action registration and authorization
 
 The module adds the encumbrance and bulk calculations to the same API instance. Each method accepts an actor, a token or an identifier and returns the encumbrance data object described in the [README](../../README.md#variant-encumbrance-flags) flags section.
 
-| Method                                           | Arguments                                 | Result                                                                               |
-| ------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| `calculateWeightOnActorFromId`                   | `actorIdOrName`                           | Variant encumbrance data for the actor, or `undefined` when the actor is not found.  |
-| `calculateWeightOnActorFromIdArr`                | `...inAttributes`                         | Promise for the same result, with the actor identifier as the first argument.        |
-| `calculateWeightOnTokenFromId`                   | `tokenIdOrName`                           | Variant encumbrance data for the actor of the token selected on the canvas.          |
-| `calculateWeightOnTokenFromIdArr`                | `...inAttributes`                         | Promise for the same result, with the token identifier as the first argument.        |
-| `calculateWeightOnActor`                         | `actor`                                   | Variant encumbrance data for the actor and its physical inventory items.             |
-| `calculateWeightOnActorArr`                      | `...inAttributes`                         | Promise for the same result, with the actor or its identifier as the first argument. |
-| `calculateWeightOnActorWithItems`                | `actor`, `items`, `ignoreCurrency = true` | Variant encumbrance data calculated with an explicit item collection.                |
-| `calculateWeightOnActorWithItemsNoInventoryPlus` | `actor`, `items`, `ignoreCurrency = true` | The same calculation with Inventory Plus disabled.                                   |
-| `calculateBulkOnActorFromId`                     | `actorIdOrName`                           | Bulk encumbrance data for the actor.                                                 |
-| `calculateBulkOnTokenFromId`                     | `tokenIdOrName`                           | Bulk encumbrance data for the actor of the token selected on the canvas.             |
-| `calculateBulkOnActor`                           | `actor`                                   | Bulk encumbrance data for the actor and its physical inventory items.                |
-| `calculateBulkOnActorWithItems`                  | `actor`, `items`, `ignoreCurrency = true` | Bulk encumbrance data calculated with an explicit item collection.                   |
-| `calculateBulkOnActorWithItemsNoInventoryPlus`   | `actor`, `items`, `ignoreCurrency = true` | The same bulk calculation with Inventory Plus disabled.                              |
-| `calculateWeightOnItem`                          | `item`                                    | The weight contribution of a single item.                                            |
-| `calculateBulkOnItem`                            | `item`                                    | The bulk contribution of a single item.                                              |
-| `convertLbToBulk`                                | `weight`, `item`                          | The bulk category for a weight in pounds.                                            |
+| Method                            | Arguments                                 | Result                                                                               |
+| --------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| `calculateWeightOnActorFromId`    | `actorIdOrName`                           | Variant encumbrance data for the actor, or `undefined` when the actor is not found.  |
+| `calculateWeightOnActorFromIdArr` | `...inAttributes`                         | Promise for the same result, with the actor identifier as the first argument.        |
+| `calculateWeightOnTokenFromId`    | `tokenIdOrName`                           | Variant encumbrance data for the actor of the token selected on the canvas.          |
+| `calculateWeightOnTokenFromIdArr` | `...inAttributes`                         | Promise for the same result, with the token identifier as the first argument.        |
+| `calculateWeightOnActor`          | `actor`                                   | Variant encumbrance data for the actor and its physical inventory items.             |
+| `calculateWeightOnActorArr`       | `...inAttributes`                         | Promise for the same result, with the actor or its identifier as the first argument. |
+| `calculateWeightOnActorWithItems` | `actor`, `items`, `ignoreCurrency = true` | Variant encumbrance data calculated with an explicit item collection.                |
+| `calculateBulkOnActorFromId`      | `actorIdOrName`                           | Bulk encumbrance data for the actor.                                                 |
+| `calculateBulkOnTokenFromId`      | `tokenIdOrName`                           | Bulk encumbrance data for the actor of the token selected on the canvas.             |
+| `calculateBulkOnActor`            | `actor`                                   | Bulk encumbrance data for the actor and its physical inventory items.                |
+| `calculateBulkOnActorWithItems`   | `actor`, `items`, `ignoreCurrency = true` | Bulk encumbrance data calculated with an explicit item collection.                   |
+| `calculateWeightOnItem`           | `item`                                    | The weight contribution of a single item.                                            |
+| `calculateBulkOnItem`             | `item`                                    | The bulk contribution of a single item.                                              |
+| `convertLbToBulk`                 | `weight`, `item`                          | The bulk category for a weight in pounds.                                            |
 
 ```js
 const api = game.modules.get("variant-encumbrance-dnd5e").api;

@@ -32,13 +32,8 @@ export let ENCUMBRANCE_STATE = {
   OVERBURDENED: "", // "Overburdened"
 };
 
-export let invPlusActive = false;
-export let itemContainerActive = false;
 export let dfredsConvenientEffectsActive = false;
-export let invMidiQol = false;
-export let dfQualityLifeActive = false;
 export let daeActive = false;
-export let backPackManagerActive = false;
 
 /** In-flight per-actor flag synchronization, shared by the concurrent sheet render hooks. */
 const pendingFlagSync = new Map();
@@ -366,13 +361,8 @@ export const initHooks = () => {
     */
   // CONFIG.debug.hooks = true; // For debugging only
 
-  invPlusActive = game.modules.get(CONSTANTS.INVENTORY_PLUS_MODULE_ID)?.active;
-  invMidiQol = game.modules.get(CONSTANTS.MIDI_QOL_MODULE_ID)?.active;
-  itemContainerActive = game.modules.get(CONSTANTS.ITEM_COLLECTION_MODULE_ID)?.active;
   dfredsConvenientEffectsActive = game.modules.get(CONSTANTS.DFREDS_CONVENIENT_EFFECTS_MODULE_ID)?.active;
-  dfQualityLifeActive = game.modules.get(CONSTANTS.DF_QUALITY_OF_LIFE_MODULE_ID)?.active;
   daeActive = game.modules.get(CONSTANTS.DAE_MODULE_ID)?.active;
-  backPackManagerActive = game.modules.get(CONSTANTS.BACKPACK_MANAGER_MODULE_ID)?.active;
 };
 
 /**
@@ -520,13 +510,13 @@ export const readyHooks = async () => {
         }
       });
       const encumbranceData = isStandardEnable
-        ? VariantEncumbranceImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        ? VariantEncumbranceImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false)
         : undefined;
       const encumbranceDataBulk = isBulkEnable
-        ? VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        ? VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false)
         : undefined;
       const encumbranceDataCustom = isCustomEnable
-        ? VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        ? VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false)
         : undefined;
       // The D&D 5th Edition 6 inventory rows carry the item id on the `li.item` element and
       // render the weight into the `.item-detail.item-weight` cell.
@@ -680,23 +670,13 @@ export const readyHooks = async () => {
     if (doTheUpdate) {
       if (noActiveEffect) {
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false, invPlusActive);
+          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
         if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          VariantEncumbranceBulkImpl.calculateEncumbrance(
-            actorEntity,
-            actorEntity.items.contents,
-            false,
-            invPlusActive,
-          );
+          VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
         if (game.settings.get(CONSTANTS.MODULE_ID, "enableCustomSystem")) {
-          VariantEncumbranceCustomImpl.calculateEncumbrance(
-            actorEntity,
-            actorEntity.items.contents,
-            false,
-            invPlusActive,
-          );
+          VariantEncumbranceCustomImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
         }
       } else {
         if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {

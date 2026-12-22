@@ -102,7 +102,7 @@ Keep `esmodules` pointed at the bundled entry point. Empty `scripts`, `packs`, `
 | `src/assets/`            | Images and other static assets                           | `dist/<module-id>/assets/`                        |
 | `packs-src/<pack-name>/` | Optional compendium source JSON                          | Compiled separately into the manifest's pack path |
 | `build/`                 | Development commands, Vite builds, and release packaging | Excluded from the module                          |
-| `wiki/`                  | Development and runtime documentation                    | `dist/<module-id>/wiki/`                          |
+| `wiki/`                  | Development and runtime documentation                    | Excluded from the module                          |
 
 The build copies static resources explicitly. Build, watch and hot mode check each translation root against the manifest and use the exact source bytes. Vite injects the validated module id as Sass `$module-id`. It does not expose the whole `src` directory as a public directory, and it does not copy JavaScript sources or pack source JSON into the distribution. README, CHANGELOG, and license notices are included.
 

@@ -8,7 +8,7 @@ export const MODULE_ID = "variant-encumbrance-dnd5e";
 /** Display name used in application windows. */
 export const MODULE_TITLE = "Variant Encumbrance+Midi";
 /** Source version validated against the manifest. */
-export const MODULE_VERSION = "14.0.1";
+export const MODULE_VERSION = "14.0.2";
 /** Base path for resources served by this module. */
 export const MODULE_PATH = `modules/${MODULE_ID}`;
 
@@ -96,13 +96,8 @@ const CONSTANTS = {
       customWeight: "customWeight",
     },
   },
-  INVENTORY_PLUS_MODULE_ID: "inventory-plus",
-  MIDI_QOL_MODULE_ID: "midi-qol",
-  ITEM_COLLECTION_MODULE_ID: "itemcollection",
   DFREDS_CONVENIENT_EFFECTS_MODULE_ID: "dfreds-convenient-effects",
-  DF_QUALITY_OF_LIFE_MODULE_ID: "df-qol",
   DAE_MODULE_ID: "dae",
-  BACKPACK_MANAGER_MODULE_ID: "backpack-manager",
   DFREDS_CONVENIENT_EFFECTS: {
     FLAGS: {
       DESCRIPTION: "description",

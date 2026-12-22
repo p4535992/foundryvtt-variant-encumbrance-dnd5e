@@ -127,11 +127,7 @@
       },
       "useStandardWeightCalculation": {
         "name": "Usar cálculo de peso padrão do sistema dnd5e",
-        "hint": "NÃO RECOMENDADO, mas algumas pessoas parecem perder a cabeça por 2s em vez de 1s no cálculo do peso ???, você perderá todos os benefícios das outras funções como Equipado, Não Equipado, Equipado Proficiente, Inventário +, Contêiner de Item, etc., mas ei !! você tem o 1 segundo que você perdeu.."
-      },
-      "useEquippedUnequippedItemCollectionFeature": {
-        "name": "Usar recurso equipado/não equipado do módulo ItemCollection/Item Container para a mochila",
-        "hint": "NÃO RECOMENDADO, a única diferença (apenas para contêiner de item) é que o módulo \"Contêiner de Item\" define 0 se não equipado, o \"encargo variante\" obtém o valor da configuração do módulo por padrão 1 se não equipado, e agora eu lembro que o cálculo não faz sentido para algumas pessoas porque há dois comportamentos para os itens equipados e não equipados se eles forem contêiner de item ou item padrão. As bolsas podem ser desequipadas pelos jogadores ou Mestre, então seu peso relatado cai para 0 em seu inventário (apenas bolsas com capacidade diferente de 0 podem ser desequipadas)"
+        "hint": "NÃO RECOMENDADO, mas algumas pessoas parecem perder a cabeça por 2s em vez de 1s no cálculo do peso ???, você perderá todos os benefícios das outras funções como Equipado, Não Equipado, Equipado Proficiente, etc., mas ei !! você tem o 1 segundo que você perdeu.."
       },
       "enableDAEIntegration": {
         "name": "Ativar integração DAE",
