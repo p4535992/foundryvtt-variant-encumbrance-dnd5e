@@ -11,7 +11,7 @@ import {
 } from "./main.js";
 import CONSTANTS from "./constants.js";
 import {
-  retrieveAttributeEncumbranceMax,
+  calculateEncumbranceThresholds,
   retrieveAttributeCapacityCargo,
   retrieveVehicleCargoCapacity,
   getItemQuantity,
@@ -366,7 +366,10 @@ export const VariantEncumbranceImpl = {
     invPlusActiveTmp,
     skipItemFlagWrite = false,
   ) {
-    actorEntity.system.attributes.encumbrance ??= {};
+    // An active effect overriding the whole encumbrance object leaves a non-object value behind.
+    if (!actorEntity.system.attributes.encumbrance || typeof actorEntity.system.attributes.encumbrance !== "object") {
+      actorEntity.system.attributes.encumbrance = {};
+    }
 
     const mapItemEncumbrance = {};
     const enableVarianEncumbranceWeightOnActorFlag = actorEntity.getFlag(
@@ -662,6 +665,7 @@ export const VariantEncumbranceImpl = {
 
       let max;
       const totalWeightOriginal = totalWeight;
+      const daeIntegration = daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration");
 
       if (actorEntity.type === EncumbranceActorType.CHARACTER) {
         // ==================
@@ -670,52 +674,16 @@ export const VariantEncumbranceImpl = {
         // const max = (actorEntity.system.abilities.str.value * strengthMultiplier * modForSize).toNearest(0.1);
 
         max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-        const daeValueAttributeEncumbranceMax =
-          daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration")
-            ? retrieveAttributeEncumbranceMax(actorEntity, max)
-            : 0;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          max = daeValueAttributeEncumbranceMax;
-        }
-
-        const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-
-        // lightMax = lightMultiplier * strengthScore;
-        // mediumMax = mediumMultiplier * strengthScore;
-        // heavyMax = heavyMultiplier * strengthScore;
-        lightMax = lightMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          lightMax = lightMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxLightMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, lightMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxLightMax && daeValueAttributeEncumbranceMaxLightMax > 0) {
-        //   lightMax = daeValueAttributeEncumbranceMaxLightMax;
-        // }
-        mediumMax = mediumMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          mediumMax = mediumMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxMediumMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, mediumMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxMediumMax && daeValueAttributeEncumbranceMaxMediumMax > 0) {
-        //   mediumMax = daeValueAttributeEncumbranceMaxMediumMax;
-        // }
-        heavyMax = heavyMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          heavyMax = heavyMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxHeavyMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, heavyMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxHeavyMax && daeValueAttributeEncumbranceMaxHeavyMax > 0) {
-        //   heavyMax = daeValueAttributeEncumbranceMaxHeavyMax;
-        // }
+        const thresholds = calculateEncumbranceThresholds(actorEntity, {
+          strengthScore: max,
+          lightMultiplier,
+          mediumMultiplier,
+          heavyMultiplier,
+          daeIntegration,
+        });
+        lightMax = thresholds.lightMax;
+        mediumMax = thresholds.mediumMax;
+        heavyMax = thresholds.heavyMax;
       } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
         // ===============================
         // VEHICLE
@@ -830,53 +798,16 @@ export const VariantEncumbranceImpl = {
         // const max = (actorEntity.system.abilities.str.value * strengthMultiplier * modForSize).toNearest(0.1);
 
         max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-        const daeValueAttributeEncumbranceMax =
-          daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration")
-            ? retrieveAttributeEncumbranceMax(actorEntity, max)
-            : 0;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          max = daeValueAttributeEncumbranceMax;
-        }
-
-        const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-
-        // lightMax = lightMultiplier * strengthScore;
-        // mediumMax = mediumMultiplier * strengthScore;
-        // heavyMax = heavyMultiplier * strengthScore;
-
-        lightMax = lightMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          lightMax = lightMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxLightMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, lightMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxLightMax && daeValueAttributeEncumbranceMaxLightMax > 0) {
-        //   lightMax = daeValueAttributeEncumbranceMaxLightMax;
-        // }
-        mediumMax = mediumMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          mediumMax = mediumMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxMediumMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, mediumMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxMediumMax && daeValueAttributeEncumbranceMaxMediumMax > 0) {
-        //   mediumMax = daeValueAttributeEncumbranceMaxMediumMax;
-        // }
-        heavyMax = heavyMultiplier * strengthScore;
-        if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-          heavyMax = heavyMax / 3;
-        }
-        // const daeValueAttributeEncumbranceMaxHeavyMax =
-        //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-        //     ? retrieveAttributeEncumbranceMax(actorEntity, heavyMax)
-        //     : 0;
-        // if (daeValueAttributeEncumbranceMaxHeavyMax && daeValueAttributeEncumbranceMaxHeavyMax > 0) {
-        //   heavyMax = daeValueAttributeEncumbranceMaxHeavyMax;
-        // }
+        const thresholds = calculateEncumbranceThresholds(actorEntity, {
+          strengthScore: max,
+          lightMultiplier,
+          mediumMultiplier,
+          heavyMultiplier,
+          daeIntegration,
+        });
+        lightMax = thresholds.lightMax;
+        mediumMax = thresholds.mediumMax;
+        heavyMax = thresholds.heavyMax;
       }
 
       let encumbranceTier = ENCUMBRANCE_TIERS.NONE;
@@ -976,7 +907,10 @@ export const VariantEncumbranceImpl = {
     if (!actorEntity.system?.attributes) {
       return;
     }
-    const encumbrance = (actorEntity.system.attributes.encumbrance ??= {});
+    let encumbrance = actorEntity.system.attributes.encumbrance;
+    if (!encumbrance || typeof encumbrance !== "object") {
+      encumbrance = actorEntity.system.attributes.encumbrance = {};
+    }
     encumbrance.value = dataEncumbrance.value;
     encumbrance.max = dataEncumbrance.max;
     encumbrance.pct = dataEncumbrance.pct;
@@ -1654,58 +1588,23 @@ function _standardActorWeightCalculation(actorEntity) {
         : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplierMetric")
       : game.settings.get(CONSTANTS.MODULE_ID, "heavyMultiplier");
   let heavyMax; // heavyMultiplier * strengthScore;
+  const daeIntegration = daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration");
 
   let dataEncumbrance;
   if (actorEntity.type === EncumbranceActorType.CHARACTER) {
     dataEncumbrance = _standardCharacterWeightCalculation(actorEntity);
 
-    let max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-    const daeValueAttributeEncumbranceMax =
-      daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration")
-        ? retrieveAttributeEncumbranceMax(actorEntity, max)
-        : 0;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      max = daeValueAttributeEncumbranceMax;
-    }
-
-    const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-
-    // lightMax = lightMultiplier * strengthScore;
-    // mediumMax = mediumMultiplier * strengthScore;
-    // heavyMax = heavyMultiplier * strengthScore;
-    lightMax = lightMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      lightMax = lightMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxLightMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, lightMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxLightMax && daeValueAttributeEncumbranceMaxLightMax > 0) {
-    //   lightMax = daeValueAttributeEncumbranceMaxLightMax;
-    // }
-    mediumMax = mediumMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      mediumMax = mediumMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxMediumMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, mediumMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxMediumMax && daeValueAttributeEncumbranceMaxMediumMax > 0) {
-    //   mediumMax = daeValueAttributeEncumbranceMaxMediumMax;
-    // }
-    heavyMax = heavyMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      heavyMax = heavyMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxHeavyMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, heavyMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxHeavyMax && daeValueAttributeEncumbranceMaxHeavyMax > 0) {
-    //   heavyMax = daeValueAttributeEncumbranceMaxHeavyMax;
-    // }
+    const strengthScore = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
+    const thresholds = calculateEncumbranceThresholds(actorEntity, {
+      strengthScore,
+      lightMultiplier,
+      mediumMultiplier,
+      heavyMultiplier,
+      daeIntegration,
+    });
+    lightMax = thresholds.lightMax;
+    mediumMax = thresholds.mediumMax;
+    heavyMax = thresholds.heavyMax;
   } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
     dataEncumbrance = _standardVehicleWeightCalculation(actorEntity);
     // Integration with DragonFlagon Quality of Life, Vehicle Cargo Capacity Unit Feature
@@ -1789,53 +1688,17 @@ function _standardActorWeightCalculation(actorEntity) {
   } else {
     dataEncumbrance = _standardCharacterWeightCalculation(actorEntity);
 
-    let max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-    const daeValueAttributeEncumbranceMax =
-      daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration")
-        ? retrieveAttributeEncumbranceMax(actorEntity, max)
-        : 0;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      max = daeValueAttributeEncumbranceMax;
-    }
-
-    const strengthScore = max; // actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-
-    // lightMax = lightMultiplier * strengthScore;
-    // mediumMax = mediumMultiplier * strengthScore;
-    // heavyMax = heavyMultiplier * strengthScore;
-    lightMax = lightMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      lightMax = lightMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxLightMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, lightMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxLightMax && daeValueAttributeEncumbranceMaxLightMax > 0) {
-    //   lightMax = daeValueAttributeEncumbranceMaxLightMax;
-    // }
-    mediumMax = mediumMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      mediumMax = mediumMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxMediumMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, mediumMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxMediumMax && daeValueAttributeEncumbranceMaxMediumMax > 0) {
-    //   mediumMax = daeValueAttributeEncumbranceMaxMediumMax;
-    // }
-    heavyMax = heavyMultiplier * strengthScore;
-    if (daeValueAttributeEncumbranceMax && daeValueAttributeEncumbranceMax > 0) {
-      heavyMax = heavyMax / 3;
-    }
-    // const daeValueAttributeEncumbranceMaxHeavyMax =
-    //   daeActive && game.settings.get(CONSTANTS.MODULE_ID, 'enableDAEIntegration')
-    //     ? retrieveAttributeEncumbranceMax(actorEntity, heavyMax)
-    //     : 0;
-    // if (daeValueAttributeEncumbranceMaxHeavyMax && daeValueAttributeEncumbranceMaxHeavyMax > 0) {
-    //   heavyMax = daeValueAttributeEncumbranceMaxHeavyMax;
-    // }
+    const strengthScore = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
+    const thresholds = calculateEncumbranceThresholds(actorEntity, {
+      strengthScore,
+      lightMultiplier,
+      mediumMultiplier,
+      heavyMultiplier,
+      daeIntegration,
+    });
+    lightMax = thresholds.lightMax;
+    mediumMax = thresholds.mediumMax;
+    heavyMax = thresholds.heavyMax;
   }
 
   let encumbranceTier = ENCUMBRANCE_TIERS.NONE;

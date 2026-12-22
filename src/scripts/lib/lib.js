@@ -435,23 +435,36 @@ function readActiveEffectChangeType(change) {
   return change?.type;
 }
 
+/** Active effect change keys adjusting the variant encumbrance maximum. */
+const ENCUMBRANCE_MAX_CHANGE_KEYS = ["system.attributes.encumbrance.max"];
+
+/** Active effect change keys adjusting the encumbered threshold, the native system key first. */
+const ENCUMBRANCE_LIGHT_CHANGE_KEYS = [
+  "system.attributes.encumbrance.thresholds.encumbered",
+  "system.attributes.encumbrance",
+];
+
+/** Active effect change keys adjusting the heavily encumbered threshold, the native system key first. */
+const ENCUMBRANCE_MEDIUM_CHANGE_KEYS = [
+  "system.attributes.encumbrance.thresholds.heavilyEncumbered",
+  "system.attributes.encumbrance.heavily",
+];
+
 /**
- * Apply the active effect changes targeting the encumbrance maximum.
+ * Apply the active effect change found on the first matching key to a standard value.
+ * The keys are read in order, so a specific threshold key wins over its alias.
  * @param {object} actorEntity The actor whose effects are read
- * @param {number} standardValueN The standard maximum before effects
- * @returns {number} The effective encumbrance maximum
+ * @param {string[]} keys The change keys to read, in priority order
+ * @param {number} standardValueN The standard value before effects
+ * @returns {number} The effective value, or 0 when no change applies
  */
-export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
-  // const standardValueS = foundry.utils.getProperty(actor, 'system.attributes.encumbrance.max');
-  // let standardValueN = 0;
-  // try {
-  //   standardValueN = Number(standardValueS);
-  // } catch (e) {
-  //   standardValueN = 0;
-  // }
-  const daeValue = retrieveActiveEffectDataChangeByKey(actorEntity, "system.attributes.encumbrance.max");
-  try {
-    if (daeValue) {
+export function retrieveAttributeChangeValue(actorEntity, keys, standardValueN) {
+  for (const key of keys) {
+    const daeValue = retrieveActiveEffectDataChangeByKey(actorEntity, key);
+    if (!daeValue) {
+      continue;
+    }
+    try {
       const valueN = Number(daeValue.value);
       const changeType = readActiveEffectChangeType(daeValue);
       if (changeType === "add") {
@@ -463,16 +476,67 @@ export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
       } else if (changeType === "custom" || changeType === "override" || changeType === "upgrade") {
         return valueN;
       } else {
-        Logger.warn(`Can't parse the change type ${daeValue.type} for 'data.attributes.encumbrance.max'`);
+        Logger.warn(`Can't parse the change type ${daeValue.type} for '${key}'`);
         return 0;
       }
-    } else {
+    } catch {
+      Logger.warn(`Can't parse the value ${daeValue} for '${key}'`);
       return 0;
     }
-  } catch {
-    Logger.warn(`Can't parse the value ${daeValue} for 'data.attributes.encumbrance.max'`);
-    return 0;
   }
+  return 0;
+}
+
+/**
+ * Apply the active effect changes targeting the encumbrance maximum.
+ * @param {object} actorEntity The actor whose effects are read
+ * @param {number} standardValueN The standard maximum before effects
+ * @returns {number} The effective encumbrance maximum
+ */
+export function retrieveAttributeEncumbranceMax(actorEntity, standardValueN) {
+  return retrieveAttributeChangeValue(actorEntity, ENCUMBRANCE_MAX_CHANGE_KEYS, standardValueN);
+}
+
+/**
+ * Compute the variant encumbrance thresholds of a Strength based actor.
+ * The standard thresholds are the Strength score multiplied by the configured multipliers.
+ * When the DAE integration is active, a change on the maximum scales the two lower levels
+ * with the same ratio and the level keys adjust the single thresholds on top of that value.
+ * @param {object} actorEntity The actor whose effects are read
+ * @param {object} options The calculation inputs
+ * @param {number} options.strengthScore The Strength score used as the threshold base
+ * @param {number} options.lightMultiplier The multiplier of the encumbered threshold
+ * @param {number} options.mediumMultiplier The multiplier of the heavily encumbered threshold
+ * @param {number} options.heavyMultiplier The multiplier of the maximum threshold
+ * @param {boolean} options.daeIntegration Whether the DAE integration is active
+ * @returns {{lightMax: number, mediumMax: number, heavyMax: number}} The three thresholds
+ */
+export function calculateEncumbranceThresholds(
+  actorEntity,
+  { strengthScore, lightMultiplier, mediumMultiplier, heavyMultiplier, daeIntegration },
+) {
+  let lightMax = lightMultiplier * strengthScore;
+  let mediumMax = mediumMultiplier * strengthScore;
+  let heavyMax = heavyMultiplier * strengthScore;
+  if (daeIntegration) {
+    const daeHeavyMax = retrieveAttributeEncumbranceMax(actorEntity, heavyMax);
+    if (daeHeavyMax > 0) {
+      heavyMax = daeHeavyMax;
+      if (heavyMultiplier > 0) {
+        lightMax = (heavyMax * lightMultiplier) / heavyMultiplier;
+        mediumMax = (heavyMax * mediumMultiplier) / heavyMultiplier;
+      }
+    }
+    const daeLightMax = retrieveAttributeChangeValue(actorEntity, ENCUMBRANCE_LIGHT_CHANGE_KEYS, lightMax);
+    if (daeLightMax > 0) {
+      lightMax = daeLightMax;
+    }
+    const daeMediumMax = retrieveAttributeChangeValue(actorEntity, ENCUMBRANCE_MEDIUM_CHANGE_KEYS, mediumMax);
+    if (daeMediumMax > 0) {
+      mediumMax = daeMediumMax;
+    }
+  }
+  return { lightMax, mediumMax, heavyMax };
 }
 
 /**

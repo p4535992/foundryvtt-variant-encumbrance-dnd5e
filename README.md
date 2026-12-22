@@ -215,6 +215,20 @@ variant-encumbrance-dnd5e: {
 - **enabledwebulk**: whether the module manages the bulk calculation on the actor.
 - **mapItemEncumbrance**: the internal map of the item weight values modified by this module.
 
+### Dynamic Active Effects (DAE) integration
+
+When the [Dynamic Active Effects](https://gitlab.com/tposney/dae) module is active and the module setting _Enable DAE integration_ is on, the Active Effect changes that target the encumbrance keys adjust the variant thresholds. The changes are read from the actor Active Effects, so a change created by DAE or by the standard Active Effects mechanism works the same way.
+
+| Active Effect change key                                     | Threshold adjusted                  |
+| ------------------------------------------------------------ | ----------------------------------- |
+| `system.attributes.encumbrance.max`                          | maximum carrying capacity           |
+| `system.attributes.encumbrance.thresholds.encumbered`        | encumbered (light) threshold        |
+| `system.attributes.encumbrance.thresholds.heavilyEncumbered` | heavily encumbered threshold        |
+| `system.attributes.encumbrance`                              | encumbered (light) threshold, alias |
+| `system.attributes.encumbrance.heavily`                      | heavily encumbered threshold, alias |
+
+The change type is applied to the standard value of the key: `add` and `downgrade` add or subtract the value, `multiply` multiplies it, and `override`, `upgrade` and `custom` replace it. A change on the maximum scales the two lower levels with the same ratio used by the module multipliers, so with the default 5/10/15 multipliers a maximum of 340 lb gives thresholds of 113.3 lb and 226.7 lb. The level keys are applied after that scaling, and the native system key wins over its alias when both are present.
+
 ### Hooks
 
 Since version 0.14.X you can add your own code to customize the item weight. The module checks these keys on the options object:
@@ -342,7 +356,7 @@ The bulk meter turns red above the full inventory slots, where the actor is encu
 
 - Because the module rechecks and refreshes the flags every time an item with weight is inserted, updated, deleted or edited, an attentive player may notice a slowdown on large inventories.
 - Some character sheets are not supported; open an issue and a fix will be attempted.
-- The module is not fully synchronized with DAE in favour of the standard Active Effects mechanism, although DAE can still be used on the Active Effects.
+- The DAE integration reads the Active Effect changes on the encumbrance keys only; the other DAE features are not interpreted by the module.
 - The vehicle sheet has not been fully tested; feedback is welcome.
 
 ## Documentation

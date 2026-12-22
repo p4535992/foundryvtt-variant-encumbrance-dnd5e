@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MODULE_ID } from "../src/scripts/constants.js";
+import { calculateEncumbranceThresholds } from "../src/scripts/lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "../src/scripts/lib/variant-encumbrance-dnd5e-helpers.js";
 import { VariantEncumbranceImpl } from "../src/scripts/variant-encumbrance-impl.js";
 
@@ -110,4 +111,94 @@ test("the prepare-time variant values need the enabled setting and the per-actor
   VariantEncumbranceImpl.applyVariantEncumbranceOnPrepare(actor);
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], [actor, items.contents, false, false, true]);
+});
+
+/**
+ * Build an actor carrying one enabled active effect with the supplied changes.
+ * @param {object[]} changes The active effect changes
+ * @returns {object} The actor stub read by the effect lookup
+ */
+function createThresholdActor(changes) {
+  return {
+    documentName: "Actor",
+    effects: [{ disabled: false, system: { changes } }],
+  };
+}
+
+/**
+ * Compare the three thresholds allowing the floating point rounding of the ratios.
+ * @param {object} actual The computed thresholds
+ * @param {object} expected The expected thresholds
+ * @returns {void}
+ */
+function assertThresholds(actual, expected) {
+  for (const key of ["lightMax", "mediumMax", "heavyMax"]) {
+    assert.ok(Math.abs(actual[key] - expected[key]) < 1e-9, `${key}: ${actual[key]} instead of ${expected[key]}`);
+  }
+}
+
+test("the variant thresholds follow the DAE maximum and the encumbrance level keys", (t) => {
+  const previousGame = globalThis.game;
+  const previousRoll = globalThis.Roll;
+  globalThis.game = { user: { isGM: true } };
+  globalThis.Roll = { safeEval: (expression) => Number(expression) };
+  t.after(() => {
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+    if (previousRoll === undefined) delete globalThis.Roll;
+    else globalThis.Roll = previousRoll;
+  });
+
+  const multipliers = { strengthScore: 16, lightMultiplier: 5, mediumMultiplier: 10, heavyMultiplier: 15 };
+  const calculate = (changes, daeIntegration = true) =>
+    calculateEncumbranceThresholds(createThresholdActor(changes), { ...multipliers, daeIntegration });
+
+  assertThresholds(calculate([]), { lightMax: 80, mediumMax: 160, heavyMax: 240 });
+  assertThresholds(calculate([{ key: "system.attributes.encumbrance.max", type: "add", value: "100", priority: 0 }]), {
+    lightMax: 340 / 3,
+    mediumMax: 680 / 3,
+    heavyMax: 340,
+  });
+  assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.thresholds.encumbered", type: "add", value: "50", priority: 0 }]),
+    { lightMax: 130, mediumMax: 160, heavyMax: 240 },
+  );
+  assertThresholds(
+    calculate([
+      {
+        key: "system.attributes.encumbrance.thresholds.heavilyEncumbered",
+        type: "override",
+        value: "200",
+        priority: 0,
+      },
+    ]),
+    { lightMax: 80, mediumMax: 200, heavyMax: 240 },
+  );
+  assertThresholds(calculate([{ key: "system.attributes.encumbrance", type: "add", value: "30", priority: 0 }]), {
+    lightMax: 110,
+    mediumMax: 160,
+    heavyMax: 240,
+  });
+  assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.heavily", type: "add", value: "40", priority: 0 }]),
+    { lightMax: 80, mediumMax: 200, heavyMax: 240 },
+  );
+  assertThresholds(
+    calculate([
+      { key: "system.attributes.encumbrance.max", type: "add", value: "100", priority: 0 },
+      { key: "system.attributes.encumbrance.thresholds.encumbered", type: "add", value: "50", priority: 0 },
+    ]),
+    { lightMax: 340 / 3 + 50, mediumMax: 680 / 3, heavyMax: 340 },
+  );
+  assertThresholds(
+    calculate([
+      { key: "system.attributes.encumbrance.thresholds.encumbered", type: "override", value: "120", priority: 0 },
+      { key: "system.attributes.encumbrance", type: "override", value: "999", priority: 0 },
+    ]),
+    { lightMax: 120, mediumMax: 160, heavyMax: 240 },
+  );
+  assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.max", type: "add", value: "100", priority: 0 }], false),
+    { lightMax: 80, mediumMax: 160, heavyMax: 240 },
+  );
 });

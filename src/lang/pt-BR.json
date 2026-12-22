@@ -135,7 +135,7 @@
       },
       "enableDAEIntegration": {
         "name": "Ativar integração DAE",
-        "hint": "Se ativado, esta configuração aplicará o valor recuperado pelos efeitos DAE aos atributos 'system.attributes.encumbrance.max' e 'system.attributes.capacity.cargo' SE o módulo 'DAE' estiver presente e ativo."
+        "hint": "Se ativado, o módulo aplica as alterações de efeito ativo na capacidade máxima de carga, nos limites de sobrecarga e de sobrecarga pesada e na capacidade de carga do veículo, quando o módulo 'DAE' estiver presente e ativo."
       },
       "doNotShowCustomizedWeightOnItemSheet": {
         "name": "Não exibir peso personalizado na ficha do item",

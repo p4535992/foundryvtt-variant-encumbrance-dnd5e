@@ -6,6 +6,15 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+### Added
+
+- The DAE integration reads the Active Effect changes on the encumbered and heavily encumbered thresholds (`system.attributes.encumbrance.thresholds.encumbered`, `system.attributes.encumbrance.thresholds.heavilyEncumbered` and the `system.attributes.encumbrance` and `system.attributes.encumbrance.heavily` aliases), so an effect can adjust the two lower variant levels instead of the maximum only (issue #38).
+
+### Fixed
+
+- A change on `system.attributes.encumbrance.max` is applied to the maximum carrying capacity instead of the Strength score, and the two lower thresholds follow the same ratio used by the module multipliers: with the default 5/10/15 multipliers a maximum of 340 lb gives thresholds of 113.3 lb and 226.7 lb instead of 193.3 lb, 386.7 lb and 580 lb.
+- An Active Effect overriding the whole `system.attributes.encumbrance` object no longer breaks the actor preparation.
+
 ## [14.0.0] - 2026-12-21
 
 ### Added

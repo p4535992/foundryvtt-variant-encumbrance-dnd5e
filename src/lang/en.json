@@ -135,7 +135,7 @@
       },
       "enableDAEIntegration": {
         "name": "Enable DAE integration",
-        "hint": "If enabled, this setting will apply the value recovered by the DAE effects to the 'system.attributes.encumbrance.max' and 'system.attributes.capacity.cargo' attributes IF the 'DAE' module is present and active."
+        "hint": "If enabled, the module applies the active effect changes on the encumbrance maximum, on the encumbered and heavily encumbered thresholds and on the vehicle cargo capacity, when the 'DAE' module is present and active."
       },
       "doNotShowCustomizedWeightOnItemSheet": {
         "name": "Do not show customized weight on item sheet",
