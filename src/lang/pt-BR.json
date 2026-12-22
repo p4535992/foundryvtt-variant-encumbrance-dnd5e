@@ -287,6 +287,18 @@
       "customRules": {
         "name": "Limites do sistema Personalizado",
         "hint": "Limites do sistema Personalizado, editados na janela do sistema Personalizado."
+      },
+      "standardEffects": {
+        "name": "Efeitos do sistema Padrão",
+        "hint": "Alterações de Active Effect dos efeitos do sistema Padrão, editadas na janela de efeitos do sistema Padrão."
+      },
+      "bulkEffects": {
+        "name": "Efeitos do sistema Volume",
+        "hint": "Alterações de Active Effect dos efeitos do sistema Volume, editadas na janela de efeitos do sistema Volume."
+      },
+      "customEffects": {
+        "name": "Efeitos do sistema Personalizado",
+        "hint": "Alterações de Active Effect dos efeitos do sistema Personalizado, editadas na janela de efeitos do sistema Personalizado."
       }
     },
     "dialogs": {
@@ -378,6 +390,60 @@
         "invalidSpeed": "Linha {row}: o valor de velocidade deve ser zero ou positivo.",
         "notAscending": "Linha {row}: o limite deve ser maior que o anterior.",
         "lastEffect": "O último limite deve aplicar o efeito de excesso de carga."
+      }
+    },
+    "effects": {
+      "title": {
+        "standard": "Efeitos de carga Padrão",
+        "bulk": "Efeitos de carga Volume",
+        "custom": "Efeitos de carga Personalizado"
+      },
+      "menu": {
+        "standard": {
+          "name": "Efeitos do sistema Padrão",
+          "label": "Editar efeitos padrão",
+          "hint": "Edita as alterações de Active Effect dos efeitos Sobrecarga, Sobrecarga pesada e Excesso de carga do sistema Padrão."
+        },
+        "bulk": {
+          "name": "Efeitos do sistema Volume",
+          "label": "Editar efeitos Volume",
+          "hint": "Edita as alterações de Active Effect dos efeitos Sobrecarga, Sobrecarga pesada e Excesso de carga do sistema Volume."
+        },
+        "custom": {
+          "name": "Efeitos do sistema Personalizado",
+          "label": "Editar efeitos personalizados",
+          "hint": "Edita as alterações de Active Effect dos efeitos Sobrecarga, Sobrecarga pesada e Excesso de carga do sistema Personalizado."
+        }
+      },
+      "hint": {
+        "standard": "Cada linha é uma alteração de Active Effect aplicada enquanto o efeito está ativo: a chave é o caminho do documento a alterar (ex. system.attributes.ac.bonus), o tipo indica como o valor é aplicado e o valor é a quantidade. O módulo ainda adiciona as alterações de velocidade calculadas na linha de limite, portanto não as duplique.",
+        "bulk": "Cada linha é uma alteração de Active Effect aplicada enquanto o efeito está ativo: a chave é o caminho do documento a alterar (ex. system.attributes.ac.bonus), o tipo indica como o valor é aplicado e o valor é a quantidade. O módulo ainda adiciona o multiplicador de velocidade calculado na linha de limite, portanto não o duplique.",
+        "custom": "Cada linha é uma alteração de Active Effect aplicada enquanto o efeito está ativo. O sistema Personalizado mantém suas próprias alterações em vez de herdar as do sistema base: a chave é o caminho do documento a alterar (ex. system.attributes.ac.bonus), o tipo indica como o valor é aplicado e o valor é a quantidade. O módulo ainda adiciona as alterações de velocidade calculadas na linha de limite, portanto não as duplique."
+      },
+      "column": {
+        "key": "Chave da alteração",
+        "type": "Tipo",
+        "value": "Valor"
+      },
+      "type": {
+        "add": "Adicionar",
+        "subtract": "Subtrair",
+        "multiply": "Multiplicar",
+        "override": "Substituir",
+        "upgrade": "Aprimorar",
+        "downgrade": "Reduzir",
+        "custom": "Personalizado"
+      },
+      "empty": "Nenhuma alteração: o efeito aplica apenas a penalidade de velocidade adicionada pelo módulo.",
+      "addChange": "Adicionar alteração",
+      "removeChange": "Remover",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "reset": "Restaurar padrões",
+      "saved": "Efeitos de carga salvos.",
+      "error": {
+        "emptyKey": "{effect}, alteração {row}: a chave está vazia.",
+        "invalidType": "{effect}, alteração {row}: o tipo de alteração não é válido."
       }
     },
     "effect": {

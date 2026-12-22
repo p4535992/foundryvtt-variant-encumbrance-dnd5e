@@ -5,11 +5,18 @@
 
 import CONSTANTS from "./constants.js";
 import {
+  BulkEffectsApplication,
+  CustomEffectsApplication,
+  StandardEffectsApplication,
+  buildEffectsMenuHint,
+} from "./applications/encumbrance-effects.js";
+import {
   BulkRulesApplication,
   CustomRulesApplication,
   StandardRulesApplication,
   buildRulesMenuHint,
 } from "./applications/encumbrance-rules.js";
+import { EFFECT_SETTING_KEYS, createDefaultEffectDefinitions } from "./lib/encumbrance-effect-definitions.js";
 import {
   createDefaultRules,
   DOMINANT_SYSTEM_SETTING,
@@ -655,6 +662,41 @@ export function registerEncumbranceSettings() {
       get: () => buildRulesMenuHint(system),
     });
     game.settings.registerMenu(CONSTANTS.MODULE_ID, `${RULES_SETTING_KEYS[system]}Menu`, menu);
+  }
+
+  // The effect definitions hold the Active Effect changes of the three encumbrance effects of
+  // each system; the dialogs own the whole object, so the settings stay hidden.
+  for (const system of Object.values(ENCUMBRANCE_SYSTEMS)) {
+    game.settings.register(CONSTANTS.MODULE_ID, EFFECT_SETTING_KEYS[system], {
+      name: `${CONSTANTS.MODULE_ID}.setting.${EFFECT_SETTING_KEYS[system]}.name`,
+      hint: `${CONSTANTS.MODULE_ID}.setting.${EFFECT_SETTING_KEYS[system]}.hint`,
+      scope: "world",
+      config: false,
+      default: createDefaultEffectDefinitions(),
+      type: Object,
+    });
+  }
+
+  const effectsMenus = {
+    [ENCUMBRANCE_SYSTEMS.STANDARD]: StandardEffectsApplication,
+    [ENCUMBRANCE_SYSTEMS.BULK]: BulkEffectsApplication,
+    [ENCUMBRANCE_SYSTEMS.CUSTOM]: CustomEffectsApplication,
+  };
+  for (const [system, application] of Object.entries(effectsMenus)) {
+    const menu = {
+      name: `${CONSTANTS.MODULE_ID}.effects.menu.${system}.name`,
+      label: `${CONSTANTS.MODULE_ID}.effects.menu.${system}.label`,
+      icon: "fa-solid fa-wand-magic-sparkles",
+      type: application,
+      restricted: true,
+    };
+    // The hint is localized, so it is read when the settings window renders instead of being
+    // fixed during init.
+    Object.defineProperty(menu, "hint", {
+      enumerable: true,
+      get: () => buildEffectsMenuHint(system),
+    });
+    game.settings.registerMenu(CONSTANTS.MODULE_ID, `${EFFECT_SETTING_KEYS[system]}Menu`, menu);
   }
 
   // =============================================================================================================

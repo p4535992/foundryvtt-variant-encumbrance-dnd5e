@@ -372,3 +372,84 @@
     justify-content: space-between;
     gap: 0.75rem;
 }
+
+/* Effects editor dialogs. */
+
+.#{$module-id} .encumbrance-effects__body {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.#{$module-id} .encumbrance-effects__body > * {
+    min-width: 0;
+}
+
+.#{$module-id} .encumbrance-effects__hint,
+.#{$module-id} .encumbrance-effects__empty {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.#{$module-id} .encumbrance-effects__effect {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: start;
+}
+
+.#{$module-id} .encumbrance-effects__title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border: 0;
+}
+
+.#{$module-id} .encumbrance-effects__table .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.#{$module-id} .encumbrance-effects__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.#{$module-id} .encumbrance-effects__table th {
+    padding: 0.35rem 0.4rem;
+    text-align: left;
+    font-size: 0.8rem;
+    white-space: normal;
+}
+
+.#{$module-id} .encumbrance-effects__table td {
+    padding: 0.25rem 0.4rem;
+    vertical-align: middle;
+}
+
+.#{$module-id} .encumbrance-effects__table th:last-child,
+.#{$module-id} .encumbrance-effects__table td:last-child {
+    width: 3rem;
+    text-align: center;
+}
+
+.#{$module-id} .encumbrance-effects__table input[type="text"],
+.#{$module-id} .encumbrance-effects__table select {
+    width: 100%;
+    min-width: 0;
+    padding: 0 0.3rem;
+    font-size: 0.85rem;
+}
+
+.#{$module-id} .encumbrance-effects__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+}

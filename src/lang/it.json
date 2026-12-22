@@ -291,6 +291,18 @@
       "customRules": {
         "name": "Soglie del sistema Personalizzato",
         "hint": "Soglie del sistema Personalizzato, modificate dal dialogo del sistema Personalizzato."
+      },
+      "standardEffects": {
+        "name": "Effetti del sistema Standard",
+        "hint": "Modifiche di Active Effect degli effetti del sistema Standard, modificate dal dialogo degli effetti del sistema Standard."
+      },
+      "bulkEffects": {
+        "name": "Effetti del sistema Bulk",
+        "hint": "Modifiche di Active Effect degli effetti del sistema Bulk, modificate dal dialogo degli effetti del sistema Bulk."
+      },
+      "customEffects": {
+        "name": "Effetti del sistema Personalizzato",
+        "hint": "Modifiche di Active Effect degli effetti del sistema Personalizzato, modificate dal dialogo degli effetti del sistema Personalizzato."
       }
     },
     "dialogs": {
@@ -383,6 +395,61 @@
         "invalidSpeed": "Riga {row}: il valore di velocità deve essere zero o positivo.",
         "notAscending": "Riga {row}: la soglia deve essere maggiore della precedente.",
         "lastEffect": "L'ultima soglia deve applicare l'effetto sovraccarico."
+      }
+    },
+
+    "effects": {
+      "title": {
+        "standard": "Effetti di ingombro Standard",
+        "bulk": "Effetti di ingombro Bulk",
+        "custom": "Effetti di ingombro Personalizzato"
+      },
+      "menu": {
+        "standard": {
+          "name": "Effetti del sistema Standard",
+          "label": "Modifica gli effetti standard",
+          "hint": "Modifica le modifiche di Active Effect degli effetti Ingombro, Ingombro pesante e Sovraccarico del sistema standard."
+        },
+        "bulk": {
+          "name": "Effetti del sistema Bulk",
+          "label": "Modifica gli effetti Bulk",
+          "hint": "Modifica le modifiche di Active Effect degli effetti Ingombro, Ingombro pesante e Sovraccarico del sistema Bulk."
+        },
+        "custom": {
+          "name": "Effetti del sistema Personalizzato",
+          "label": "Modifica gli effetti personalizzati",
+          "hint": "Modifica le modifiche di Active Effect degli effetti Ingombro, Ingombro pesante e Sovraccarico del sistema personalizzato."
+        }
+      },
+      "hint": {
+        "standard": "Ogni riga è una modifica di Active Effect applicata mentre l'effetto è attivo: la chiave è il percorso del documento da modificare (es. system.attributes.ac.bonus), il tipo indica come viene applicato il valore e il valore è la quantità. Il modulo aggiunge comunque le modifiche di velocità calcolate dalla riga di soglia, quindi non duplicarle.",
+        "bulk": "Ogni riga è una modifica di Active Effect applicata mentre l'effetto è attivo: la chiave è il percorso del documento da modificare (es. system.attributes.ac.bonus), il tipo indica come viene applicato il valore e il valore è la quantità. Il modulo aggiunge comunque il moltiplicatore di velocità calcolato dalla riga di soglia, quindi non duplicarlo.",
+        "custom": "Ogni riga è una modifica di Active Effect applicata mentre l'effetto è attivo. Il sistema personalizzato mantiene le proprie modifiche invece di ereditare quelle del sistema base: la chiave è il percorso del documento da modificare (es. system.attributes.ac.bonus), il tipo indica come viene applicato il valore e il valore è la quantità. Il modulo aggiunge comunque le modifiche di velocità calcolate dalla riga di soglia, quindi non duplicarle."
+      },
+      "column": {
+        "key": "Chiave della modifica",
+        "type": "Tipo",
+        "value": "Valore"
+      },
+      "type": {
+        "add": "Aggiungi",
+        "subtract": "Sottrai",
+        "multiply": "Moltiplica",
+        "override": "Sostituisci",
+        "upgrade": "Potenziamento",
+        "downgrade": "Attenuazione",
+        "custom": "Personalizzato"
+      },
+      "empty": "Nessuna modifica: l'effetto applica solo la penalità di velocità aggiunta dal modulo.",
+      "addChange": "Aggiungi modifica",
+      "removeChange": "Rimuovi",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "reset": "Ripristina i valori predefiniti",
+      "saved": "Effetti di ingombro salvati.",
+      "error": {
+        "emptyKey": "{effect}, modifica {row}: la chiave è vuota.",
+        "invalidType": "{effect}, modifica {row}: il tipo di modifica non è valido."
       }
     },
 

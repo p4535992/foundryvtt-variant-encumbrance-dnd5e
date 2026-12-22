@@ -25,8 +25,9 @@ These controlled tests validate the adapter contract without emulating all socke
 ## Version 14.0.1
 
 Version 14.0.1 adds the configurable threshold rules of the Standard, Bulk and Custom systems, the
-Italian translation, and the legend of the formula variables in the threshold rules dialogs and in
-the settings menu hints. The release was prepared with Node.js 26.13.1 and npm 11.6.2; the Create
+configurable Active Effect changes of the three encumbrance effects of each system, the Italian
+translation, and the legend of the formula variables in the threshold rules dialogs and in the
+settings menu hints. The release was prepared with Node.js 26.13.1 and npm 11.6.2; the Create
 Release workflow uses the Node.js version recorded in .nvmrc.
 
 On 2026-12-22, the production build was exercised in a licensed Foundry 14.371 world running D&D5e
@@ -34,9 +35,11 @@ On 2026-12-22, the production build was exercised in a licensed Foundry 14.371 w
 the base system name, the legend of the twelve formula variables and the threshold table, and the
 settings menu entry of each of the three systems repeated the same legend in its hint; switching
 the core language to Italian translated the module settings, the dialog and the hints. On the same
-tree, `npm run lint`, `npm run types:check`, `npm run docs:check`, the 168 unit tests, the
+tree, `npm run lint`, `npm run types:check`, `npm run docs:check`, the 172 unit tests, the
 production build, the distribution check, and the isolated release packaging with
-`npm run verify:package` passed.
+`npm run verify:package` passed. The effect definitions of the three systems are covered by the unit
+tests of the definition module (shipped defaults, normalization, validation and the per-system copy
+handed to the effect builders); the three effects dialogs were not exercised in a browser session.
 
 ## Version 14.0.0: historical baseline
 

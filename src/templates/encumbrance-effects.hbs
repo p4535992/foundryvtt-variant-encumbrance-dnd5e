@@ -1,0 +1,92 @@
+<div class="encumbrance-effects__body">
+    <p class="encumbrance-effects__hint">{{localize hint}}</p>
+
+    {{#each effects}}
+    <section class="encumbrance-effects__effect" data-effect="{{ id }}">
+        <h3 class="encumbrance-effects__title">{{localize label}}</h3>
+        {{#if hasChanges}}
+        <table class="encumbrance-effects__table">
+            <thead>
+                <tr>
+                    <th scope="col">{{localize labels.key}}</th>
+                    <th scope="col">{{localize labels.type}}</th>
+                    <th scope="col">{{localize labels.value}}</th>
+                    <th scope="col">
+                        <span class="sr-only">{{localize labels.removeChange}}</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each changes}}
+                <tr data-effect-change="{{ index }}">
+                    <td>
+                        <label class="sr-only" for="encumbrance-effects-key-{{ effectId }}-{{ index }}">
+                            {{localize labels.key}}
+                        </label>
+                        <input
+                            id="encumbrance-effects-key-{{ effectId }}-{{ index }}"
+                            type="text"
+                            name="effects.{{ effectId }}.changes.{{ index }}.key"
+                            value="{{ key }}"
+                        />
+                    </td>
+                    <td>
+                        <label class="sr-only" for="encumbrance-effects-type-{{ effectId }}-{{ index }}">
+                            {{localize labels.type}}
+                        </label>
+                        <select
+                            id="encumbrance-effects-type-{{ effectId }}-{{ index }}"
+                            name="effects.{{ effectId }}.changes.{{ index }}.type"
+                        >
+                            {{#each typeOptions}}
+                            <option value="{{ value }}" {{selectedAttr}}>{{localize label}}</option>
+                            {{/each}}
+                        </select>
+                    </td>
+                    <td>
+                        <label class="sr-only" for="encumbrance-effects-value-{{ effectId }}-{{ index }}">
+                            {{localize labels.value}}
+                        </label>
+                        <input
+                            id="encumbrance-effects-value-{{ effectId }}-{{ index }}"
+                            type="text"
+                            name="effects.{{ effectId }}.changes.{{ index }}.value"
+                            value="{{ value }}"
+                        />
+                    </td>
+                    <td>
+                        <button
+                            type="button"
+                            data-action="removeChange"
+                            data-effect="{{ effectId }}"
+                            data-index="{{ index }}"
+                            aria-label="{{localize labels.removeChange}}"
+                        >
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        {{else}}
+        <p class="encumbrance-effects__empty">{{localize labels.empty}}</p>
+        {{/if}}
+        <button type="button" data-action="addChange" data-effect="{{ id }}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            {{localize labels.addChange}}
+        </button>
+    </section>
+    {{/each}}
+
+    <footer class="encumbrance-effects__footer">
+        <button type="button" data-action="resetEffects">
+            <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+            {{localize labels.reset}}
+        </button>
+        <button type="submit">
+            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+            {{localize labels.save}}
+        </button>
+    </footer>
+</div>

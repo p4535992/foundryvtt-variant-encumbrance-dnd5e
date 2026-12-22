@@ -1,14 +1,7 @@
 ﻿// Import JavaScript modules
 import { EncumbranceActorType, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
 import Effect from "./effects/effect.js";
-import {
-  daeActive,
-  dfQualityLifeActive,
-  ENCUMBRANCE_STATE,
-  invMidiQol,
-  invPlusActive,
-  itemContainerActive,
-} from "./main.js";
+import { daeActive, dfQualityLifeActive, ENCUMBRANCE_STATE, invPlusActive, itemContainerActive } from "./main.js";
 import CONSTANTS from "./constants.js";
 import {
   calculateEncumbranceThresholds,
@@ -39,7 +32,9 @@ import {
   getEffectForTier,
   getTierForThresholds,
   readRules,
+  THRESHOLD_EFFECTS,
 } from "./lib/encumbrance-rules.js";
+import { readEffectChanges } from "./lib/encumbrance-effect-definitions.js";
 import { isDominantEncumbranceSystem, isForeignSystemEffect } from "./encumbrance-effects.js";
 
 /* ------------------------------------ */
@@ -975,24 +970,19 @@ export const VariantEncumbranceImpl = {
    * @param {string} effectName - the encumbrance state name
    * @param {object} actor - the effected actor
    * @param {number} speedDecrease - the speed penalty to apply
+   * @param {string} [system] - the system whose effect definition provides the changes
    */
-  addDynamicEffects: async function (effectName, actor, speedDecrease) {
+  addDynamicEffects: async function (effectName, actor, speedDecrease, system = ENCUMBRANCE_SYSTEMS.STANDARD) {
     const unitSystem = getUnitSystem();
-    // const invMidiQol = game.modules.get(CONSTANTS.MIDI_QOL_MODULE_ID)?.active;
     switch (effectName.toLowerCase()) {
       case ENCUMBRANCE_STATE.ENCUMBERED.toLowerCase(): {
-        const effect = VariantEncumbranceImpl._encumbered();
+        const effect = VariantEncumbranceImpl._encumbered(system);
         const speedDecreased = speedDecrease > 0 ? speedDecrease : unitSystem === "metric" ? 3 : 10;
         VariantEncumbranceImpl._addEncumbranceEffects(effect, actor, speedDecreased);
         return effect;
       }
       case ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED.toLowerCase(): {
-        let effect;
-        if (invMidiQol) {
-          effect = VariantEncumbranceImpl._heavilyEncumbered();
-        } else {
-          effect = VariantEncumbranceImpl._heavilyEncumberedNoMidi();
-        }
+        const effect = VariantEncumbranceImpl._heavilyEncumbered(system);
         const speedDecreased = speedDecrease > 0 ? speedDecrease : unitSystem === "metric" ? 6 : 20;
         VariantEncumbranceImpl._addEncumbranceEffects(effect, actor, speedDecreased);
         return effect;
@@ -1001,12 +991,7 @@ export const VariantEncumbranceImpl = {
         return null;
       }
       case ENCUMBRANCE_STATE.OVERBURDENED.toLowerCase(): {
-        let effect;
-        if (invMidiQol) {
-          effect = VariantEncumbranceImpl._overburdenedEncumbered();
-        } else {
-          effect = VariantEncumbranceImpl._overburdenedEncumberedNoMidi();
-        }
+        const effect = VariantEncumbranceImpl._overburdenedEncumbered(system);
         VariantEncumbranceImpl._addEncumbranceEffectsOverburdened(effect);
         return effect;
       }
@@ -1018,99 +1003,45 @@ export const VariantEncumbranceImpl = {
 
   /**
    * Build the encumbered tier configuration.
+   * The Active Effect changes come from the effect definition of the system in charge.
+   * @param {string} [system] - the system whose effect definition provides the changes
    * @returns {object} The encumbered tier data
    */
-  _encumbered: function () {
+  _encumbered: function (system = ENCUMBRANCE_SYSTEMS.STANDARD) {
     return new Effect({
       name: ENCUMBRANCE_STATE.ENCUMBERED,
       description: Logger.i18n(`${CONSTANTS.MODULE_ID}.effect.description.encumbered`),
       icon: "icons/svg/down.svg",
       isDynamic: true,
       transfer: true,
+      changes: readEffectChanges(system, THRESHOLD_EFFECTS.ENCUMBERED),
     });
   },
 
   /**
    * Build the heavily encumbered tier configuration.
+   * The Active Effect changes come from the effect definition of the system in charge.
+   * @param {string} [system] - the system whose effect definition provides the changes
    * @returns {object} The heavily encumbered tier data
    */
-  _heavilyEncumbered: function () {
+  _heavilyEncumbered: function (system = ENCUMBRANCE_SYSTEMS.STANDARD) {
     return new Effect({
       name: ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED,
       description: Logger.i18n(`${CONSTANTS.MODULE_ID}.effect.description.heavily_encumbered`),
       icon: "icons/svg/downgrade.svg",
       isDynamic: true,
       transfer: true,
-      changes: [
-        {
-          key: "flags.midi-qol.disadvantage.attack.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.attack.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.attack.con",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.con",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.con",
-          type: "custom",
-          value: "1",
-        },
-      ],
-    });
-  },
-
-  /**
-   * Build the heavily encumbered tier configuration used when MidiQOL is absent.
-   * @returns {object} The heavily encumbered tier data
-   */
-  _heavilyEncumberedNoMidi: function () {
-    return new Effect({
-      name: ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED,
-      description: Logger.i18n(`${CONSTANTS.MODULE_ID}.effect.description.heavily_encumbered`),
-      icon: "icons/svg/downgrade.svg",
-      isDynamic: true,
-      transfer: true,
-      changes: [],
+      changes: readEffectChanges(system, THRESHOLD_EFFECTS.HEAVILY_ENCUMBERED),
     });
   },
 
   /**
    * Build the overburdened tier configuration.
+   * The Active Effect changes come from the effect definition of the system in charge.
+   * @param {string} [system] - the system whose effect definition provides the changes
    * @returns {object} The overburdened tier data
    */
-  _overburdenedEncumbered: function () {
+  _overburdenedEncumbered: function (system = ENCUMBRANCE_SYSTEMS.STANDARD) {
     return new Effect({
       name: ENCUMBRANCE_STATE.OVERBURDENED,
       description: Logger.i18n(`${CONSTANTS.MODULE_ID}.effect.description.overburdened`),
@@ -1118,69 +1049,7 @@ export const VariantEncumbranceImpl = {
       icon: "icons/tools/smithing/anvil.webp",
       isDynamic: true,
       transfer: true,
-      changes: [
-        {
-          key: "flags.midi-qol.disadvantage.attack.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.attack.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.attack.con",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.check.con",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.str",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.dex",
-          type: "custom",
-          value: "1",
-        },
-        {
-          key: "flags.midi-qol.disadvantage.ability.save.con",
-          type: "custom",
-          value: "1",
-        },
-      ],
-    });
-  },
-
-  /**
-   * Build the overburdened tier configuration used when MidiQOL is absent.
-   * @returns {object} The overburdened tier data
-   */
-  _overburdenedEncumberedNoMidi: function () {
-    return new Effect({
-      name: ENCUMBRANCE_STATE.OVERBURDENED,
-      description: Logger.i18n(`${CONSTANTS.MODULE_ID}.effect.description.overburdened`),
-      // icon: 'icons/svg/hazard.svg',
-      icon: "icons/tools/smithing/anvil.webp",
-      isDynamic: true,
-      transfer: true,
-      changes: [],
+      changes: readEffectChanges(system, THRESHOLD_EFFECTS.OVERBURDENED),
     });
   },
 
@@ -1270,7 +1139,7 @@ export const VariantEncumbranceImpl = {
         speedDecrease = row?.speedDecrease ?? 0;
       }
     }
-    const effect = await VariantEncumbranceImpl.addDynamicEffects(effectName, actor, speedDecrease);
+    const effect = await VariantEncumbranceImpl.addDynamicEffects(effectName, actor, speedDecrease, system);
     if (effect) {
       effect.flags = {
         [CONSTANTS.MODULE_ID]: {

@@ -137,6 +137,18 @@ Each system reads its thresholds from its own rules, edited from the module sett
 
 ![The Bulk system rules dialog](wiki/screenshots/rules-bulk.png)
 
+### Encumbrance effect dialogs
+
+The Active Effect changes of the three encumbrance effects are configurable for each system, edited from the module settings menu: _Standard system effects_, _Bulk system effects_ and _Custom system effects_. Each dialog lists the Encumbered, Heavily Encumbered and Overburdened effect with its change rows: the key is the document path to change, the type is how the value is applied (`add`, `subtract`, `multiply`, `override`, `upgrade`, `downgrade` or `custom`) and the value is the amount. The dialogs validate the rows before saving and restore the shipped defaults on request. The movement speed changes computed from the threshold row are still added by the module, so a row must not duplicate them, and the custom system keeps its own changes instead of inheriting them from the base system.
+
+| Effect             | Shipped changes                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Encumbered         | None: the effect only applies the movement speed penalty of the threshold row                                                                    |
+| Heavily Encumbered | Nine `custom` changes on `flags.midi-qol.disadvantage.*`: attack rolls, ability checks and saving throws of Strength, Dexterity and Constitution |
+| Overburdened       | The same nine `custom` changes                                                                                                                   |
+
+A `custom` change is applied only by a module listening to the `applyActiveEffect` hook, so without MidiQOL the shipped disadvantage changes stay inert, while every other change type is applied by Foundry to the actor document.
+
 ### Item weight values
 
 The item sheet shows the values the module computes for the item: the suggested variant weight in the tooltip of the weight field, the bulk weight of the Bulk system and the custom weight of the Custom system. The inventory list of the actor adds the bulk and custom values under the weight of every item row, one line per enabled system.
@@ -272,7 +284,7 @@ Hooks.on("variant-encumbrance-dnd5e.customizeItemWeight", (actor, item, itemWeig
 
 ## Settings
 
-The full list of the 66 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
+The full list of the 69 registered settings, with keys, defaults and descriptions, is in the [settings reference](wiki/settings.md). The settings most tables change first are listed here.
 
 | Setting                                                           | Key                                    | Default             | Description                                                                                                            |
 | ----------------------------------------------------------------- | -------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |

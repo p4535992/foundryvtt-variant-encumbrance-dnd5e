@@ -287,6 +287,18 @@
       "customRules": {
         "name": "Custom system thresholds",
         "hint": "Thresholds of the Custom system, edited from the Custom system dialog."
+      },
+      "standardEffects": {
+        "name": "Standard system effects",
+        "hint": "Active Effect changes of the Standard system effects, edited from the Standard system effects dialog."
+      },
+      "bulkEffects": {
+        "name": "Bulk system effects",
+        "hint": "Active Effect changes of the Bulk system effects, edited from the Bulk system effects dialog."
+      },
+      "customEffects": {
+        "name": "Custom system effects",
+        "hint": "Active Effect changes of the Custom system effects, edited from the Custom system effects dialog."
       }
     },
     "dialogs": {
@@ -378,6 +390,60 @@
         "invalidSpeed": "Row {row}: the speed value must be zero or positive.",
         "notAscending": "Row {row}: the threshold must be greater than the previous one.",
         "lastEffect": "The last threshold must apply the overburdened effect."
+      }
+    },
+    "effects": {
+      "title": {
+        "standard": "Standard encumbrance effects",
+        "bulk": "Bulk encumbrance effects",
+        "custom": "Custom encumbrance effects"
+      },
+      "menu": {
+        "standard": {
+          "name": "Standard system effects",
+          "label": "Edit standard effects",
+          "hint": "Edit the Active Effect changes of the Encumbered, Heavily Encumbered and Overburdened effects of the standard system."
+        },
+        "bulk": {
+          "name": "Bulk system effects",
+          "label": "Edit bulk effects",
+          "hint": "Edit the Active Effect changes of the Encumbered, Heavily Encumbered and Overburdened effects of the bulk system."
+        },
+        "custom": {
+          "name": "Custom system effects",
+          "label": "Edit custom effects",
+          "hint": "Edit the Active Effect changes of the Encumbered, Heavily Encumbered and Overburdened effects of the custom system."
+        }
+      },
+      "hint": {
+        "standard": "Each row is one Active Effect change applied while the effect is active: the key is the document path to change (e.g. system.attributes.ac.bonus), the type is how the value is applied and the value is the amount. The module still adds the movement speed changes computed from the threshold row, so do not duplicate them.",
+        "bulk": "Each row is one Active Effect change applied while the effect is active: the key is the document path to change (e.g. system.attributes.ac.bonus), the type is how the value is applied and the value is the amount. The module still adds the movement speed multiplier computed from the threshold row, so do not duplicate it.",
+        "custom": "Each row is one Active Effect change applied while the effect is active. The custom system keeps its own changes instead of inheriting them from the base system: the key is the document path to change (e.g. system.attributes.ac.bonus), the type is how the value is applied and the value is the amount. The module still adds the movement speed changes computed from the threshold row, so do not duplicate them."
+      },
+      "column": {
+        "key": "Change key",
+        "type": "Type",
+        "value": "Value"
+      },
+      "type": {
+        "add": "Add",
+        "subtract": "Subtract",
+        "multiply": "Multiply",
+        "override": "Override",
+        "upgrade": "Upgrade",
+        "downgrade": "Downgrade",
+        "custom": "Custom"
+      },
+      "empty": "No changes: the effect only applies the movement speed penalty added by the module.",
+      "addChange": "Add change",
+      "removeChange": "Remove",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Restore defaults",
+      "saved": "Encumbrance effects saved.",
+      "error": {
+        "emptyKey": "{effect}, change {row}: the key is empty.",
+        "invalidType": "{effect}, change {row}: the change type is not valid."
       }
     },
     "effect": {
