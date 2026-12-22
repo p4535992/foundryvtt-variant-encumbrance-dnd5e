@@ -6,6 +6,16 @@ import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
 import { registerWrapper } from "./wrappers.js";
+import { readActiveSystems } from "./lib/encumbrance-rules.js";
+
+/**
+ * Check whether at least one encumbrance system is enabled.
+ * When every system is disabled the module leaves the native dnd5e encumbrance untouched.
+ * @returns {boolean} True when the module must apply its encumbrance rules
+ */
+function hasActiveEncumbranceSystem() {
+  return readActiveSystems().length > 0;
+}
 
 export let ENCUMBRANCE_STATE = {
   UNENCUMBERED: "", // "Unencumbered",
@@ -117,7 +127,10 @@ async function syncActorEncumbranceFlags(actorEntity) {
   }
   const synchronization = (async () => {
     const enableOnSpecificActor = game.settings.get(CONSTANTS.MODULE_ID, "enableVarianEncumbranceOnSpecificActor");
-    const flagGroups = [[EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE]];
+    const flagGroups = [];
+    if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
+      flagGroups.push([EncumbranceFlags.ENABLED_AE, EncumbranceFlags.ENABLED_WE]);
+    }
     if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
       flagGroups.push([EncumbranceFlags.ENABLED_AE_BULK, EncumbranceFlags.ENABLED_WE_BULK]);
     }
@@ -237,34 +250,38 @@ function buildActorHeaderControls(actorEntity) {
 export const initHooks = () => {
   // Logger.warn("Init Hooks processing");
 
-  CONFIG.DND5E.encumbrance.threshold.maximum.imperial =
-    game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
-
-  if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
-    CONFIG.DND5E.encumbrance.threshold.maximum.metric =
+  // The native dnd5e thresholds are only aligned when the Standard system is enabled, so
+  // disabling every system leaves the native encumbrance rule untouched.
+  if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
+    CONFIG.DND5E.encumbrance.threshold.maximum.imperial =
       game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
-  } else {
-    CONFIG.DND5E.encumbrance.threshold.maximum.metric =
-      game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric") ?? 7.5;
-  }
 
-  // Keep the native dnd5e thresholds aligned with the module multipliers so the system
-  // encumbrance meter and the native encumbrance statuses follow the same tiers.
-  CONFIG.DND5E.encumbrance.threshold.encumbered.imperial =
-    game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier") ?? 5;
-  CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.imperial =
-    game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier") ?? 10;
+    if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
+      CONFIG.DND5E.encumbrance.threshold.maximum.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier") ?? 15;
+    } else {
+      CONFIG.DND5E.encumbrance.threshold.maximum.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplierMetric") ?? 7.5;
+    }
 
-  if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
-    CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
+    // Keep the native dnd5e thresholds aligned with the module multipliers so the system
+    // encumbrance meter and the native encumbrance statuses follow the same tiers.
+    CONFIG.DND5E.encumbrance.threshold.encumbered.imperial =
       game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier") ?? 5;
-    CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
+    CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.imperial =
       game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier") ?? 10;
-  } else {
-    CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
-      game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplierMetric") ?? 2.5;
-    CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
-      game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplierMetric") ?? 5;
+
+    if (game.settings.get(CONSTANTS.MODULE_ID, "fakeMetricSystem")) {
+      CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplier") ?? 5;
+      CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplier") ?? 10;
+    } else {
+      CONFIG.DND5E.encumbrance.threshold.encumbered.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "lightMultiplierMetric") ?? 2.5;
+      CONFIG.DND5E.encumbrance.threshold.heavilyEncumbered.metric =
+        game.settings.get(CONSTANTS.MODULE_ID, "mediumMultiplierMetric") ?? 5;
+    }
   }
 
   CONFIG.DND5E.encumbrance.currencyPerWeight.imperial = game.settings.get(CONSTANTS.MODULE_ID, "currencyWeight") ?? 50;
@@ -379,8 +396,13 @@ export const readyHooks = async () => {
     if (!item) {
       return;
     }
+    if (!hasActiveEncumbranceSystem()) {
+      return;
+    }
     const system = data?.system ?? item.system;
-    VariantEncumbranceImpl.renderItemSheet(app, html, system, item);
+    if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
+      VariantEncumbranceImpl.renderItemSheet(app, html, system, item);
+    }
     if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
       VariantEncumbranceBulkImpl.renderItemSheet(app, html, system, item);
     }
@@ -401,6 +423,9 @@ export const readyHooks = async () => {
   async function handleRenderActorSheet(htmlElement, actorObject) {
     // Can't necessarily go straight to the supplied object, as it may not have the proper type if the actor is an unlinked Token actor
     const actorEntityTmp = actorObject && actorObject.type ? actorObject : actorObject.actor;
+    if (!hasActiveEncumbranceSystem()) {
+      return;
+    }
     if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntityTmp)) {
       const htmlElementEncumbranceVariant = htmlElement.find(".encumbrance").addClass("encumbrance-variant");
 
@@ -409,6 +434,7 @@ export const readyHooks = async () => {
       // ======================================================
       const hideStandardWeightUnits = game.settings.get(CONSTANTS.MODULE_ID, "hideStandardWeightUnits");
       const replaceStandardWeightValue = game.settings.get(CONSTANTS.MODULE_ID, "replaceStandardWeightValue");
+      const isStandardEnable = game.settings.get(CONSTANTS.MODULE_ID, "enabled");
       const isBulkEnable = game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem");
 
       const listHeaders = htmlElement.find(".items-header .item-weight");
@@ -430,18 +456,12 @@ export const readyHooks = async () => {
           inventoryItems.push(im);
         }
       });
-      const encumbranceData = VariantEncumbranceImpl.calculateEncumbrance(
-        actorEntityTmp,
-        inventoryItems,
-        false,
-        invPlusActive,
-      );
-      const encumbranceDataBulk = VariantEncumbranceBulkImpl.calculateEncumbrance(
-        actorEntityTmp,
-        inventoryItems,
-        false,
-        invPlusActive,
-      );
+      const encumbranceData = isStandardEnable
+        ? VariantEncumbranceImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        : undefined;
+      const encumbranceDataBulk = isBulkEnable
+        ? VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntityTmp, inventoryItems, false, invPlusActive)
+        : undefined;
       // The D&D 5th Edition 6 inventory rows carry the item id on the `li.item` element and
       // render the weight into the `.item-detail.item-weight` cell.
       for (const liItemB of htmlElement.find("li.item .item-weight")) {
@@ -459,9 +479,9 @@ export const readyHooks = async () => {
         }
         const quantity = getItemQuantity(item);
         const lines = [];
-        if (replaceStandardWeightValue) {
+        if (replaceStandardWeightValue && isStandardEnable) {
           const weight =
-            encumbranceData.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
+            encumbranceData?.mapItemEncumbrance?.[item.id]?.toNearest(0.1) ??
             (quantity * getItemWeight(item)).toNearest(0.1) ??
             0;
           lines.push(`${weight} ${getWeightLabel()}`);
@@ -489,7 +509,7 @@ export const readyHooks = async () => {
         });
       }
 
-      if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
+      if (isBulkEnable) {
         await VariantEncumbranceBulkImpl.renderActorSheet(
           htmlElement,
           actorObject,
@@ -498,7 +518,9 @@ export const readyHooks = async () => {
         );
       }
 
-      await VariantEncumbranceImpl.renderActorSheet(actorObject, actorEntityTmp, htmlElementEncumbranceVariant);
+      if (isStandardEnable) {
+        await VariantEncumbranceImpl.renderActorSheet(actorObject, actorEntityTmp, htmlElementEncumbranceVariant);
+      }
 
       if (game.settings.get(CONSTANTS.MODULE_ID, "hideStandardEncumbranceBar")) {
         const element = htmlElement.find(".encumbrance-variant");

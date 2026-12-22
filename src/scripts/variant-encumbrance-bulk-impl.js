@@ -25,10 +25,80 @@ import {
 } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
+import {
+  createDefaultRules,
+  ENCUMBRANCE_SYSTEMS,
+  evaluateThresholds,
+  getEffectForTier,
+  getTierForThresholds,
+  readRules,
+} from "./lib/encumbrance-rules.js";
+import { isDominantEncumbranceSystem } from "./encumbrance-effects.js";
 
 /* ------------------------------------ */
 /* Constants         					*/
 /* ------------------------------------ */
+
+/** Localized effect names keyed by the rules effect identifier. */
+const EFFECT_STATE_KEYS = {
+  none: "UNENCUMBERED",
+  encumbered: "ENCUMBERED",
+  heavily_encumbered: "HEAVILY_ENCUMBERED",
+  overburdened: "OVERBURDENED",
+};
+
+/**
+ * Check whether the bulk rules are still the shipped defaults.
+ * @param {object} rules - the normalized bulk rules
+ * @returns {boolean} True when the rules equal the shipped defaults
+ */
+function isDefaultBulkRules(rules) {
+  return JSON.stringify(rules) === JSON.stringify(createDefaultRules(ENCUMBRANCE_SYSTEMS.BULK));
+}
+
+/**
+ * Build the variables available to the bulk threshold formulas.
+ * @param {object} actorEntity - the actor being weighed
+ * @param {object} values - the computed multipliers and slots
+ * @returns {object} The formula context
+ */
+function buildBulkRuleContext(actorEntity, values) {
+  const str = Number(actorEntity.system?.abilities?.str?.value ?? 0) || 0;
+  const strMod = Number(actorEntity.system?.abilities?.str?.mod);
+  return {
+    str,
+    strMod: Number.isFinite(strMod) ? strMod : Math.floor((str - 10) / 2),
+    sizeMult: values.modForSize,
+    strMult: values.strengthMultiplier,
+    level: Number(actorEntity.system?.details?.level ?? 0) || 0,
+    prof: Number(actorEntity.system?.attributes?.prof ?? 0) || 0,
+    lightMult: 0,
+    mediumMult: 0,
+    heavyMult: 0,
+    slots: values.inventorySlot,
+    bulkMin: values.minimumBulk,
+    cargo: 0,
+  };
+}
+
+/**
+ * Compute the bulk thresholds from the configurable rules.
+ * The default rules keep the inventory slot thresholds, the customized formulas are
+ * evaluated as written and fall back to the slot thresholds when they cannot be evaluated.
+ * @param {object} rules - the normalized bulk rules
+ * @param {object} context - the formula context
+ * @param {number} inventorySlot - the inventory slots of the actor
+ * @returns {number[]} The thresholds in ascending order
+ */
+function computeBulkThresholds(rules, context, inventorySlot) {
+  if (!isDefaultBulkRules(rules)) {
+    const evaluated = evaluateThresholds(rules, context);
+    if (!evaluated.errors.length && evaluated.thresholds.length) {
+      return evaluated.thresholds;
+    }
+  }
+  return [inventorySlot, inventorySlot + Math.floor(inventorySlot / 2)];
+}
 
 const MOVEMENT_SPEED_TYPES = ["burrow", "climb", "fly", "swim", "walk"];
 
@@ -122,10 +192,14 @@ export const VariantEncumbranceBulkImpl = {
       CONSTANTS.MODULE_ID,
       EncumbranceFlags.ENABLED_AE_BULK,
     );
-    if (enableVarianEncumbranceEffectsOnActorFlag) {
+    await actorEntity.setFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA_BULK, encumbranceDataBulk);
+    // Only the dominant system manages the single encumbrance active effect.
+    if (
+      enableVarianEncumbranceEffectsOnActorFlag &&
+      isDominantEncumbranceSystem(actorEntity, ENCUMBRANCE_SYSTEMS.BULK)
+    ) {
       await VariantEncumbranceBulkImpl.manageActiveEffect(actorEntity, encumbranceDataBulk.encumbranceTier);
     }
-    await actorEntity.setFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA_BULK, encumbranceDataBulk);
 
     return encumbranceDataBulk;
   },
@@ -230,23 +304,8 @@ export const VariantEncumbranceBulkImpl = {
       }
     }
 
-    let effectName;
-    switch (encumbranceTier) {
-      case ENCUMBRANCE_TIERS.NONE:
-        effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.LIGHT:
-        effectName = ENCUMBRANCE_STATE.ENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.HEAVY:
-        effectName = ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.MAX:
-        effectName = ENCUMBRANCE_STATE.OVERBURDENED;
-        break;
-      default:
-        effectName = null;
-    }
+    const effectKey = getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.BULK), encumbranceTier);
+    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[effectKey]] ?? null;
 
     if (!game.settings.get(CONSTANTS.MODULE_ID, "useVariantEncumbrance")) {
       effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
@@ -722,11 +781,19 @@ export const VariantEncumbranceBulkImpl = {
             : game.settings.get(CONSTANTS.MODULE_ID, "strengthMultiplier");
       }
       const displayedUnits = game.settings.get(CONSTANTS.MODULE_ID, "unitsBulk");
+      const bulkRules = readRules(ENCUMBRANCE_SYSTEMS.BULK);
+      const bulkContext = buildBulkRuleContext(actorEntity, {
+        modForSize,
+        strengthMultiplier,
+        inventorySlot,
+        minimumBulk,
+      });
+      const bulkThresholds = computeBulkThresholds(bulkRules, bulkContext, inventorySlot);
       const lightMax = 0; // The bulk system has no light tier
-      const mediumMax = inventorySlot; // Encumbered above the full inventory slots
-      const heavyMax = inventorySlot + Math.floor(inventorySlot / 2); // Maximum capacity: half the slots more, rounded down
+      const mediumMax = bulkThresholds[0];
+      const heavyMax = bulkThresholds[bulkThresholds.length - 1];
 
-      let encumbranceTier = ENCUMBRANCE_TIERS.NONE;
+      const encumbranceTier = getTierForThresholds(totalWeight, bulkThresholds);
 
       let max;
       let pct;
@@ -779,13 +846,6 @@ export const VariantEncumbranceBulkImpl = {
           max = daeValueAttributeEncumbranceMax;
         }
         pct = Math.clamp((totalWeight * 100) / max, 0, 100);
-      }
-
-      if (totalWeight > mediumMax) {
-        encumbranceTier = ENCUMBRANCE_TIERS.HEAVY;
-      }
-      if (totalWeight > heavyMax) {
-        encumbranceTier = ENCUMBRANCE_TIERS.MAX;
       }
 
       const dataEncumbrance = {
@@ -1056,21 +1116,25 @@ export const VariantEncumbranceBulkImpl = {
    * @param {string} encumbranceTier - the encumbrance tier driving the effect data
    */
   async addEffect(effectName, actor, origin, encumbranceTier) {
+    const bulkRules = readRules(ENCUMBRANCE_SYSTEMS.BULK);
     let speedDecrease = 1;
-    if (encumbranceTier === ENCUMBRANCE_TIERS.NONE) {
-      speedDecrease = 1;
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-      speedDecrease = game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseBulk");
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-      speedDecrease = game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseBulk");
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-      speedDecrease = null;
+    if (encumbranceTier > 0) {
+      if (isDefaultBulkRules(bulkRules)) {
+        speedDecrease =
+          encumbranceTier <= bulkRules.thresholds.length - 1
+            ? game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseBulk")
+            : null;
+      } else {
+        const row = bulkRules.thresholds[Math.min(encumbranceTier, bulkRules.thresholds.length) - 1];
+        speedDecrease = row?.speedDecrease ?? 1;
+      }
     }
     const effect = await VariantEncumbranceBulkImpl.addDynamicEffects(effectName, actor, speedDecrease);
     if (effect) {
       effect.flags = {
         [CONSTANTS.MODULE_ID]: {
           tier: encumbranceTier,
+          system: ENCUMBRANCE_SYSTEMS.BULK,
         },
       };
       effect.isTemporary = true;

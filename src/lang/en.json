@@ -2,8 +2,8 @@
   "variant-encumbrance-dnd5e": {
     "setting": {
       "enabled": {
-        "name": "Enabled",
-        "hint": "Enable/Disable the variant encumbrance feature. Usually you disable this if you just want the Bulk System solution."
+        "name": "Enable Standard system",
+        "hint": "Enable/Disable the Standard (variant encumbrance) system. When all the three systems are disabled the module leaves the native dnd5e encumbrance untouched."
       },
       "useVarianEncumbranceWithSpecificType": {
         "name": "Use Variant Encumbrance with specific type of actor",
@@ -262,6 +262,31 @@
       "useStrValueInsteadStrModOnBulk": {
         "name": "Feature: Use STR flat value instead STR MOD on Bulk",
         "hint": "This is a homebrew rule, ONLY FOR BULK calculation. Currently there is no way to adjust the maximum bulk for a creature, which is tied to size and STR MOD, now you can use the flat value of force to handle it."
+      },
+      "enableCustomSystem": {
+        "name": "Enable Custom system",
+        "hint": "Enable the third encumbrance system. Its thresholds are edited from the Custom system dialog and its values are shown as an additional bar and item weight field."
+      },
+      "dominantEncumbranceSystem": {
+        "name": "Dominant encumbrance system",
+        "hint": "The module applies a single Active Effect owned by the dominant system. The system reaching the worst encumbrance level wins; on a tie the system chosen here wins, and when it is disabled the first active system in the order Standard, Bulk, Custom wins.",
+        "choice": {
+          "standard": "Standard",
+          "bulk": "Bulk",
+          "custom": "Custom"
+        }
+      },
+      "standardRules": {
+        "name": "Standard system thresholds",
+        "hint": "Thresholds of the Standard system, edited from the Standard system dialog."
+      },
+      "bulkRules": {
+        "name": "Bulk system thresholds",
+        "hint": "Thresholds of the Bulk system, edited from the Bulk system dialog."
+      },
+      "customRules": {
+        "name": "Custom system thresholds",
+        "hint": "Thresholds of the Custom system, edited from the Custom system dialog."
       }
     },
     "dialogs": {
@@ -270,6 +295,49 @@
         "content": "Are you sure you want to reset all of the module settings to the current system's defaults? <strong>THIS CANNOT BE UNDONE!</strong>",
         "confirm": "Reset Module Settings",
         "cancel": "Cancel"
+      }
+    },
+    "rules": {
+      "system": {
+        "standard": "Standard system",
+        "bulk": "Bulk system",
+        "custom": "Custom system"
+      },
+      "column": {
+        "threshold": "Threshold",
+        "formula": "Formula",
+        "speed": "Speed decrease",
+        "effect": "Effect"
+      },
+      "effect": {
+        "encumbered": "Encumbered",
+        "heavily_encumbered": "Heavily encumbered",
+        "overburdened": "Overburdened"
+      },
+      "variables": "Available variables: {variables}",
+      "hint": {
+        "standard": "Each row is a threshold: the tier starts when the carried weight exceeds the formula value. The last row is always the overburdened tier. The speed decrease is in feet.",
+        "bulk": "Each row is a threshold expressed in bulk slots. The speed decrease is a multiplier applied to the speed (0.5 means half speed).",
+        "custom": "The custom system starts from the chosen base system; check the custom formula box on a row to override its threshold formula."
+      },
+      "base": "Base system",
+      "useCustomFormula": "Custom formula",
+      "addRow": "Add threshold",
+      "removeRow": "Remove",
+      "save": "Save",
+      "cancel": "Cancel",
+      "reset": "Restore defaults",
+      "saved": "Encumbrance rules saved.",
+      "error": {
+        "empty": "At least one threshold is required.",
+        "emptyFormula": "Row {row}: the formula is empty.",
+        "formulaTooLong": "Row {row}: the formula is too long.",
+        "unknownVariable": "Row {row}: unknown variable {variables}.",
+        "invalidFormula": "Row {row}: the formula is not a valid number.",
+        "invalidId": "Row {row}: the identifier is empty or duplicated.",
+        "invalidSpeed": "Row {row}: the speed value must be zero or positive.",
+        "notAscending": "Row {row}: the threshold must be greater than the previous one.",
+        "lastEffect": "The last threshold must apply the overburdened effect."
       }
     },
     "effect": {

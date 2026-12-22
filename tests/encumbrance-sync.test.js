@@ -198,6 +198,24 @@ test("the variant thresholds follow the DAE maximum and the encumbrance level ke
     { lightMax: 120, mediumMax: 160, heavyMax: 240 },
   );
   assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.max", type: "override", value: "300", priority: 0 }]),
+    { lightMax: 100, mediumMax: 200, heavyMax: 300 },
+  );
+  assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.max", type: "downgrade", value: "40", priority: 0 }]),
+    { lightMax: 200 / 3, mediumMax: 400 / 3, heavyMax: 200 },
+  );
+  assertThresholds(
+    calculate([{ key: "system.attributes.encumbrance.max", type: "multiply", value: "2", priority: 0 }]),
+    { lightMax: 160, mediumMax: 320, heavyMax: 480 },
+  );
+  assertThresholds(
+    calculate([
+      { key: "system.attributes.encumbrance.thresholds.encumbered", type: "override", value: "120", priority: 0 },
+    ]),
+    { lightMax: 120, mediumMax: 160, heavyMax: 240 },
+  );
+  assertThresholds(
     calculate([{ key: "system.attributes.encumbrance.max", type: "add", value: "100", priority: 0 }], false),
     { lightMax: 80, mediumMax: 160, heavyMax: 240 },
   );

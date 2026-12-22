@@ -2,8 +2,8 @@
   "variant-encumbrance-dnd5e": {
     "setting": {
       "enabled": {
-        "name": "Habilitado",
-        "hint": "Habilitar/Desabilitar a característica de sobrecarga variante. Normalmente você desabilita isso se apenas quiser a solução do Sistema de Volume."
+        "name": "Habilitar sistema Padrão",
+        "hint": "Habilitar/Desabilitar o sistema Padrão (sobrecarga variante). Quando os três sistemas estão desabilitados o módulo deixa a sobrecarga nativa do dnd5e intacta."
       },
       "useVarianEncumbranceWithSpecificType": {
         "name": "Use a Sobrecarga Variante com um tipo específico de ator",
@@ -262,6 +262,31 @@
       "useStrValueInsteadStrModOnBulk": {
         "name": "Recurso: Usar valor fixo de FOR em vez de MOD de FOR em Carga",
         "hint": "Esta é uma regra caseira, APENAS PARA cálculo de BULK. Atualmente não há maneira de ajustar o bulk máximo para uma criatura, que está ligado ao tamanho e MOD DE FOR, agora você pode usar o valor fixo de força para lidar com isso."
+      },
+      "enableCustomSystem": {
+        "name": "Habilitar sistema Personalizado",
+        "hint": "Habilitar o terceiro sistema de sobrecarga. Seus limites são editados na janela do sistema Personalizado e seus valores aparecem como uma barra e um campo de peso de item adicionais."
+      },
+      "dominantEncumbranceSystem": {
+        "name": "Sistema de sobrecarga dominante",
+        "hint": "O módulo aplica um único Active Effect pertencente ao sistema dominante. O sistema que alcança o pior nível de sobrecarga vence; em caso de empate vence o sistema escolhido aqui e, quando ele está desabilitado, vence o primeiro sistema ativo na ordem Padrão, Volume, Personalizado.",
+        "choice": {
+          "standard": "Padrão",
+          "bulk": "Volume",
+          "custom": "Personalizado"
+        }
+      },
+      "standardRules": {
+        "name": "Limites do sistema Padrão",
+        "hint": "Limites do sistema Padrão, editados na janela do sistema Padrão."
+      },
+      "bulkRules": {
+        "name": "Limites do sistema Volume",
+        "hint": "Limites do sistema Volume, editados na janela do sistema Volume."
+      },
+      "customRules": {
+        "name": "Limites do sistema Personalizado",
+        "hint": "Limites do sistema Personalizado, editados na janela do sistema Personalizado."
       }
     },
     "dialogs": {
@@ -270,6 +295,49 @@
         "content": "Tem certeza de que deseja redefinir todas as configurações do módulo para os padrões do sistema atual? <strong>ISSO NÃO PODE SER DESFEITO!</strong>",
         "confirm": "Redefinir Configurações do Módulo",
         "cancel": "Cancelar"
+      }
+    },
+    "rules": {
+      "system": {
+        "standard": "Sistema Padrão",
+        "bulk": "Sistema Volume",
+        "custom": "Sistema Personalizado"
+      },
+      "column": {
+        "threshold": "Limite",
+        "formula": "Fórmula",
+        "speed": "Redução de velocidade",
+        "effect": "Efeito"
+      },
+      "effect": {
+        "encumbered": "Sobrecarregado",
+        "heavily_encumbered": "Muito sobrecarregado",
+        "overburdened": "Excesso de carga"
+      },
+      "variables": "Variáveis disponíveis: {variables}",
+      "hint": {
+        "standard": "Cada linha é um limite: o nível começa quando o peso carregado excede o valor da fórmula. A última linha é sempre o nível de excesso de carga. A redução de velocidade é em pés.",
+        "bulk": "Cada linha é um limite expresso em espaços de volume. A redução de velocidade é um multiplicador aplicado à velocidade (0.5 significa metade da velocidade).",
+        "custom": "O sistema personalizado começa do sistema base escolhido; marque a caixa de fórmula personalizada em uma linha para substituir a fórmula do limite."
+      },
+      "base": "Sistema base",
+      "useCustomFormula": "Fórmula personalizada",
+      "addRow": "Adicionar limite",
+      "removeRow": "Remover",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "reset": "Restaurar padrões",
+      "saved": "Limites de sobrecarga salvos.",
+      "error": {
+        "empty": "É necessário pelo menos um limite.",
+        "emptyFormula": "Linha {row}: a fórmula está vazia.",
+        "formulaTooLong": "Linha {row}: a fórmula é muito longa.",
+        "unknownVariable": "Linha {row}: variável desconhecida {variables}.",
+        "invalidFormula": "Linha {row}: a fórmula não é um número válido.",
+        "invalidId": "Linha {row}: o identificador está vazio ou duplicado.",
+        "invalidSpeed": "Linha {row}: o valor de velocidade deve ser zero ou positivo.",
+        "notAscending": "Linha {row}: o limite deve ser maior que o anterior.",
+        "lastEffect": "O último limite deve aplicar o efeito de excesso de carga."
       }
     },
     "effect": {

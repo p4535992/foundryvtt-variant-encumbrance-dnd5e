@@ -31,12 +31,86 @@ import {
 } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
+import {
+  createDefaultRules,
+  ENCUMBRANCE_SYSTEMS,
+  evaluateThresholds,
+  getEffectForTier,
+  getTierForThresholds,
+  readRules,
+} from "./lib/encumbrance-rules.js";
+import { isDominantEncumbranceSystem } from "./encumbrance-effects.js";
 
 /* ------------------------------------ */
 /* Constants         					*/
 /* ------------------------------------ */
 
 const MOVEMENT_SPEED_TYPES = ["burrow", "climb", "fly", "swim", "walk"];
+
+/** Localized effect names keyed by the rules effect identifier. */
+const EFFECT_STATE_KEYS = {
+  none: "UNENCUMBERED",
+  encumbered: "ENCUMBERED",
+  heavily_encumbered: "HEAVILY_ENCUMBERED",
+  overburdened: "OVERBURDENED",
+};
+
+/**
+ * Check whether the standard rules are still the shipped defaults.
+ * The default rules keep the legacy multiplier thresholds and the DAE integration.
+ * @param {object} rules - the normalized standard rules
+ * @returns {boolean} True when the rules equal the shipped defaults
+ */
+function isDefaultStandardRules(rules) {
+  return JSON.stringify(rules) === JSON.stringify(createDefaultRules(ENCUMBRANCE_SYSTEMS.STANDARD));
+}
+
+/**
+ * Build the variables available to the standard threshold formulas.
+ * @param {object} actorEntity - the actor being weighed
+ * @param {object} values - the multipliers computed for the actor
+ * @returns {object} The formula context
+ */
+function buildStandardRuleContext(actorEntity, values) {
+  const str = Number(actorEntity.system?.abilities?.str?.value ?? 0) || 0;
+  const strMod = Number(actorEntity.system?.abilities?.str?.mod);
+  return {
+    str,
+    strMod: Number.isFinite(strMod) ? strMod : Math.floor((str - 10) / 2),
+    sizeMult: values.modForSize,
+    strMult: values.strengthMultiplier,
+    level: Number(actorEntity.system?.details?.level ?? 0) || 0,
+    prof: Number(actorEntity.system?.attributes?.prof ?? 0) || 0,
+    lightMult: values.lightMultiplier,
+    mediumMult: values.mediumMultiplier,
+    heavyMult: values.heavyMultiplier,
+    slots: 0,
+    bulkMin: 0,
+    cargo: 0,
+  };
+}
+
+/**
+ * Compute the standard thresholds from the configurable rules.
+ * The default rules keep the legacy multiplier thresholds with the DAE integration, the
+ * customized formulas are evaluated as written and fall back to the legacy thresholds when
+ * they cannot be evaluated.
+ * @param {object} actorEntity - the actor being weighed
+ * @param {object} rules - the normalized standard rules
+ * @param {object} context - the formula context
+ * @param {object} legacy - the legacy threshold inputs
+ * @returns {number[]} The thresholds in ascending order
+ */
+function computeStandardThresholds(actorEntity, rules, context, legacy) {
+  if (!isDefaultStandardRules(rules)) {
+    const evaluated = evaluateThresholds(rules, context);
+    if (!evaluated.errors.length && evaluated.thresholds.length) {
+      return evaluated.thresholds;
+    }
+  }
+  const thresholds = calculateEncumbranceThresholds(actorEntity, legacy);
+  return [thresholds.lightMax, thresholds.mediumMax, thresholds.heavyMax];
+}
 
 export const VariantEncumbranceImpl = {
   /**
@@ -184,10 +258,14 @@ export const VariantEncumbranceImpl = {
       CONSTANTS.MODULE_ID,
       EncumbranceFlags.ENABLED_AE,
     );
-    if (enableVarianEncumbranceEffectsOnActorFlag) {
+    await actorEntity.setFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA, encumbranceData);
+    // Only the dominant system manages the single encumbrance active effect.
+    if (
+      enableVarianEncumbranceEffectsOnActorFlag &&
+      isDominantEncumbranceSystem(actorEntity, ENCUMBRANCE_SYSTEMS.STANDARD)
+    ) {
       await VariantEncumbranceImpl.manageActiveEffect(actorEntity, encumbranceData.encumbranceTier);
     }
-    await actorEntity.setFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.DATA, encumbranceData);
     return encumbranceData;
   },
 
@@ -291,23 +369,8 @@ export const VariantEncumbranceImpl = {
       }
     }
 
-    let effectName;
-    switch (encumbranceTier) {
-      case ENCUMBRANCE_TIERS.NONE:
-        effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.LIGHT:
-        effectName = ENCUMBRANCE_STATE.ENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.HEAVY:
-        effectName = ENCUMBRANCE_STATE.HEAVILY_ENCUMBERED;
-        break;
-      case ENCUMBRANCE_TIERS.MAX:
-        effectName = ENCUMBRANCE_STATE.OVERBURDENED;
-        break;
-      default:
-        effectName = null;
-    }
+    const effectKey = getEffectForTier(readRules(ENCUMBRANCE_SYSTEMS.STANDARD), encumbranceTier);
+    let effectName = ENCUMBRANCE_STATE[EFFECT_STATE_KEYS[effectKey]] ?? null;
 
     if (!game.settings.get(CONSTANTS.MODULE_ID, "useVariantEncumbrance")) {
       effectName = ENCUMBRANCE_STATE.UNENCUMBERED;
@@ -667,6 +730,16 @@ export const VariantEncumbranceImpl = {
       const totalWeightOriginal = totalWeight;
       const daeIntegration = daeActive && game.settings.get(CONSTANTS.MODULE_ID, "enableDAEIntegration");
 
+      const standardRules = readRules(ENCUMBRANCE_SYSTEMS.STANDARD);
+      const ruleContext = buildStandardRuleContext(actorEntity, {
+        modForSize,
+        strengthMultiplier,
+        lightMultiplier,
+        mediumMultiplier,
+        heavyMultiplier,
+      });
+      let ruleThresholds;
+
       if (actorEntity.type === EncumbranceActorType.CHARACTER) {
         // ==================
         // CHARACTER
@@ -674,16 +747,16 @@ export const VariantEncumbranceImpl = {
         // const max = (actorEntity.system.abilities.str.value * strengthMultiplier * modForSize).toNearest(0.1);
 
         max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-        const thresholds = calculateEncumbranceThresholds(actorEntity, {
+        ruleThresholds = computeStandardThresholds(actorEntity, standardRules, ruleContext, {
           strengthScore: max,
           lightMultiplier,
           mediumMultiplier,
           heavyMultiplier,
           daeIntegration,
         });
-        lightMax = thresholds.lightMax;
-        mediumMax = thresholds.mediumMax;
-        heavyMax = thresholds.heavyMax;
+        lightMax = ruleThresholds[0];
+        mediumMax = ruleThresholds[1] ?? lightMax;
+        heavyMax = ruleThresholds[ruleThresholds.length - 1];
       } else if (actorEntity.type === EncumbranceActorType.VEHICLE) {
         // ===============================
         // VEHICLE
@@ -791,6 +864,7 @@ export const VariantEncumbranceImpl = {
         // if (daeValueAttributeCapacityCargoHeavyMax && daeValueAttributeCapacityCargoHeavyMax > 0) {
         //   heavyMax = daeValueAttributeCapacityCargoHeavyMax;
         // }
+        ruleThresholds = [lightMax, mediumMax, heavyMax];
       } else {
         // ===========================
         // NO CHARACTER, NO VEHICLE (BY DEFAULT THE CHARACTER)
@@ -798,35 +872,36 @@ export const VariantEncumbranceImpl = {
         // const max = (actorEntity.system.abilities.str.value * strengthMultiplier * modForSize).toNearest(0.1);
 
         max = actorEntity.system.abilities.str.value * strengthMultiplier * modForSize;
-        const thresholds = calculateEncumbranceThresholds(actorEntity, {
+        ruleThresholds = computeStandardThresholds(actorEntity, standardRules, ruleContext, {
           strengthScore: max,
           lightMultiplier,
           mediumMultiplier,
           heavyMultiplier,
           daeIntegration,
         });
-        lightMax = thresholds.lightMax;
-        mediumMax = thresholds.mediumMax;
-        heavyMax = thresholds.heavyMax;
+        lightMax = ruleThresholds[0];
+        mediumMax = ruleThresholds[1] ?? lightMax;
+        heavyMax = ruleThresholds[ruleThresholds.length - 1];
       }
 
-      let encumbranceTier = ENCUMBRANCE_TIERS.NONE;
-      if (totalWeight > lightMax && totalWeight <= mediumMax) {
-        speedDecrease =
-          unitSystem === "metric"
-            ? game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecreaseMetric")
-            : game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecrease");
-        encumbranceTier = ENCUMBRANCE_TIERS.LIGHT;
-      }
-      if (totalWeight > mediumMax && totalWeight <= heavyMax) {
-        speedDecrease =
-          unitSystem === "metric"
-            ? game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseMetric")
-            : game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecrease");
-        encumbranceTier = ENCUMBRANCE_TIERS.HEAVY;
-      }
-      if (totalWeight > heavyMax) {
-        encumbranceTier = ENCUMBRANCE_TIERS.MAX;
+      let encumbranceTier = getTierForThresholds(totalWeight, ruleThresholds);
+      if (encumbranceTier > 0) {
+        if (isDefaultStandardRules(standardRules)) {
+          if (encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
+            speedDecrease =
+              unitSystem === "metric"
+                ? game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecreaseMetric")
+                : game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecrease");
+          } else if (encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
+            speedDecrease =
+              unitSystem === "metric"
+                ? game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseMetric")
+                : game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecrease");
+          }
+        } else {
+          const row = standardRules.thresholds[Math.min(encumbranceTier, standardRules.thresholds.length) - 1];
+          speedDecrease = row?.speedDecrease ?? 0;
+        }
       }
 
       // Inventory encumbrance
@@ -1200,27 +1275,34 @@ export const VariantEncumbranceImpl = {
    */
   async addEffect(effectName, actor, origin, encumbranceTier) {
     const unitSystem = getUnitSystem();
+    const standardRules = readRules(ENCUMBRANCE_SYSTEMS.STANDARD);
     let speedDecrease = 0;
-    if (encumbranceTier === ENCUMBRANCE_TIERS.NONE) {
-      speedDecrease = 0;
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
-      speedDecrease =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecreaseMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecrease");
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
-      speedDecrease =
-        unitSystem === "metric"
-          ? game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseMetric")
-          : game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecrease");
-    } else if (encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
-      speedDecrease = null;
+    if (encumbranceTier > 0) {
+      if (isDefaultStandardRules(standardRules)) {
+        if (encumbranceTier === ENCUMBRANCE_TIERS.LIGHT) {
+          speedDecrease =
+            unitSystem === "metric"
+              ? game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecreaseMetric")
+              : game.settings.get(CONSTANTS.MODULE_ID, "lightWeightDecrease");
+        } else if (encumbranceTier === ENCUMBRANCE_TIERS.HEAVY) {
+          speedDecrease =
+            unitSystem === "metric"
+              ? game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecreaseMetric")
+              : game.settings.get(CONSTANTS.MODULE_ID, "heavyWeightDecrease");
+        } else if (encumbranceTier === ENCUMBRANCE_TIERS.MAX) {
+          speedDecrease = null;
+        }
+      } else {
+        const row = standardRules.thresholds[Math.min(encumbranceTier, standardRules.thresholds.length) - 1];
+        speedDecrease = row?.speedDecrease ?? 0;
+      }
     }
     const effect = await VariantEncumbranceImpl.addDynamicEffects(effectName, actor, speedDecrease);
     if (effect) {
       effect.flags = {
         [CONSTANTS.MODULE_ID]: {
           tier: encumbranceTier,
+          system: ENCUMBRANCE_SYSTEMS.STANDARD,
         },
       };
       effect.isTemporary = true;

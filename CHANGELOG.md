@@ -9,6 +9,13 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 ### Added
 
 - The DAE integration reads the Active Effect changes on the encumbered and heavily encumbered thresholds (`system.attributes.encumbrance.thresholds.encumbered`, `system.attributes.encumbrance.thresholds.heavilyEncumbered` and the `system.attributes.encumbrance` and `system.attributes.encumbrance.heavily` aliases), so an effect can adjust the two lower variant levels instead of the maximum only (issue #38).
+- The Standard and Bulk systems read their thresholds from configurable rules (`standardRules`, `bulkRules`): each row is a threshold formula evaluated against the actor context (`@str`, `@strMult`, `@sizeMult`, `@lightMult`, `@mediumMult`, `@heavyMult` for Standard; `@slots` and `@bulkMin` for Bulk), so a system exposes N tiers with N-1 thresholds. The shipped defaults reproduce the previous thresholds exactly.
+- The `dominantEncumbranceSystem` setting chooses which active system owns the single encumbrance Active Effect when two systems reach the same encumbrance level; when the preferred system is disabled the first active system in the order Standard, Bulk, Custom wins. The effect records its owning system in the module flag.
+- When the Standard, Bulk and Custom systems are all disabled the module leaves the native dnd5e encumbrance untouched: no thresholds, no meter, no item weight field and no Active Effect are applied.
+
+### Changed
+
+- The Standard and Bulk systems only manage the encumbrance Active Effect when they are the dominant system, so two enabled systems no longer fight over the same effect name.
 
 ### Fixed
 

@@ -4,6 +4,12 @@
  */
 
 import CONSTANTS from "./constants.js";
+import {
+  createDefaultRules,
+  DOMINANT_SYSTEM_SETTING,
+  ENCUMBRANCE_SYSTEMS,
+  RULES_SETTING_KEYS,
+} from "./lib/encumbrance-rules.js";
 
 /**
  * Register the encumbrance and bulk settings owned by this module.
@@ -582,6 +588,46 @@ export function registerEncumbranceSettings() {
     default: false,
     type: Boolean,
   });
+
+  // ======================================================
+  // CUSTOM SYSTEM AND RULES
+  // ======================================================
+
+  // Reserved for the Custom system: the setting stays hidden until that system ships, so the
+  // world settings of this release only expose the systems the module can actually apply.
+  game.settings.register(CONSTANTS.MODULE_ID, "enableCustomSystem", {
+    name: `${CONSTANTS.MODULE_ID}.setting.enableCustomSystem.name`,
+    hint: `${CONSTANTS.MODULE_ID}.setting.enableCustomSystem.hint`,
+    scope: "world",
+    config: false,
+    default: false,
+    type: Boolean,
+  });
+
+  game.settings.register(CONSTANTS.MODULE_ID, DOMINANT_SYSTEM_SETTING, {
+    name: `${CONSTANTS.MODULE_ID}.setting.${DOMINANT_SYSTEM_SETTING}.name`,
+    hint: `${CONSTANTS.MODULE_ID}.setting.${DOMINANT_SYSTEM_SETTING}.hint`,
+    scope: "world",
+    config: true,
+    default: ENCUMBRANCE_SYSTEMS.STANDARD,
+    type: String,
+    choices: {
+      [ENCUMBRANCE_SYSTEMS.STANDARD]: `${CONSTANTS.MODULE_ID}.setting.${DOMINANT_SYSTEM_SETTING}.choice.standard`,
+      [ENCUMBRANCE_SYSTEMS.BULK]: `${CONSTANTS.MODULE_ID}.setting.${DOMINANT_SYSTEM_SETTING}.choice.bulk`,
+      [ENCUMBRANCE_SYSTEMS.CUSTOM]: `${CONSTANTS.MODULE_ID}.setting.${DOMINANT_SYSTEM_SETTING}.choice.custom`,
+    },
+  });
+
+  for (const system of Object.values(ENCUMBRANCE_SYSTEMS)) {
+    game.settings.register(CONSTANTS.MODULE_ID, RULES_SETTING_KEYS[system], {
+      name: `${CONSTANTS.MODULE_ID}.setting.${RULES_SETTING_KEYS[system]}.name`,
+      hint: `${CONSTANTS.MODULE_ID}.setting.${RULES_SETTING_KEYS[system]}.hint`,
+      scope: "world",
+      config: false,
+      default: createDefaultRules(system),
+      type: Object,
+    });
+  }
 
   // =============================================================================================================
 }
