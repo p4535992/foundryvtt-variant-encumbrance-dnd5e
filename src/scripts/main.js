@@ -1,6 +1,13 @@
 import { VariantEncumbranceImpl } from "./variant-encumbrance-impl.js";
 import { EncumbranceMode, EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
-import { getBulkLabel, getItemBulk, getItemQuantity, getItemWeight, getWeightLabel } from "./lib/lib.js";
+import {
+  getBulkLabel,
+  getItemBulk,
+  getItemQuantity,
+  getItemWeight,
+  getWeightLabel,
+  labelEncumbranceMeter,
+} from "./lib/lib.js";
 import CONSTANTS from "./constants.js";
 import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
 import { VariantEncumbranceCustomImpl } from "./variant-encumbrance-custom-impl.js";
@@ -598,10 +605,24 @@ export const readyHooks = async () => {
         await VariantEncumbranceImpl.renderActorSheet(actorObject, actorEntityTmp, htmlElementEncumbranceVariant);
       }
 
+      // The active systems share the single encumbrance card of the sheet: when more than one
+      // meter is stacked, each bar carries the letter of its system.
+      const stackedMeters = htmlElementEncumbranceVariant.find(".meter");
+      if (stackedMeters.length > 1) {
+        if (isStandardEnable) {
+          labelEncumbranceMeter(stackedMeters.first(), "S");
+        }
+        labelEncumbranceMeter(htmlElement.find(".encumbrance-bulk.meter"), "B");
+        labelEncumbranceMeter(htmlElement.find(".encumbrance-custom.meter"), "C");
+      }
+
       if (game.settings.get(CONSTANTS.MODULE_ID, "hideStandardEncumbranceBar")) {
         const element = htmlElement.find(".encumbrance-variant");
         if (element && element.length > 0) {
-          element[0].style.display = "none";
+          // The stacked meters share one card, so the setting hides the native meter only.
+          const nativeMeter = element.find(".meter").first();
+          const hidden = element.find(".meter").length > 1 && nativeMeter.length > 0 ? nativeMeter : element;
+          hidden[0].style.display = "none";
         }
       }
     }

@@ -1,0 +1,492 @@
+{
+  "variant-encumbrance-dnd5e": {
+    "setting": {
+      "enabled": {
+        "name": "Abilita il sistema Standard",
+        "hint": "Abilita o disabilita il sistema Standard (ingombro variante). Quando tutti e tre i sistemi sono disabilitati il modulo lascia intatto l'ingombro nativo di dnd5e."
+      },
+      "useVarianEncumbranceWithSpecificType": {
+        "name": "Usa l'ingombro variante con tipi specifici di attore",
+        "hint": "Usa ad esempio i seguenti tipi di attore (es. character, npc, ecc. separati da virgola ','), attenzione: distingue maiuscole e minuscole"
+      },
+      "fakeMetricSystem": {
+        "name": "Simula il calcolo del sistema metrico, ma usando quello imperiale",
+        "hint": "Usalo solo con l'impostazione di sistema 'Use Metric Weight Units' attiva. Poiché quell'impostazione non converte il valore in lbs. in kg. dell'oggetto, il calcolo risulta 'visivamente errato': con questa impostazione su true usiamo le stesse costanti di ingombro imperiali ed evitiamo il problema, ma è una pezza e non una soluzione. Per questo motivo in passato esisteva questo modulo https://github.com/HadaIonut/Foundry-mgl"
+      },
+      "useStrengthMultiplier": {
+        "name": "Abilita o disabilita la funzione moltiplicatore di Forza",
+        "hint": "NON LO CONSIGLIO: moltiplica il valore di trasporto per il moltiplicatore di Forza configurato nel sistema. DI SOLITO NON SERVE, perché il modulo lo fa già con l'impostazione del moltiplicatore 'Ingombro pesante'"
+      },
+      "strengthMultiplier": {
+        "name": "Moltiplicatore di Forza",
+        "hint": "Funziona solo con la funzione moltiplicatore di Forza abilitata. Moltiplicatore usato per calcolare il peso massimo trasportabile dal punteggio di Forza."
+      },
+      "strengthMultiplierMetric": {
+        "name": "Moltiplicatore di Forza (sistema metrico)",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile dal punteggio di Forza (sistema metrico)."
+      },
+      "useVariantEncumbrance": {
+        "name": "Penalità di velocità dell'ingombro variante",
+        "hint": "Abilita le penalità automatiche di velocità in base al peso trasportato."
+      },
+      "unequippedMultiplier": {
+        "name": "Moltiplicatore di peso degli oggetti non equipaggiati",
+        "hint": "Moltiplicatore per gli oggetti non equipaggiati."
+      },
+      "equippedMultiplier": {
+        "name": "Moltiplicatore di peso degli oggetti equipaggiati",
+        "hint": "Moltiplicatore per gli oggetti equipaggiati, può essere usato per ridurre il peso effettivo di armature e armi."
+      },
+      "profEquippedMultiplier": {
+        "name": "Moltiplicatore di peso degli oggetti equipaggiati con competenza",
+        "hint": "Moltiplicatore per gli oggetti equipaggiati di cui si ha competenza, può essere usato per ridurre il peso effettivo di armature e armi. NOTA: l'oggetto DEVE ESSERE EQUIPAGGIATO."
+      },
+      "enableCurrencyWeight": {
+        "name": "Abilita il peso per unità di valuta",
+        "hint": "Se abilitato aggiunge il peso della valuta al totale."
+      },
+      "currencyWeight": {
+        "name": "Valuta per unità di peso",
+        "hint": "Definisce quante monete servono per 1 unità di peso."
+      },
+      "currencyWeightMetric": {
+        "name": "Valuta per unità di peso (sistema metrico)",
+        "hint": "Definisce quante monete servono per 1 unità di peso (sistema metrico)."
+      },
+      "vehicleWeightMultiplier": {
+        "name": "Moltiplicatore di peso dei veicoli, libbre per tonnellata imperiale",
+        "hint": "I pesi dei veicoli sono di un ordine di grandezza superiore: moltiplicatore per i veicoli."
+      },
+      "vehicleWeightMultiplierMetric": {
+        "name": "Moltiplicatore di peso dei veicoli, kg per tonnellata metrica (sistema metrico)",
+        "hint": "I pesi dei veicoli sono di un ordine di grandezza superiore: moltiplicatore per i veicoli (sistema metrico)."
+      },
+      "lightMultiplier": {
+        "name": "Moltiplicatore di Forza senza ingombro",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile prima di essere in ingombro, dal punteggio di Forza."
+      },
+      "lightMultiplierMetric": {
+        "name": "Moltiplicatore di Forza senza ingombro (sistema metrico)",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile prima di essere in ingombro, dal punteggio di Forza (sistema metrico)."
+      },
+      "mediumMultiplier": {
+        "name": "Moltiplicatore di Forza in ingombro",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile prima dell'ingombro pesante, dal punteggio di Forza."
+      },
+      "mediumMultiplierMetric": {
+        "name": "Moltiplicatore di Forza in ingombro (sistema metrico)",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile prima dell'ingombro pesante, dal punteggio di Forza (sistema metrico)."
+      },
+      "heavyMultiplier": {
+        "name": "Ingombro pesante (vecchio moltiplicatore di Forza)",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile dal punteggio di Forza."
+      },
+      "heavyMultiplierMetric": {
+        "name": "Ingombro pesante (vecchio moltiplicatore di Forza) (sistema metrico)",
+        "hint": "Moltiplicatore usato per calcolare il peso massimo trasportabile dal punteggio di Forza (sistema metrico)."
+      },
+      "sizeMultipliers": {
+        "name": "Modificatori di taglia dell'ingombro variante",
+        "hint": "Abilita i moltiplicatori in base alla taglia della creatura."
+      },
+      "units": {
+        "name": "Unità di peso",
+        "hint": "Unità mostrate nella barra di ingombro (solo grafica). Il valore predefinito è 'lbs.'"
+      },
+      "unitsMetric": {
+        "name": "Unità di peso (sistema metrico)",
+        "hint": "Unità mostrate nella barra di ingombro (solo grafica) (sistema metrico). Il valore predefinito è 'kg'"
+      },
+      "lightWeightDecrease": {
+        "name": "Riduzione di velocità in ingombro leggero",
+        "hint": "Il numero di unità di velocità sottratte in ingombro leggero, il valore predefinito è '10'."
+      },
+      "lightWeightDecreaseMetric": {
+        "name": "Riduzione di velocità in ingombro leggero (sistema metrico)",
+        "hint": "Il numero di unità di velocità sottratte in ingombro leggero, il valore predefinito è '3'."
+      },
+      "heavyWeightDecrease": {
+        "name": "Riduzione di velocità in ingombro",
+        "hint": "Il numero di unità di velocità sottratte in ingombro pesante, il valore predefinito è '20'."
+      },
+      "heavyWeightDecreaseMetric": {
+        "name": "Riduzione di velocità in ingombro (sistema metrico)",
+        "hint": "Il numero di unità di velocità sottratte in ingombro pesante, il valore predefinito è '6'."
+      },
+      "enablePreCheckEncumbranceTier": {
+        "name": "Abilita il pre-controllo del livello di ingombro",
+        "hint": "NON LO CONSIGLIO, ma sembra che qualcuno usi questa strana regola? Se true, l'aggiunta o la rimozione dell'Effetto attivo avviene solo quando cambia il livello della soglia, quindi l'aggiornamento viene ignorato quando si aggiungono, rimuovono o modificano oggetti"
+      },
+      "enableVarianEncumbranceOnSpecificActor": {
+        "name": "Abilita o disabilita l'applicazione degli effetti attivi dell'ingombro variante per un attore specifico",
+        "hint": "Se true aggiunge nell'intestazione della scheda dell'attore un pulsante visibile solo al GM per abilitare o disabilitare gli effetti attivi; per impostazione predefinita la funzione è disabilitata (il flag è false) per motivi di prestazioni"
+      },
+      "removeLabelButtonsSheetHeader": {
+        "name": "Rimuovi l'etichetta dai pulsanti nell'intestazione della scheda personaggio",
+        "hint": "Rimuove l'etichetta dai pulsanti nell'intestazione della scheda personaggio, utile su schermi piccoli e dispositivi mobili; il valore predefinito è true"
+      },
+      "useStandardWeightCalculation": {
+        "name": "Usa il calcolo standard del peso del sistema dnd5e",
+        "hint": "NON LO CONSIGLIO, ma sembra che alcuni perdano la testa per 2s invece di 1s nel calcolo del peso...? Perderai tutti i vantaggi delle altre funzioni come Equipaggiato, Non equipaggiato, Equipaggiato con competenza, Inventario +, Contenitore oggetti, ecc., ma ehi! hai recuperato il secondo che ti mancava..."
+      },
+      "useEquippedUnequippedItemCollectionFeature": {
+        "name": "Usa la funzione equipaggiato/non equipaggiato del modulo ItemCollection/Item Container per lo zaino",
+        "hint": "NON LO CONSIGLIO: l'unica differenza (solo per il contenitore oggetti) è che il modulo 'Item container' imposta 0 se non equipaggiato, mentre 'variant encumbrance' prende il valore dall'impostazione del modulo, per impostazione predefinita 1 se non equipaggiato. Il calcolo non ha senso per alcuni perché ci sono due comportamenti per gli oggetti equipaggiati e non equipaggiati a seconda che siano contenitori o oggetti standard. Le borse possono essere non equipaggiate dai giocatori o dal GM, così il loro peso segnalato scende a 0 nell'inventario (solo le borse con capacità diversa da 0 possono essere non equipaggiate)"
+      },
+
+      "enableDAEIntegration": {
+        "name": "Abilita l'integrazione con DAE",
+        "hint": "Se abilitato, il modulo applica le modifiche degli effetti attivi al massimo di ingombro, alle soglie di ingombro e ingombro pesante e alla capacità di carico dei veicoli, quando il modulo 'DAE' è presente e attivo."
+      },
+      "doNotShowCustomizedWeightOnItemSheet": {
+        "name": "Non mostrare il peso personalizzato sulla scheda dell'oggetto",
+        "hint": "Se questa impostazione è abilitata, nasconde la visualizzazione di qualsiasi dato personalizzato di questo modulo a tutti gli utenti non GM. Per impostazione predefinita il valore è true."
+      },
+      "replaceStandardWeightValue": {
+        "name": "Sostituisci il valore di peso standard mostrato sulla scheda dell'attore",
+        "hint": "Se abilitato, questa impostazione sostituisce il peso standard mostrato nell'elenco dell'inventario dell'attore con il 'valore modificato' di questo modulo"
+      },
+      "enableBulkSystem": {
+        "name": "Abilita il sistema Bulk",
+        "hint": "Abilita l'integrazione con il sistema Bulk spiegato qui: https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html"
+      },
+      "unitsBulk": {
+        "name": "Unità di peso (sistema Bulk)",
+        "hint": "Unità mostrate nella barra di ingombro (solo grafica) (sistema Bulk). Il valore predefinito è 'bulk'"
+      },
+      "heavyWeightDecreaseBulk": {
+        "name": "Riduzione di velocità in ingombro (sistema Bulk)",
+        "hint": "Il moltiplicatore applicato alla velocità in ingombro pesante (sistema Bulk), il valore predefinito è '0.5'."
+      },
+      "automaticApplySuggestedBulk": {
+        "name": "Applica automaticamente il bulk suggerito (sistema Bulk)",
+        "hint": "ATTENZIONE: È PERICOLOSO, aggiorna i dati di bulk di ogni oggetto visualizzato se il valore di bulk è 0. Di solito fa risparmiare tempo se non vuoi impostare manualmente ogni oggetto (la via consigliabile)"
+      },
+      "currencyWeightBulk": {
+        "name": "Valuta per unità di bulk (sistema Bulk)",
+        "hint": "Questo parametro permette di tenere conto del peso delle monete nel sistema Bulk. Se non ti piace puoi disabilitarlo impostandolo a 0; il valore predefinito fornito è 100, quindi la formula di calcolo sarà 'numero di monete / 100', ad esempio 'Krazak trova un forziere marcio che contiene 1.900 monete di rame assortite (19 bulk trasportati)'"
+      },
+      "hideStandardEncumbranceBar": {
+        "name": "Rimuovi la barra di ingombro standard dalla scheda del personaggio",
+        "hint": "Se abilitato nasconde la barra di ingombro standard; è utile solo a chi usa la barra Bulk e non vuole vedere due barre grafiche"
+      },
+      "hideStandardWeightUnits": {
+        "name": "Rimuovi le unità di peso standard dalla scheda del personaggio",
+        "hint": "Se abilitato 'prova' a nascondere l'unità di peso standard; è utile solo a chi usa le unità Bulk."
+      },
+      "reset": {
+        "name": "Ripristina le impostazioni predefinite",
+        "label": "Ripristina le impostazioni predefinite",
+        "hint": "Ripristina tutte le impostazioni ai valori predefiniti del sistema di gioco attivo."
+      },
+      "debug": {
+        "name": "Abilita il debug",
+        "label": "Stampa i messaggi di debug nella console",
+        "hint": " "
+      },
+      "vehicleUnit": {
+        "name": "Abilita l'unità di peso per i veicoli",
+        "hint": "Abilita la possibilità di cambiare l'unità base del peso usata dai veicoli"
+      },
+      "disableEquippedUnequippedProficientWeightManagement": {
+        "name": "Disabilita la gestione del peso equipaggiato/non equipaggiato/con competenza",
+        "hint": "Ha senso abilitare questa impostazione solo se vuoi disabilitare del tutto la gestione del peso basata su equipaggiato/non equipaggiato/competenza, oppure se vuoi usare il tuo codice attraverso gli hook forniti da questo modulo."
+      },
+      "doNotIncreaseWeightByQuantityForNoAmmunition": {
+        "name": "Funzione: non aumentare il peso per quantità per gli oggetti non munizioni",
+        "hint": "Questa è una regola homebrew: per gli oggetti che non sono munizioni il peso non aumenta con la quantità (quindi 5 pozioni = 1 peso di oggetto, per esempio)"
+      },
+      "doNotApplyWeightForEquippedArmor": {
+        "name": "Funzione: non applicare il peso per l'armatura equipaggiata",
+        "hint": "Questa è una regola homebrew: per i tipi di armatura equipaggiata (abbigliamento, leggera, media, pesante, naturale), se il peso è impostato a 0 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati'. NOTA: l'impostazione specifica per tipo di armatura 'Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'XXX'' sovrascrive questa impostazione."
+      },
+      "applyWeightMultiplierForEquippedArmor": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata",
+        "hint": "Questa è una regola homebrew: per i tipi di armatura equipaggiata, se il peso è impostato a -1 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati'. NOTA: l'impostazione specifica per tipo di armatura 'Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'XXX'' sovrascrive questa impostazione SOLO SE IL VALORE È UGUALE A 0."
+      },
+
+      "applyWeightMultiplierForEquippedArmorClothing": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'Abbigliamento'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati' per il tipo di armatura equipaggiata 'abbigliamento': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura equipaggiata' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForEquippedArmorLight": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'Armatura leggera'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati' per il tipo di armatura equipaggiata 'leggera': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura equipaggiata' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForEquippedArmorMedium": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'Armatura media'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati' per il tipo di armatura equipaggiata 'media': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura equipaggiata' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForEquippedArmorHeavy": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'Armatura pesante'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati' per il tipo di armatura equipaggiata 'pesante': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura equipaggiata' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForEquippedArmorNatural": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura equipaggiata per 'Armatura naturale'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati' per il tipo di armatura equipaggiata 'naturale': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura equipaggiata' È UGUALE A 0; il valore predefinito è 0."
+      },
+
+      "applyWeightMultiplierForProficientArmor": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza",
+        "hint": "Questa è una regola homebrew: per i tipi di armatura di cui si ha competenza, se il peso è impostato a -1 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati con competenza'. NOTA: l'oggetto DEVE ESSERE EQUIPAGGIATO."
+      },
+      "applyWeightMultiplierForProficientArmorClothing": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza per 'Abbigliamento'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati con competenza' per il tipo di armatura con competenza 'abbigliamento': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura con competenza' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForProficientArmorLight": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza per 'Armatura leggera'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati con competenza' per il tipo di armatura con competenza 'leggera': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura con competenza' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForProficientArmorMedium": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza per 'Armatura media'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati con competenza' per il tipo di armatura con competenza 'media': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura con competenza' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForProficientArmorHeavy": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza per 'Armatura pesante'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati con competenza' per il tipo di armatura con competenza 'pesante': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura con competenza' È UGUALE A 0; il valore predefinito è 0."
+      },
+      "applyWeightMultiplierForProficientArmorNatural": {
+        "name": "Funzione: moltiplicatore di peso dell'armatura con competenza per 'Armatura naturale'",
+        "hint": "Questa è una regola homebrew ed è soprattutto un miglioramento della funzione esistente 'Moltiplicatore di peso degli oggetti equipaggiati con competenza' per il tipo di armatura con competenza 'naturale': un moltiplicatore specifico viene applicato al valore di peso. NOTA: questa impostazione funziona solo se la funzione 'Funzione: moltiplicatore di peso dell'armatura con competenza' È UGUALE A 0; il valore predefinito è 0."
+      },
+
+      "applyWeightMultiplierForEquippedContainer": {
+        "name": "Funzione: moltiplicatore di peso del contenitore/zaino equipaggiato",
+        "hint": "Questa è una regola homebrew: per i contenitori/zaini equipaggiati, se il peso è impostato a -1 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati'."
+      },
+      "applyWeightMultiplierForEquippedWeapon": {
+        "name": "Funzione: moltiplicatore di peso dell'arma equipaggiata",
+        "hint": "Questa è una regola homebrew: per le armi equipaggiate, se il peso è impostato a -1 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati'."
+      },
+      "applyWeightMultiplierForProficientWeapon": {
+        "name": "Funzione: moltiplicatore di peso dell'arma con competenza",
+        "hint": "Questa è una regola homebrew: per le armi di cui si ha competenza, se il peso è impostato a -1 non viene applicato; questo sovrascrive l'impostazione 'Moltiplicatore di peso degli oggetti equipaggiati con competenza'. NOTA: l'oggetto DEVE ESSERE EQUIPAGGIATO."
+      },
+      "useStrValueInsteadStrModOnBulk": {
+        "name": "Funzione: usa il valore di FORZA invece del MOD di FORZA nel Bulk",
+        "hint": "Questa è una regola homebrew, SOLO per il calcolo del Bulk. Attualmente non c'è modo di regolare il bulk massimo di una creatura, che è legato a taglia e MOD di FORZA: ora puoi usare il valore puro della Forza per gestirlo."
+      },
+      "enableCustomSystem": {
+        "name": "Abilita il sistema Personalizzato",
+        "hint": "Abilita il terzo sistema di ingombro. Le sue soglie si modificano dal dialogo del sistema Personalizzato e i suoi valori sono mostrati come barra aggiuntiva e come campo di peso dell'oggetto."
+      },
+      "dominantEncumbranceSystem": {
+        "name": "Sistema di ingombro dominante",
+        "hint": "Il modulo applica un solo Effetto attivo, di proprietà del sistema dominante. Vince il sistema che raggiunge il livello di ingombro peggiore; a parità vince il sistema scelto qui e, quando è disabilitato, vince il primo sistema attivo nell'ordine Standard, Bulk, Personalizzato.",
+        "choice": {
+          "standard": "Standard",
+          "bulk": "Bulk",
+          "custom": "Personalizzato"
+        }
+      },
+      "standardRules": {
+        "name": "Soglie del sistema Standard",
+        "hint": "Soglie del sistema Standard, modificate dal dialogo del sistema Standard."
+      },
+      "bulkRules": {
+        "name": "Soglie del sistema Bulk",
+        "hint": "Soglie del sistema Bulk, modificate dal dialogo del sistema Bulk."
+      },
+      "customRules": {
+        "name": "Soglie del sistema Personalizzato",
+        "hint": "Soglie del sistema Personalizzato, modificate dal dialogo del sistema Personalizzato."
+      }
+    },
+    "dialogs": {
+      "resetsettings": {
+        "title": "Ripristina le impostazioni del modulo",
+        "content": "Sei sicuro di voler ripristinare tutte le impostazioni del modulo ai valori predefiniti del sistema attuale? <strong>L'OPERAZIONE NON PUÒ ESSERE ANNULLATA!</strong>",
+        "confirm": "Ripristina le impostazioni del modulo",
+        "cancel": "Annulla"
+      }
+    },
+
+    "rules": {
+      "system": {
+        "standard": "Sistema Standard",
+        "bulk": "Sistema Bulk",
+        "custom": "Sistema Personalizzato"
+      },
+      "title": {
+        "standard": "Regole di ingombro Standard",
+        "bulk": "Regole di ingombro Bulk",
+        "custom": "Regole di ingombro Personalizzato"
+      },
+      "menu": {
+        "standard": {
+          "name": "Regole del sistema Standard",
+          "label": "Modifica le soglie standard",
+          "hint": "Modifica le formule delle soglie del sistema di ingombro standard."
+        },
+        "bulk": {
+          "name": "Regole del sistema Bulk",
+          "label": "Modifica le soglie Bulk",
+          "hint": "Modifica le formule delle soglie del sistema di ingombro Bulk."
+        },
+        "custom": {
+          "name": "Regole del sistema Personalizzato",
+          "label": "Modifica le soglie personalizzate",
+          "hint": "Modifica le formule delle soglie del sistema di ingombro personalizzato e del sistema base da cui vengono ereditate."
+        }
+      },
+      "base": {
+        "standard": "Standard",
+        "bulk": "Bulk"
+      },
+      "column": {
+        "threshold": "Soglia",
+        "formula": "Formula",
+        "speed": "Riduzione di velocità",
+        "effect": "Effetto"
+      },
+      "effect": {
+        "encumbered": "Ingombro",
+        "heavily_encumbered": "Ingombro pesante",
+        "overburdened": "Sovraccarico"
+      },
+      "variables": "Variabili disponibili:",
+      "variable": {
+        "str": "Punteggio di Forza",
+        "strMod": "Modificatore di Forza",
+        "sizeMult": "Moltiplicatore di capacità per taglia",
+        "strMult": "Moltiplicatore di Forza",
+        "level": "Livello dell'attore",
+        "prof": "Bonus di competenza",
+        "lightMult": "Moltiplicatore di Forza senza ingombro",
+        "mediumMult": "Moltiplicatore di Forza in ingombro",
+        "heavyMult": "Moltiplicatore di Forza in ingombro pesante",
+        "slots": "Spazi di inventario (sistema Bulk)",
+        "bulkMin": "Bulk minimo (sistema Bulk)",
+        "cargo": "Capacità di carico, 0 sui personaggi"
+      },
+      "hint": {
+        "standard": "Ogni riga è una soglia: il livello inizia quando il peso trasportato supera il valore della formula. L'ultima riga è sempre il livello sovraccarico. La riduzione di velocità è in piedi.",
+        "bulk": "Ogni riga è una soglia espressa in spazi di bulk. La riduzione di velocità è un moltiplicatore applicato alla velocità (0.5 significa metà velocità).",
+        "custom": "Il sistema personalizzato parte dal sistema base scelto; spunta la casella della formula personalizzata su una riga per sostituirne la formula della soglia."
+      },
+      "base": "Sistema base",
+      "useCustomFormula": "Formula personalizzata",
+      "addRow": "Aggiungi soglia",
+      "removeRow": "Rimuovi",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "reset": "Ripristina i valori predefiniti",
+      "saved": "Regole di ingombro salvate.",
+      "error": {
+        "empty": "È richiesta almeno una soglia.",
+        "emptyFormula": "Riga {row}: la formula è vuota.",
+        "formulaTooLong": "Riga {row}: la formula è troppo lunga.",
+        "unknownVariable": "Riga {row}: variabile sconosciuta {variables}.",
+        "invalidFormula": "Riga {row}: la formula non è un numero valido.",
+        "invalidId": "Riga {row}: l'identificativo è vuoto o duplicato.",
+        "invalidSpeed": "Riga {row}: il valore di velocità deve essere zero o positivo.",
+        "notAscending": "Riga {row}: la soglia deve essere maggiore della precedente.",
+        "lastEffect": "L'ultima soglia deve applicare l'effetto sovraccarico."
+      }
+    },
+
+    "effect": {
+      "name": {
+        "unencumbered": "Senza ingombro",
+        "encumbered": "Ingombro",
+        "heavily_encumbered": "Ingombro pesante",
+        "overburdened": "Sovraccarico"
+      },
+      "description": {
+        "unencumbered": "",
+        "encumbered": "Riduce il movimento di 10 piedi.",
+        "heavily_encumbered": "Riduce il movimento di 20 piedi, svantaggio a tutti i tiri per colpire e ai tiri salvezza di Forza, Destrezza e Costituzione",
+        "overburdened": "Riduce il movimento a 0 piedi, svantaggio a tutti i tiri per colpire e ai tiri salvezza di Forza, Destrezza e Costituzione"
+      }
+    },
+    "label": {
+      "disableVEAndWEOnSpecificActor": "Disabilitato VE+WE",
+      "enableWEOnSpecificActor": "Abilitato WE",
+      "disableVEOnSpecificActor": "Disabilitato VE",
+      "enableVEAndWEOnSpecificActor": "Abilitato VE+WE",
+      "disableVEAndWEBulkOnSpecificActor": "Disabilitato Bulk VE+WE",
+      "enableWEBulkOnSpecificActor": "Abilitato Bulk WE",
+      "disableVEBulkOnSpecificActor": "Disabilitato Bulk VE",
+      "enableVEAndWEBulkOnSpecificActor": "Abilitato Bulk VE+WE",
+      "disableVEAndWECustomOnSpecificActor": "Disabilitato Personalizzato VE+WE",
+      "enableWECustomOnSpecificActor": "Abilitato Personalizzato WE",
+      "disableVECustomOnSpecificActor": "Disabilitato Personalizzato VE",
+      "enableVEAndWECustomOnSpecificActor": "Abilitato Personalizzato VE+WE",
+      "units_LongTon": "Tonnellata lunga (2240 lb.)",
+      "units_ShortTon": "Tonnellata corta (2000 lb.)",
+      "units_Pounds": "Libbre (1 lb.)",
+      "convertTitle": "Converti la capacità di carico",
+      "convertContent": "Vuoi convertire l'attuale capacità di carico da '{{OLD}}' a '{{NEW}}'?",
+      "veweight": {
+        "VEWeight": "Peso VE",
+        "VEWeightSuggestion": "Questo è il peso modificato dal modulo VE"
+      },
+      "custom": {
+        "VECustom": "Peso personalizzato",
+        "suggestedValue": "Valore personalizzato suggerito: {suggestedCustomWeight}"
+      },
+      "bulk": {
+        "VEBulk": "Peso Bulk",
+        "ItemContainerCapacityBulk": "Bulk",
+        "Bulk": "Bulk",
+        "suggestedValue": "Valore Bulk suggerito: {suggestedBulkWeight}",
+        "category": {
+          "tiny": {
+            "description": "Più piccolo del palmo di una mano. Puoi tenerne molti in una mano. Un peso trascurabile."
+          },
+          "small": {
+            "description": "Fino a una spanna / 23 cm. Si tiene comodamente con una mano. Fino a 2 lb. Il peso di una pagnotta o di un sacchetto di zucchero."
+          },
+          "medium": {
+            "description": "Fino alla lunghezza di un braccio / 60 cm. Si tiene con una mano. Fino a 5 lb. Più o meno il peso di qualche sacchetto grosso di zucchero."
+          },
+          "large": {
+            "description": "Più lungo di un braccio. Di solito si tiene con una mano, ma è più comodo con due. Fino a 10 lb. Più o meno il peso di un gatto o di un sacco di patate."
+          },
+          "x-large": {
+            "description": "Più alto di una persona media. Serve tenerlo con due mani. Fino a 35 lb. Circa un quarto del peso di una persona media."
+          },
+          "xx-large": {
+            "description": "Più alto di due persone. Serve tenerlo con due mani. Fino a 70 lb. Circa la metà del peso di una persona media."
+          }
+        }
+      }
+    },
+
+    "config": {
+      "name": "Unità di peso",
+      "hint": "Unità di misura da usare per il calcolo del peso."
+    },
+    "Settings": {
+      "ReportIssue": "Segnala un problema",
+      "Debug": {
+        "Name": "Abilita il log di debug",
+        "Hint": "Scrive messaggi aggiuntivi del modulo nella console del browser. Il debug globale degli hook di Foundry non cambia."
+      },
+      "Reset": {
+        "Name": "Ripristina i valori predefiniti",
+        "Label": "Ripristina le impostazioni predefinite",
+        "Confirm": "Ripristina le impostazioni",
+        "Cancel": "Annulla",
+        "Prompt": "Ripristinare le impostazioni visibili di questo modulo ai valori predefiniti? Le impostazioni del mondo valgono per tutti. Le impostazioni personali valgono per il tuo utente o il tuo browser. Salva le altre modifiche in sospeso prima di continuare."
+      }
+    },
+    "Application": {
+      "Title": "Impostazioni del modulo",
+      "Description": "Gestisci la diagnostica di questo modulo per il client attuale.",
+      "DebugLabel": "Log di debug",
+      "Enabled": "Abilitato",
+      "Disabled": "Disabilitato",
+      "EnableDebug": "Abilita il log di debug",
+      "DisableDebug": "Disabilita il log di debug",
+      "Note": "Salvato per questo client."
+    },
+    "Warnings": {
+      "LibWrapperFallback": "Questo modulo sta usando il fallback di base di libWrapper. Abilita il modulo libWrapper per migliorare la compatibilità con gli altri moduli."
+    },
+    "Errors": {
+      "Operation": "Operazione non riuscita: {operation}. Controlla la console del browser per i dettagli."
+    }
+  }
+}

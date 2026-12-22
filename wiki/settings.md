@@ -75,7 +75,9 @@ The **Reset module settings** menu restores the registered defaults after a conf
 The thresholds of the three systems are edited from the **Standard system rules**, **Bulk system rules**
 and **Custom system rules** menus of the module settings. Each dialog validates the formulas before
 saving, keeps the last row as the overburdened tier and restores the shipped defaults on request.
-The Custom dialog also selects the base system of the custom rules.
+The Custom dialog also selects the base system of the custom rules. The hint of each menu entry
+lists the formula variables (`@str = Strength score`, …), so the variables are readable before
+opening the dialog.
 
 | Debug | `debug` | `false` | Enable debug messages useful for check issues. |
 

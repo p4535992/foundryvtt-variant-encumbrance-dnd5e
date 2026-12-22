@@ -1160,3 +1160,58 @@ export function renderEncumbranceMeter(encumbranceElement, encumbranceData, disp
     meter.classList.add("max");
   }
 }
+
+/**
+ * Mark a stacked encumbrance meter with a one letter prefix.
+ * When more than one system is active the meters share the single D&D 5th Edition 6 encumbrance
+ * card, so the letter keeps the Standard, Bulk and Custom bars distinguishable.
+ * @param {object} meterElement The meter element as a jQuery object
+ * @param {string} letter The prefix letter, S for Standard, B for Bulk and C for Custom
+ * @returns {void} Nothing
+ */
+export function labelEncumbranceMeter(meterElement, letter) {
+  const label = meterElement?.[0]?.querySelector(".label");
+  if (!label || label.querySelector(".ve-meter-prefix")) {
+    return;
+  }
+  const prefix = document.createElement("span");
+  prefix.className = "ve-meter-prefix";
+  prefix.textContent = letter;
+  label.prepend(prefix);
+}
+
+/**
+ * Add a module field to an item sheet.
+ * The D&D 5th Edition 6 item sheet no longer renders the legacy `.item-properties` container, so
+ * the field is placed after the property pills of the description tab when that container is
+ * missing. The field keeps the red colour that marks the values owned by the module.
+ * @param {object} html The item sheet markup as a jQuery object
+ * @param {object} field The field to add
+ * @param {string} field.label The localized label of the field
+ * @param {string} field.tooltip The localized tooltip explaining the suggested value
+ * @param {string} field.name The input name storing the value as a flag
+ * @param {number|string} field.value The current value
+ * @param {boolean} field.readOnly Whether the input is read only for the current user
+ * @returns {void} Nothing
+ */
+export function appendItemSheetField(html, { label, tooltip, name, value, readOnly }) {
+  const input = `<input style="color:red" ${readOnly ? "readonly" : ""} type="text" name="${name}" value="${value}" data-dtype="Number"/>`;
+  const legacy = html.find(".item-properties");
+  if (legacy.length) {
+    legacy.append(
+      `<div class="form-group" style="color:red" data-tooltip="${tooltip}" data-tooltip-direction="UP"><label style="color:red">${label}</label>${input}</div>`,
+    );
+    return;
+  }
+  const pills = html.find(".tab.description .pills").last();
+  if (pills.length) {
+    const markup = `<div class="form-group" style="color:red" data-tooltip="${tooltip}" data-tooltip-direction="UP"><label style="color:red">${label}</label><div class="form-fields">${input}</div></div>`;
+    // Keep the order of the systems: the second field goes after the first one.
+    const previous = pills.nextAll(".form-group").last();
+    if (previous.length) {
+      previous.after(markup);
+    } else {
+      pills.after(markup);
+    }
+  }
+}

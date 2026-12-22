@@ -95,7 +95,7 @@ function buildEffectOptions(selected) {
 function buildBaseOptions(selected) {
   return Object.values(CUSTOM_BASES).map((base) => ({
     value: base,
-    label: translationKey(`rules.base.${base}`),
+    label: translationKey(`rules.system.${base}`),
     selectedAttr: base === selected ? "selected" : "",
   }));
 }
@@ -117,6 +117,22 @@ function formatRuleErrors(errors) {
 }
 
 /**
+ * Build the settings menu hint of one rules system, including the legend of the formula
+ * variables. The text is resolved when the settings window renders, because the settings
+ * are registered during init before the translations are loaded.
+ * @param {string} system - the encumbrance system edited by the menu
+ * @returns {string} The localized hint text
+ */
+export function buildRulesMenuHint(system) {
+  const intro = game.i18n.localize(translationKey(`rules.menu.${system}.hint`));
+  const label = game.i18n.localize(translationKey("rules.variables"));
+  const legend = FORMULA_VARIABLES.map(
+    (name) => `@${name} = ${game.i18n.localize(translationKey(`rules.variable.${name}`))}`,
+  ).join("; ");
+  return `${intro} ${label} ${legend}`;
+}
+
+/**
  * Edit the threshold rows of one encumbrance system.
  * The dialog is shared by the three systems; the concrete class selects the system it edits.
  */
@@ -128,7 +144,7 @@ export class EncumbranceRulesApplication extends HandlebarsApplicationMixin(Appl
     id: `${MODULE_ID}-encumbrance-rules`,
     classes: [MODULE_ID, "encumbrance-rules"],
     tag: "form",
-    position: { width: 760, height: "auto" },
+    position: { width: 940, height: "auto" },
     window: { icon: "fa-solid fa-scale-balanced", resizable: true },
     form: {
       /** Validate and store the edited rules. */
@@ -182,7 +198,10 @@ export class EncumbranceRulesApplication extends HandlebarsApplicationMixin(Appl
       rows,
       hint: translationKey(`rules.hint.${system}`),
       variablesLabel: translationKey("rules.variables"),
-      variablesList: FORMULA_VARIABLES.map((name) => `@${name}`).join(", "),
+      variables: FORMULA_VARIABLES.map((name) => ({
+        name: `@${name}`,
+        description: translationKey(`rules.variable.${name}`),
+      })),
       labels: {
         threshold: translationKey("rules.column.threshold"),
         formula: translationKey("rules.column.formula"),

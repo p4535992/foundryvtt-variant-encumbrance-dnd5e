@@ -103,6 +103,7 @@
 .encumbrance-bar,
 .encumbrance-variant .meter.progress::before,
 .encumbrance-bulk .meter.progress::before,
+.encumbrance-bulk.meter.progress::before,
 .dnd5e dnd5e-inventory .capacity::after,
 .dnd5e dnd5e-inventory .encumbrance::after {
     background: #6eb313 !important;
@@ -111,6 +112,7 @@
 .encumbrance-bar.medium,
 .encumbrance-variant .meter.progress.medium::before,
 .encumbrance-bulk .meter.progress.medium::before,
+.encumbrance-bulk.meter.progress.medium::before,
 .dnd5e dnd5e-inventory .capacity.medium::after,
 .dnd5e dnd5e-inventory .encumbrance.medium::after {
     background: #ea7e20 !important;
@@ -119,6 +121,7 @@
 .encumbrance-bar.heavy,
 .encumbrance-variant .meter.progress.heavy::before,
 .encumbrance-bulk .meter.progress.heavy::before,
+.encumbrance-bulk.meter.progress.heavy::before,
 .dnd5e dnd5e-inventory .capacity.heavy::after,
 .dnd5e dnd5e-inventory .encumbrance.heavy::after {
     background: #e40000 !important;
@@ -127,6 +130,7 @@
 .encumbrance-bar.max,
 .encumbrance-variant .meter.progress.max::before,
 .encumbrance-bulk .meter.progress.max::before,
+.encumbrance-bulk.meter.progress.max::before,
 .dnd5e dnd5e-inventory .capacity.max::after,
 .dnd5e dnd5e-inventory .encumbrance.max::after {
     background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
@@ -149,7 +153,7 @@
 
 /* Bulk indicators on the dnd5e actor sheets. */
 
-.encumbrance-bulk {
+.encumbrance.encumbrance-bulk {
     margin-bottom: 16px !important;
 }
 
@@ -194,34 +198,53 @@
 
 /* Custom system indicators on the dnd5e actor sheets. */
 
-.encumbrance-custom {
+.encumbrance.encumbrance-custom {
     margin-bottom: 16px !important;
 }
 
 .encumbrance-custom .meter,
+.encumbrance-custom.meter,
 .encumbrance-variant .meter,
-.encumbrance-bulk .meter {
+.encumbrance-bulk .meter,
+.encumbrance-bulk.meter {
     position: relative;
 }
 
 .encumbrance-custom .meter.progress::before,
+.encumbrance-custom.meter.progress::before,
 .encumbrance-bar-custom {
     background: #6eb313 !important;
 }
 
 .encumbrance-custom .meter.progress.medium::before,
+.encumbrance-custom.meter.progress.medium::before,
 .encumbrance-bar-custom.medium {
     background: #ea7e20 !important;
 }
 
 .encumbrance-custom .meter.progress.heavy::before,
+.encumbrance-custom.meter.progress.heavy::before,
 .encumbrance-bar-custom.heavy {
     background: #e40000 !important;
 }
 
 .encumbrance-custom .meter.progress.max::before,
+.encumbrance-custom.meter.progress.max::before,
 .encumbrance-bar-custom.max {
     background: repeating-linear-gradient(135deg, #2d2d2d, #2d2d2d 10px, #efd00e 10px, #efd00e 20px) !important;
+}
+
+/* The meters of the active systems stack inside the single dnd5e encumbrance card.
+   The native sidebar collapser overlaps the first 3px of the native meter, so the stacked
+   meters are indented by the same amount and keep a common visible left edge. */
+
+.encumbrance > .meter + .meter {
+    border-radius: 0 !important;
+    margin-left: 3px;
+}
+
+.ve-meter-prefix {
+    font-weight: bold;
 }
 
 /* Threshold marker drawn for the tiers beyond the two native breakpoints. */
@@ -258,10 +281,36 @@
     padding: 1rem;
 }
 
+.#{$module-id} .encumbrance-rules__body > * {
+    min-width: 0;
+}
+
 .#{$module-id} .encumbrance-rules__hint,
 .#{$module-id} .encumbrance-rules__variables {
     margin: 0;
     line-height: 1.4;
+}
+
+.#{$module-id} .encumbrance-rules__variables-label {
+    margin: 0 0 0.25rem;
+}
+
+/* The legend explains every variable accepted by the threshold formulas, in two columns. */
+.#{$module-id} .encumbrance-rules__legend {
+    display: grid;
+    grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+    gap: 0.15rem 1rem;
+    margin: 0;
+    font-size: 0.8rem;
+}
+
+.#{$module-id} .encumbrance-rules__legend dt,
+.#{$module-id} .encumbrance-rules__legend dd {
+    margin: 0;
+}
+
+.#{$module-id} .encumbrance-rules__legend dd {
+    opacity: 0.85;
 }
 
 .#{$module-id} .encumbrance-rules__variables code {
@@ -270,18 +319,32 @@
     border-radius: 0.25rem;
     background: rgba(0, 0, 0, 0.08);
     font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.#{$module-id} .encumbrance-rules__table .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .#{$module-id} .encumbrance-rules__table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
 }
 
 .#{$module-id} .encumbrance-rules__table th {
     padding: 0.35rem 0.4rem;
     text-align: left;
     font-size: 0.8rem;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .#{$module-id} .encumbrance-rules__table td {
@@ -289,11 +352,19 @@
     vertical-align: middle;
 }
 
+.#{$module-id} .encumbrance-rules__table th:last-child,
+.#{$module-id} .encumbrance-rules__table td:last-child {
+    width: 3rem;
+    text-align: center;
+}
+
 .#{$module-id} .encumbrance-rules__table input[type="text"],
 .#{$module-id} .encumbrance-rules__table input[type="number"],
 .#{$module-id} .encumbrance-rules__table select {
     width: 100%;
     min-width: 0;
+    padding: 0 0.3rem;
+    font-size: 0.85rem;
 }
 
 .#{$module-id} .encumbrance-rules__footer {

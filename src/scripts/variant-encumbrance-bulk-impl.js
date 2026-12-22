@@ -22,6 +22,7 @@ import {
   getItemWeight,
   isWeightlessContainer,
   renderEncumbranceMeter,
+  appendItemSheetField,
 } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
@@ -1291,22 +1292,13 @@ export const VariantEncumbranceBulkImpl = {
     });
 
     let bulkLabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.bulk.VEBulk`) + " (" + displayedUnits + ")";
-    // <p class="notes">${suggestedBulkValueS}</p>
-    html
-      .find(".item-properties") // <div class="item-properties">
-      // .closest('item-weight').after(
-      .append(
-        `
-        <div class="form-group" style="color:red" data-tooltip="${suggestedBulkValueS}" data-tooltip-direction="UP">
-          <label style="color:red">${bulkLabel}</label>
-          <input
-          style="color:red"
-          ${game.user.isGM ? "" : "readonly"}
-          type="text"
-          name="flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.bulk}" value="${bulk}" data-dtype="Number"/>
-        </div>
-        `,
-      );
+    appendItemSheetField(html, {
+      label: bulkLabel,
+      tooltip: suggestedBulkValueS,
+      name: `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.bulk}`,
+      value: bulk,
+      readOnly: !game.user.isGM,
+    });
   },
 
   /**
@@ -1323,12 +1315,19 @@ export const VariantEncumbranceBulkImpl = {
     // ===============================
     // CUSTOMIZE ENCUMBRANCE
     // ===============================
-
-    $(encumbranceElement)
-      .clone()
-      .removeClass("encumbrance-variant")
-      .addClass("encumbrance-bulk")
-      .appendTo(encumbranceElement.parent());
+    const encumbranceCard = $(encumbranceElement);
+    const encumbranceMeter = encumbranceCard.find(".meter").first();
+    if (encumbranceMeter.length > 0) {
+      // The D&D 5th Edition 6 card stacks the meters of the active systems, so the bulk bar
+      // joins the native meter instead of duplicating the Strength, Size and Multiplier panel.
+      encumbranceMeter.clone().addClass("encumbrance-bulk").insertAfter(encumbranceMeter);
+    } else {
+      encumbranceCard
+        .clone()
+        .removeClass("encumbrance-variant")
+        .addClass("encumbrance-bulk")
+        .appendTo(encumbranceCard.parent());
+    }
 
     if (actorObject.actor?.flags) {
       foundry.utils.setProperty(actorEntityTmp, "flags", actorObject.actor.flags);

@@ -340,7 +340,21 @@
         "heavily_encumbered": "Heavily encumbered",
         "overburdened": "Overburdened"
       },
-      "variables": "Available variables: {variables}",
+      "variables": "Available variables:",
+      "variable": {
+        "str": "Strength score",
+        "strMod": "Strength modifier",
+        "sizeMult": "Size capacity multiplier",
+        "strMult": "Strength multiplier",
+        "level": "Actor level",
+        "prof": "Proficiency bonus",
+        "lightMult": "Unencumbered strength multiplier",
+        "mediumMult": "Encumbered strength multiplier",
+        "heavyMult": "Heavily encumbered strength multiplier",
+        "slots": "Inventory slots (bulk system)",
+        "bulkMin": "Minimum bulk (bulk system)",
+        "cargo": "Cargo capacity, 0 on characters"
+      },
       "hint": {
         "standard": "Each row is a threshold: the tier starts when the carried weight exceeds the formula value. The last row is always the overburdened tier. The speed decrease is in feet.",
         "bulk": "Each row is a threshold expressed in bulk slots. The speed decrease is a multiplier applied to the speed (0.5 means half speed).",

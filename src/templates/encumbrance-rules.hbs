@@ -1,9 +1,16 @@
 <div class="encumbrance-rules__body">
     <p class="encumbrance-rules__hint">{{localize hint}}</p>
-    <p class="encumbrance-rules__variables">
-        {{localize variablesLabel}}
-        <code>{{ variablesList }}</code>
-    </p>
+    <div class="encumbrance-rules__variables">
+        <p class="encumbrance-rules__variables-label">{{localize variablesLabel}}</p>
+        <dl class="encumbrance-rules__legend">
+            {{#each variables}}
+            <dt>
+                <code>{{ name }}</code>
+            </dt>
+            <dd>{{localize description}}</dd>
+            {{/each}}
+        </dl>
+    </div>
 
     {{#if isCustom}}
     <div class="form-group encumbrance-rules__base">

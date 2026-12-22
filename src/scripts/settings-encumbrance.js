@@ -8,6 +8,7 @@ import {
   BulkRulesApplication,
   CustomRulesApplication,
   StandardRulesApplication,
+  buildRulesMenuHint,
 } from "./applications/encumbrance-rules.js";
 import {
   createDefaultRules,
@@ -640,14 +641,20 @@ export function registerEncumbranceSettings() {
     [ENCUMBRANCE_SYSTEMS.CUSTOM]: CustomRulesApplication,
   };
   for (const [system, application] of Object.entries(rulesMenus)) {
-    game.settings.registerMenu(CONSTANTS.MODULE_ID, `${RULES_SETTING_KEYS[system]}Menu`, {
+    const menu = {
       name: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.name`,
       label: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.label`,
-      hint: `${CONSTANTS.MODULE_ID}.rules.menu.${system}.hint`,
       icon: "fa-solid fa-scale-balanced",
       type: application,
       restricted: true,
+    };
+    // The hint carries the formula variable legend, so it is read when the settings window
+    // renders instead of being fixed during init.
+    Object.defineProperty(menu, "hint", {
+      enumerable: true,
+      get: () => buildRulesMenuHint(system),
     });
+    game.settings.registerMenu(CONSTANTS.MODULE_ID, `${RULES_SETTING_KEYS[system]}Menu`, menu);
   }
 
   // =============================================================================================================

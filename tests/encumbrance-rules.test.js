@@ -5,11 +5,14 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { buildRulesMenuHint } from "../src/scripts/applications/encumbrance-rules.js";
+import { translationKey } from "../src/scripts/constants.js";
 import {
   createDefaultRules,
   ENCUMBRANCE_SYSTEMS,
   evaluateFormula,
   evaluateThresholds,
+  FORMULA_VARIABLES,
   getActiveSystems,
   getCustomBase,
   getEffectForTier,
@@ -328,4 +331,19 @@ test("the formula evaluation rejects the invalid expressions", (t) => {
   );
   assert.deepEqual(evaluated.thresholds, [0, 10]);
   assert.deepEqual(evaluated.errors, [{ code: "unknownVariable", index: 0, variables: ["missing"] }]);
+});
+
+test("the settings menu hint lists every formula variable with its localized description", (t) => {
+  const previousGame = globalThis.game;
+  globalThis.game = { i18n: { localize: (key) => `loc:${key}` } };
+  t.after(() => {
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+  });
+  const hint = buildRulesMenuHint(ENCUMBRANCE_SYSTEMS.STANDARD);
+  assert.ok(hint.startsWith(`loc:${translationKey("rules.menu.standard.hint")} `));
+  assert.ok(hint.includes(`loc:${translationKey("rules.variables")} `));
+  for (const name of FORMULA_VARIABLES) {
+    assert.ok(hint.includes(`@${name} = loc:${translationKey(`rules.variable.${name}`)}`), name);
+  }
 });

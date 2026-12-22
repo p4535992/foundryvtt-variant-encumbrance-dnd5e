@@ -20,24 +20,15 @@ A module for Foundry Virtual Tabletop 14 and the D&D 5th Edition system 6 that a
 - The module draws the four weight thresholds on the character sheet, applies the speed penalties through Active Effects and, when the bulk system is enabled, replaces weight with inventory slots and bulk.
 - The Standard, Bulk and Custom systems are independent toggles: each one has its own threshold formulas, edited from its own dialog, and only the dominant system owns the single encumbrance Active Effect. Disabling all three leaves the native dnd5e encumbrance untouched.
 
-![tutorial](wiki/tutorial_ve_2022.gif)
+![The Standard, Bulk and Custom meters stacked in the encumbrance card of the D&D 5th Edition character sheet, marked S, B and C](wiki/screenshots/three-systems.png)
 
 ## Features
 
 ### Redesigned weight bar
 
-![green](wiki/green.png)
-![orange](wiki/orange.png)
-![red](wiki/red.png)
-![yellowblack](wiki/yellowblack.png)
-
 The default character weight bar is repainted with labels for all four weight thresholds. The thresholds are configurable in the module settings and the bar is redrawn with the new proportions.
 
 ### Effect-based speed reduction with Active Effects
-
-![ae](wiki/ae.png)
-
-![ae2](wiki/ae2.png)
 
 The encumbrance tier is used to apply a modified speed value: the character speed is reduced by 10 when encumbered, by 20 when heavily encumbered and to 0 when overburdened. The penalties are applied as Active Effects, so other modules can read and modify them.
 
@@ -57,7 +48,9 @@ The module settings provide custom multipliers for unequipped, equipped and prof
 
 ### Header buttons to enable or disable the features actor by actor
 
-The actor sheet header shows buttons that decide, for that single actor, whether the module applies the Active Effects and the weight calculation.
+The actor sheet header shows buttons that decide, for that single actor, whether the module applies the Active Effects and the weight calculation. In Foundry 14 the buttons are listed in the sheet controls menu, opened by the vertical ellipsis button of the sheet header, as the `Enabled VE+WE`, `Enabled Bulk VE+WE` and `Enabled Custom VE+WE` entries (or their `Disabled` counterpart); the setting _Remove label from buttons on the header character sheet_ hides the label and leaves the icon only.
+
+![The three module entries in the sheet controls menu](wiki/screenshots/header-controls.png)
 
 |                             Header button                              | Description                                                                                                                                                                                                                                                               |
 | :--------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -65,25 +58,11 @@ The actor sheet header shows buttons that decide, for that single actor, whether
 | ![balance-scale-right-solid](wiki/icons/balance-scale-right-solid.svg) | The Variant Encumbrance Active Effects are disabled on the actor. **The weight calculation stays active.**                                                                                                                                                                |
 |             ![feather-solid](wiki/icons/feather-solid.svg)             | The Variant Encumbrance Active Effects and the weight calculation are both disabled on the actor. The weight is frozen, unless the setting _Use standard calculation weight of the dnd5e system_ is enabled, in which case the standard dnd5e weight calculation is used. |
 
-![weight label](wiki/feature_header_weight_label_2.png)
-
-![weight no label](wiki/feature_header_weight_nolabel_2.png)
-
-![no effects label](wiki/feature_header_noae_label_2.png)
-
-![no effects no label](wiki/feature_header_noae_nolabel_2.png)
-
-![light label](wiki/feature_header_light_label_2.png)
-
-![light no label](wiki/feature_header_light_nolabel_2.png)
-
 ### Fake the metric system calculation
 
 This feature is enabled with the module setting _Fake the metric system calculation, but we using the imperial one_.
 
 Use it only with the system setting _Use Metric Weight Units_ checked. That system setting renames the unit label without converting the item weights, so the calculation would be visually wrong. With this module setting enabled the module uses the imperial constants and avoids the problem. The metric values 2.5, 5 and 7.5 are the official dnd5e values; the issue is that checking the metric system checkbox does not convert 1 lb into 0.45 kg, so an item of 6 lb is shown as 6 kg.
-
-![metric system](wiki/explain_metric_system.png)
 
 ### Bulk system based on the rules from [Giffyglyph](https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html)
 
@@ -128,6 +107,43 @@ When the bulk feature is enabled, a _Suggested Bulk_ label appears in the item s
 |  Large   |  3   | Longer than an arm. Usually can be held with one hand, but is most comfortable with two. | Up to 10 lbs. About as heavy as a cat or a sack of potatoes.      |
 | X-Large  |  6   | Longer than the height of an average person. Requires two hands to hold.                 | Up to 35 lbs. About a quarter of the weight of an average person. |
 | XX-Large |  9   | Longer than the height of two people. Requires two hands to hold.                        | Up to 70 lbs. About half as heavy as an average person.           |
+
+### Custom system
+
+The custom system is the third independent toggle, enabled with the module setting _Enable Custom System_. It measures the load with the base system chosen in its dialog, the Standard weight or the Bulk inventory, and evaluates its own threshold rows: a row without the custom formula switch inherits the formula of the base row with the same identifier, and a row with the switch on overrides it. The custom bar is stacked below the base bar and the item sheet carries a custom weight field (`customWeight`).
+
+![The Custom system rules dialog](wiki/screenshots/rules-custom.png)
+
+### Threshold rules dialogs
+
+Each system reads its thresholds from its own rules, edited from the module settings menu: _Standard system rules_, _Bulk system rules_ and _Custom system rules_. A row is one threshold: the tier starts when the carried value exceeds the row formula, the speed decrease is the penalty applied at that tier, in feet for the Standard and Custom systems and a speed multiplier for the Bulk system, and the last row is always the overburdened tier. The dialogs validate the formulas before saving and restore the shipped defaults on request. The legend above the threshold table explains every variable a formula can read, and the settings menu entry of each system repeats the same legend in its hint so the variables are readable before opening the dialog:
+
+| Variable      | Value                                        |
+| ------------- | -------------------------------------------- |
+| `@str`        | Strength score of the actor                  |
+| `@strMod`     | Strength modifier of the actor               |
+| `@sizeMult`   | Size capacity multiplier                     |
+| `@strMult`    | Strength multiplier                          |
+| `@level`      | Level of the actor                           |
+| `@prof`       | Proficiency bonus of the actor               |
+| `@lightMult`  | Unencumbered strength multiplier             |
+| `@mediumMult` | Encumbered strength multiplier               |
+| `@heavyMult`  | Heavily encumbered strength multiplier       |
+| `@slots`      | Inventory slots of the actor (Bulk system)   |
+| `@bulkMin`    | Minimum bulk of the actor (Bulk system)      |
+| `@cargo`      | Cargo capacity of the actor, 0 on characters |
+
+![The Standard system rules dialog](wiki/screenshots/rules-standard.png)
+
+![The Bulk system rules dialog](wiki/screenshots/rules-bulk.png)
+
+### Item weight values
+
+The item sheet shows the values the module computes for the item: the suggested variant weight in the tooltip of the weight field, the bulk weight of the Bulk system and the custom weight of the Custom system. The inventory list of the actor adds the bulk and custom values under the weight of every item row, one line per enabled system.
+
+![The Bulk and Custom weight fields on the item sheet](wiki/screenshots/item-sheet.png)
+
+![The weight, bulk and custom values on the inventory rows](wiki/screenshots/inventory-values.png)
 
 ### Header buttons for the bulk features
 
@@ -318,23 +334,13 @@ The module no longer requires socketlib: the template socket service provides th
 
 ### Character sheets
 
-![Variant weight and bulk meters on the default D&D 5th Edition character sheet](wiki/sheet_dnd5e_encumbrance.png)
-
-The default D&D 5th Edition character sheet draws the variant weight meter and, when the bulk system is enabled, the bulk meter, both with the Strength, Size and Multiplier labels.
-
-![Variant encumbrance meter on the Tidy 5e Sheets character sheet](wiki/sheet_tidy5e_encumbrance.png)
+The default D&D 5th Edition character sheet draws the variant weight meter and, when the bulk and custom systems are enabled, the bulk and custom meters. The active meters share the single encumbrance card of the sheet: they are stacked one above the other and each bar carries the letter of its system, `S` for Standard, `B` for Bulk and `C` for Custom, while the Strength, Size and Multiplier labels stay once below the bars.
 
 Tidy 5e Sheets 15.2.0 keeps its own encumbrance bar: the module writes the variant weight and bulk values into the dnd5e encumbrance data, so the bar, its tier colour and the Strength, Size and Multiplier labels show the variant values without a Tidy specific patch.
 
 #### Encumbrance tier colours
 
 The weight meter keeps the same four tier colours on the character, NPC and vehicle sheets: green below the light threshold, orange in the light tier, red in the heavy tier and the yellow-black stripes in the maximum tier. The bulk meter keeps three of them, green, red and the yellow-black stripes, because the Active Inventory rules define no light tier.
-
-| Sheet     | Weight meter                                                                         | Bulk meter                                                                       |
-| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Character | ![Weight tier colours on the character sheet](wiki/sheet_tiers_character_weight.png) | ![Bulk tier colours on the character sheet](wiki/sheet_tiers_character_bulk.png) |
-| NPC       | ![Weight tier colours on the NPC sheet](wiki/sheet_tiers_npc_weight.png)             | ![Bulk tier colours on the NPC sheet](wiki/sheet_tiers_npc_bulk.png)             |
-| Vehicle   | ![Weight tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_weight.png)     | ![Bulk tier colours on the vehicle sheet](wiki/sheet_tiers_vehicle_bulk.png)     |
 
 The bulk meter turns red above the full inventory slots, where the actor is encumbered, and yellow-black above the maximum capacity, which is half the inventory slots more than the capacity, rounded down.
 

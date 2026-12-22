@@ -340,7 +340,21 @@
         "heavily_encumbered": "Muito sobrecarregado",
         "overburdened": "Excesso de carga"
       },
-      "variables": "Variáveis disponíveis: {variables}",
+      "variables": "Variáveis disponíveis:",
+      "variable": {
+        "str": "Valor de Força",
+        "strMod": "Modificador de Força",
+        "sizeMult": "Multiplicador de capacidade por tamanho",
+        "strMult": "Multiplicador de Força",
+        "level": "Nível do ator",
+        "prof": "Bônus de proficiência",
+        "lightMult": "Multiplicador de Força Desimpedido",
+        "mediumMult": "Multiplicador de Força Sobrecarregado",
+        "heavyMult": "Multiplicador de Força Pesadamente Sobrecarregado",
+        "slots": "Espaços de inventário (sistema de volume)",
+        "bulkMin": "Volume mínimo (sistema de volume)",
+        "cargo": "Capacidade de carga, 0 em personagens"
+      },
       "hint": {
         "standard": "Cada linha é um limite: o nível começa quando o peso carregado excede o valor da fórmula. A última linha é sempre o nível de excesso de carga. A redução de velocidade é em pés.",
         "bulk": "Cada linha é um limite expresso em espaços de volume. A redução de velocidade é um multiplicador aplicado à velocidade (0.5 significa metade da velocidade).",

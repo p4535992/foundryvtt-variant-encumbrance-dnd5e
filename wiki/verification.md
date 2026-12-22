@@ -22,6 +22,22 @@ The `SocketlibProxy` tests exercise cached access and shared readiness, registra
 
 These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
+## Version 14.0.1
+
+Version 14.0.1 adds the configurable threshold rules of the Standard, Bulk and Custom systems, the
+Italian translation, and the legend of the formula variables in the threshold rules dialogs and in
+the settings menu hints. The release was prepared with Node.js 26.13.1 and npm 11.6.2; the Create
+Release workflow uses the Node.js version recorded in .nvmrc.
+
+On 2026-12-22, the production build was exercised in a licensed Foundry 14.371 world running D&D5e
+6.1.2 with the module installed as the module under test. The Standard threshold rules dialog showed
+the base system name, the legend of the twelve formula variables and the threshold table, and the
+settings menu entry of each of the three systems repeated the same legend in its hint; switching
+the core language to Italian translated the module settings, the dialog and the hints. On the same
+tree, `npm run lint`, `npm run types:check`, `npm run docs:check`, the 168 unit tests, the
+production build, the distribution check, and the isolated release packaging with
+`npm run verify:package` passed.
+
 ## Version 14.0.0: historical baseline
 
 The initial release was published on 2026-11-19 under the legacy tag `v14.0.0`, from commit `f1b35fb1f6bf8e0fc3de3ef062766b5f71565558`. Its tag and published assets remain the historical record. The first release was prepared with Node.js 24.22.3 and npm 11.9.0.

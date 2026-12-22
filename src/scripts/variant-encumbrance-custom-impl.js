@@ -2,7 +2,7 @@
 import { EncumbranceFlags, ENCUMBRANCE_TIERS } from "./variant-encumbrance-models.js";
 import { invPlusActive } from "./main.js";
 import CONSTANTS from "./constants.js";
-import { computeStandardRuleContext, getItemWeight, renderEncumbranceMeter } from "./lib/lib.js";
+import { appendItemSheetField, computeStandardRuleContext, getItemWeight, renderEncumbranceMeter } from "./lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import Logger from "./lib/logger-utility.js";
 import {
@@ -298,18 +298,13 @@ export const VariantEncumbranceCustomImpl = {
       suggestedCustomWeight: customWeight,
     });
     const customLabel = Logger.i18n(`${CONSTANTS.MODULE_ID}.label.custom.VECustom`) + " (" + displayedUnits + ")";
-    html.find(".item-properties").append(
-      `
-        <div class="form-group" style="color:red" data-tooltip="${suggestedValueS}" data-tooltip-direction="UP">
-          <label style="color:red">${customLabel}</label>
-          <input
-          style="color:red"
-          ${game.user.isGM ? "" : "readonly"}
-          type="text"
-          name="flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.customWeight}" value="${customWeight}" data-dtype="Number"/>
-        </div>
-        `,
-    );
+    appendItemSheetField(html, {
+      label: customLabel,
+      tooltip: suggestedValueS,
+      name: `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.customWeight}`,
+      value: customWeight,
+      readOnly: !game.user.isGM,
+    });
   },
 
   /**
@@ -323,11 +318,20 @@ export const VariantEncumbranceCustomImpl = {
    * @returns {Promise<void>} A promise resolved once the sheet is updated
    */
   async renderActorSheet(htmlElement, actorObject, actorEntityTmp, encumbranceElement) {
-    $(encumbranceElement)
-      .clone()
-      .removeClass("encumbrance-variant")
-      .addClass("encumbrance-custom")
-      .appendTo(encumbranceElement.parent());
+    const encumbranceCard = $(encumbranceElement);
+    const encumbranceMeters = encumbranceCard.find(".meter");
+    if (encumbranceMeters.length > 0) {
+      // The custom bar joins the meters already stacked in the native card, below the bulk one.
+      // It clones the native meter so it does not inherit the classes of the bulk clone.
+      const lastMeter = encumbranceMeters.last();
+      encumbranceMeters.first().clone().addClass("encumbrance-custom").insertAfter(lastMeter);
+    } else {
+      encumbranceCard
+        .clone()
+        .removeClass("encumbrance-variant")
+        .addClass("encumbrance-custom")
+        .appendTo(encumbranceCard.parent());
+    }
 
     if (actorObject.actor?.flags) {
       foundry.utils.setProperty(actorEntityTmp, "flags", actorObject.actor.flags);

@@ -6,6 +6,8 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+## [14.0.1] - 2026-12-22
+
 ### Added
 
 - The DAE integration reads the Active Effect changes on the encumbered and heavily encumbered thresholds (`system.attributes.encumbrance.thresholds.encumbered`, `system.attributes.encumbrance.thresholds.heavilyEncumbered` and the `system.attributes.encumbrance` and `system.attributes.encumbrance.heavily` aliases), so an effect can adjust the two lower variant levels instead of the maximum only (issue #38).
@@ -15,16 +17,21 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 - The Custom system is available as the third independently toggleable system (`enableCustomSystem`): it measures the load with the Standard or Bulk base chosen in its dialog, evaluates its own thresholds and shows its own encumbrance bar and item weight field (`customWeight`). A row without the custom formula switch inherits the formula of the base row with the same identifier.
 - The threshold rules of the three systems are edited from three ApplicationV2 dialogs registered as module settings menus (Standard, Bulk and Custom system rules): the dialogs add and remove threshold rows, validate the formulas, keep the last row as the overburdened tier and restore the shipped defaults.
 - The encumbrance meter draws a marker for every threshold beyond the two native breakpoints, so a rules system with more than three tiers keeps all its tier boundaries visible.
+- The module ships an Italian translation (`lang/it.json`) covering the settings, the rules dialogs, the Active Effects and the module settings application.
 
 ### Changed
 
 - The Standard and Bulk systems only manage the encumbrance Active Effect when they are the dominant system, so two enabled systems no longer fight over the same effect name.
 - An encumbrance Active Effect left by a system that is no longer dominant is removed when the dominant system synchronizes the effect, so the single Active Effect always belongs to the system that owns it.
+- The README screenshots are refreshed for Foundry 14 and D&D 5th Edition 6: the Standard, Bulk and Custom meters, the sheet controls menu entries, the item sheet and inventory weight values and the three threshold rules dialogs, and the superseded screenshots and video are no longer embedded in the README.
+- The active encumbrance meters share the single encumbrance card of the D&D 5th Edition 6 sheet: the Bulk and Custom bars are stacked in the native card instead of cloning the whole card, so the Strength, Size and Multiplier labels are shown once, each stacked bar carries the letter of its system (`S`, `B`, `C`) while more than one meter is visible, and the stacked bars are indented by the 3 px covered by the native sidebar collapser so the three bars share the same visible left edge.
 
 ### Fixed
 
 - A change on `system.attributes.encumbrance.max` is applied to the maximum carrying capacity instead of the Strength score, and the two lower thresholds follow the same ratio used by the module multipliers: with the default 5/10/15 multipliers a maximum of 340 lb gives thresholds of 113.3 lb and 226.7 lb instead of 193.3 lb, 386.7 lb and 580 lb.
 - An Active Effect overriding the whole `system.attributes.encumbrance` object no longer breaks the actor preparation.
+- The Bulk and Custom weight fields are shown on the D&D 5th Edition 6 item sheet again: the system no longer renders the `.item-properties` container, so the module inserts the fields after the description pills of the Description tab.
+- The threshold rules dialogs show the base system name and the legend of the formula variables, one line per `@` variable with the value it reads, and the threshold table fits the dialog width. The settings menu entry of each system repeats the same legend in its hint.
 
 ## [14.0.0] - 2026-12-21
 

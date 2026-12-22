@@ -14,6 +14,8 @@ All project guides live in this wiki/ directory alongside the src/ and build/ di
 
 See the [project README](../README.md) for installation and usage. For local setup, start with the [development guide](development.md#local-setup) and its [command reference](development.md#development-commands).
 
+The screenshots embedded in the [project README](../README.md) live in `screenshots/`. The superseded screenshots, animations and videos kept for reference remain in this directory and are no longer linked from the README.
+
 The [build tools reference](../build/README.md) covers packaging and the local tooling. See [verification](verification.md) for automated release checks and Foundry runtime validation requirements.
 
 The documentation directory is copied into built modules. Developer utilities remain repository tools and are excluded from the installed package.
