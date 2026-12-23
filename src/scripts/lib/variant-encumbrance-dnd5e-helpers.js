@@ -12,6 +12,9 @@ import { getPropertyPatched, hasPropertyPatched } from "./foundryvtt-utils-patch
 import Logger from "./logger-utility.js";
 import { EncumbranceFlags, EncumbranceMode } from "../variant-encumbrance-models.js";
 import { VariantEncumbranceBulkImpl } from "../variant-encumbrance-bulk-impl.js";
+import { VariantEncumbranceCustomImpl } from "../variant-encumbrance-custom-impl.js";
+import { ENCUMBRANCE_SYSTEMS, readActiveSystems } from "./encumbrance-rules.js";
+import { resolveActorDominantSystem, SYSTEM_DATA_FLAGS } from "../encumbrance-effects.js";
 
 const pendingEffectSyncByActor = new Map();
 
@@ -927,126 +930,76 @@ export class VariantEncumbranceDnd5eHelpers {
   /**
    * Refresh the encumbrance state after an item is created.
    * @param {object} actorEntity - the actor owning the item
-   * @param {object} update - the update payload being prepared
-   * @param {object} data - the item document being created
+   * @param {object} update - the created item's type and system data
    * @returns {Promise<void>} A promise resolved once the update completes
    */
-  static async manageCreateDocumentItem(actorEntity, update, data) {
-    const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
-    if (doTheUpdate && actorEntity.sheet?.rendered) {
-      // if (
-      //   hasPropertyPatched(update, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.veweight}`) ||
-      //   hasPropertyPatched(update, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.bulk}`)
-      // ) {
-      //   return wrapped(updates, context);
-      // }
-      // if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity) && actorEntity.sheet?.rendered) {
-      if (noActiveEffect) {
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
-        }
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
-        }
-      } else {
-        const dataToCheck = data;
-        dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          await VariantEncumbranceImpl.updateEncumbrance(
-            actorEntity,
-            dataToCheck,
-            actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE),
-            EncumbranceMode.ADD,
-          );
-        }
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          await VariantEncumbranceBulkImpl.updateEncumbrance(
-            actorEntity,
-            dataToCheck,
-            actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_BULK),
-            EncumbranceMode.ADD,
-          );
-        }
-      }
-    }
+  static manageCreateDocumentItem(actorEntity, update) {
+    return refreshItemEncumbrance(actorEntity, update, EncumbranceMode.ADD);
   }
 
   /**
    * Refresh the encumbrance state after an item is updated.
    * @param {object} actorEntity - the actor owning the item
-   * @param {object} update - the update payload being prepared
-   * @param {object} data - the item document being updated
+   * @param {object} update - the changed fields
    * @returns {Promise<void>} A promise resolved once the update completes
    */
-  static async manageUpdateDocumentItem(actorEntity, update, data) {
-    const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
-    if (doTheUpdate && actorEntity.sheet?.rendered) {
-      // if (
-      //   hasPropertyPatched(update, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.veweight}`) ||
-      //   hasPropertyPatched(update, `flags.${CONSTANTS.MODULE_ID}.${CONSTANTS.FLAGS.ITEM.bulk}`)
-      // ) {
-      //   return wrapped(updates, context);
-      // }
-      // if (VariantEncumbranceDnd5eHelpers.isEnabledActorType(actorEntity) && actorEntity.sheet?.rendered) {
-      if (noActiveEffect) {
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          VariantEncumbranceImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
-        }
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          VariantEncumbranceBulkImpl.calculateEncumbrance(actorEntity, actorEntity.items.contents, false);
-        }
-      } else {
-        const dataToCheck = data;
-        dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-          await VariantEncumbranceImpl.updateEncumbrance(
-            actorEntity,
-            dataToCheck,
-            actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE),
-            EncumbranceMode.UPDATE,
-          );
-        }
-        if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-          await VariantEncumbranceBulkImpl.updateEncumbrance(
-            actorEntity,
-            dataToCheck,
-            actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_BULK),
-            EncumbranceMode.UPDATE,
-          );
-        }
-      }
-    }
+  static manageUpdateDocumentItem(actorEntity, update) {
+    return refreshItemEncumbrance(actorEntity, update, EncumbranceMode.UPDATE);
   }
 
   /**
    * Refresh the encumbrance state after an item is deleted.
    * @param {object} actorEntity - the actor owning the item
-   * @param {object} update - the update payload being prepared
-   * @param {object} data - the item document being deleted
+   * @param {object} update - the deleted item's type and system data
    * @returns {Promise<void>} A promise resolved once the update completes
    */
-  static async manageDeleteDocumentItem(actorEntity, update, data) {
-    const { doTheUpdate } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actorEntity, update);
-    if (doTheUpdate && actorEntity.sheet?.rendered) {
-      const dataToCheck = data;
-      dataToCheck.system = foundry.utils.mergeObject(data.system, update?.system ?? {});
-      if (game.settings.get(CONSTANTS.MODULE_ID, "enabled")) {
-        await VariantEncumbranceImpl.updateEncumbrance(
-          actorEntity,
-          dataToCheck,
-          actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE),
-          EncumbranceMode.DELETE,
-        );
-      }
-      if (game.settings.get(CONSTANTS.MODULE_ID, "enableBulkSystem")) {
-        await VariantEncumbranceBulkImpl.updateEncumbrance(
-          actorEntity,
-          dataToCheck,
-          actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.ENABLED_AE_BULK),
-          EncumbranceMode.DELETE,
-        );
-      }
-    }
-    // }
+  static manageDeleteDocumentItem(actorEntity, update) {
+    return refreshItemEncumbrance(actorEntity, update, EncumbranceMode.DELETE);
+  }
+}
+
+/**
+ * Foundry fires these hooks after the inventory has changed. Weigh the same
+ * inventory for every system before choosing the single effect. Otherwise a
+ * previous tier in a later system can keep the actor overburdened after unloading.
+ * @param {object} actor - the actor owning the inventory
+ * @param {object} update - the item fields used to detect a load change
+ * @param {string} mode - the completed item operation
+ * @returns {Promise<void>} Resolves after all enabled systems have refreshed
+ */
+async function refreshItemEncumbrance(actor, update, mode) {
+  const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actor, update);
+  if (!doTheUpdate || !actor.sheet?.rendered) return;
+
+  const active = readActiveSystems();
+  if (!active.length) return;
+  const items = VariantEncumbranceDnd5eHelpers.prepareInventoryItemsFromUpdate(actor, undefined, undefined, mode);
+  if (!items) return;
+
+  const systems = {
+    [ENCUMBRANCE_SYSTEMS.STANDARD]: [VariantEncumbranceImpl, EncumbranceFlags.ENABLED_AE],
+    [ENCUMBRANCE_SYSTEMS.BULK]: [VariantEncumbranceBulkImpl, EncumbranceFlags.ENABLED_AE_BULK],
+    [ENCUMBRANCE_SYSTEMS.CUSTOM]: [VariantEncumbranceCustomImpl, EncumbranceFlags.ENABLED_AE_CUSTOM],
+  };
+  const withEffects = [];
+  let needsSync = !game.settings.get(CONSTANTS.MODULE_ID, "enablePreCheckEncumbranceTier");
+  for (const system of active) {
+    const [implementation, effectFlag] = systems[system];
+    const data = implementation.calculateEncumbrance(actor, items, false);
+    if (noActiveEffect || !actor.getFlag(CONSTANTS.MODULE_ID, effectFlag)) continue;
+
+    const flag = SYSTEM_DATA_FLAGS[system];
+    withEffects.push(system);
+    needsSync ||= actor.getFlag(CONSTANTS.MODULE_ID, flag)?.encumbranceTier !== data.encumbranceTier;
+    await actor.setFlag(CONSTANTS.MODULE_ID, flag, data);
+  }
+
+  if (needsSync && withEffects.length) {
+    const { dominant, tiers } = resolveActorDominantSystem(actor, withEffects);
+    const [implementation] = systems[dominant];
+    await implementation.manageActiveEffect(actor, tiers[dominant]);
+  }
+  if (!noActiveEffect && active.includes(ENCUMBRANCE_SYSTEMS.STANDARD)) {
+    await VariantEncumbranceImpl.syncMovementFlags(actor);
   }
 }

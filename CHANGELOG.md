@@ -6,6 +6,10 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+### Fixed
+
+- Custom now applies its speed penalty when items are added or changed on an open actor sheet and clears it when the load drops, including when the last item is removed. With several systems enabled, the module compares their updated tiers before applying one effect.
+
 ## [14.0.2] - 2026-12-22
 
 ### Added

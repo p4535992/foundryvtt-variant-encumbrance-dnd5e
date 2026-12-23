@@ -53,7 +53,7 @@ See the [runtime guide](../runtime.md) for action registration and authorization
 
 ## Encumbrance, bulk and custom methods
 
-The module adds the encumbrance, bulk and custom calculations to the same API instance. Each method accepts an actor, a token or an identifier and returns the encumbrance data object described in the [README](../../README.md#variant-encumbrance-flags) flags section.
+Use the same API instance for all three systems. The [development guide](../developing.md#variant-encumbrance-flags) explains the result fields, actor and item flags, [weight hook](../developing.md#item-weight-hook) and [DAE integration](../developing.md#dynamic-active-effects).
 
 | Method                            | Arguments                                 | Result                                                                               |
 | --------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -82,14 +82,16 @@ The `...Arr` variants accept the same arguments as a positional array and are us
 const api = game.modules.get("variant-encumbrance-dnd5e").api;
 await api.whenReady;
 
-const encumbrance = api.calculateWeightOnActorFromId("Valiant");
+const encumbrance = api.calculateWeightOnActorFromId("Mira Ashford");
 console.log(encumbrance);
 
-const actor = game.actors.getName("Valiant");
-const weight = api.calculateWeightOnActor(actor);
-const bulk = api.calculateBulkOnActor(actor);
-const custom = api.calculateCustomOnActor(actor);
-console.log(weight?.encumbranceTier, bulk?.inventorySlot, custom?.thresholds, custom?.base);
+const actor = game.actors.getName("Mira Ashford");
+if (actor) {
+    const weight = api.calculateWeightOnActor(actor);
+    const bulk = api.calculateBulkOnActor(actor);
+    const custom = api.calculateCustomOnActor(actor);
+    console.log(weight?.encumbranceTier, bulk?.inventorySlot, custom?.thresholds, custom?.base);
+}
 ```
 
 The custom methods measure the load with the Standard or Bulk base chosen in the Custom system rules and evaluate the custom thresholds, so their result carries `thresholds`, the full list of threshold values, and `base`, the system the custom rules extend, in addition to the weight fields.

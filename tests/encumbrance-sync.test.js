@@ -6,9 +6,66 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MODULE_ID } from "../src/scripts/constants.js";
+import { getTierForThresholds } from "../src/scripts/lib/encumbrance-rules.js";
 import { calculateEncumbranceThresholds } from "../src/scripts/lib/lib.js";
 import { VariantEncumbranceDnd5eHelpers } from "../src/scripts/lib/variant-encumbrance-dnd5e-helpers.js";
 import { VariantEncumbranceImpl } from "../src/scripts/variant-encumbrance-impl.js";
+import { VariantEncumbranceCustomImpl } from "../src/scripts/variant-encumbrance-custom-impl.js";
+
+test("Custom alone applies and clears its speed penalty on inventory changes", async (t) => {
+  const { game, foundry } = globalThis;
+  t.after(() => {
+    if (game === undefined) delete globalThis.game;
+    else globalThis.game = game;
+    if (foundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = foundry;
+  });
+  const settings = { enableCustomSystem: true, useVarianEncumbranceWithSpecificType: "character" };
+  globalThis.game = { settings: { get: (_namespace, key) => settings[key] }, modules: new Map() };
+  globalThis.foundry = {
+    utils: {
+      isEmpty: (value) => !Object.keys(value).length,
+      getType: (value) => (value == null ? String(value) : value.constructor.name),
+    },
+  };
+  const flags = { enabledwecustom: true, enabledaecustom: true };
+  const crate = { id: "crate", type: "loot", system: { quantity: 3, weight: 55 } };
+  const contents = [crate];
+  const actor = {
+    type: "character",
+    sheet: { rendered: true },
+    items: { contents, find: (predicate) => contents.find(predicate) },
+    getFlag: (_namespace, key) => flags[key],
+    setFlag: (_namespace, key, value) => (flags[key] = value),
+  };
+  t.mock.method(VariantEncumbranceCustomImpl, "calculateEncumbrance", (_actor, items) => ({
+    encumbranceTier: getTierForThresholds(
+      items.reduce((sum, item) => sum + item.system.weight * item.system.quantity, 0),
+      [90, 100, 150],
+    ),
+  }));
+  const effects = t.mock.method(VariantEncumbranceImpl, "manageActiveEffect", async () => {});
+
+  await VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actor, crate);
+  assert.equal(flags.custom_base?.encumbranceTier, 3);
+  crate.system.quantity = 2;
+  await VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actor, { system: { quantity: 2 } });
+  assert.equal(flags.custom_base.encumbranceTier, 2);
+  contents.pop();
+  await VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actor, crate);
+  assert.equal(flags.custom_base.encumbranceTier, 0);
+  flags.enabledaecustom = false;
+  contents.push(crate);
+  await VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actor, crate);
+  assert.deepEqual(
+    effects.mock.calls.map((call) => call.arguments.slice(1)),
+    [
+      [3, "overburdened", "custom", 0],
+      [2, "heavily_encumbered", "custom", 20],
+      [0, "none", "custom", 0],
+    ],
+  );
+});
 
 test("effect synchronization serializes the callbacks of one actor and keeps other actors free", async () => {
   const actor = { uuid: "Actor.one" };

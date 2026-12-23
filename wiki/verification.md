@@ -1,10 +1,8 @@
 # Verification
 
-## Version 14.1.0
+## Automated checks
 
-Version 14.1.0 adds the ModuleApi readiness and settings contract, explicit identity constants, native Foundry 14 queries, and the opt-in SocketlibProxy. Development dependencies are pinned in package.json and resolved in the committed package-lock.json; use npm ci for reproducible installations.
-
-The validation gates for this release include:
+The [development guide](developing.md) covers the pinned tools, module API and build commands. The following checks apply across releases.
 
 - ESLint for JavaScript and a source-contract check for JSON, the three identity files, literal constants, version equality, and the manifest ID at the root of every translation file.
 - Prettier formatting checks using the repository's configuration.
@@ -14,7 +12,7 @@ The validation gates for this release include:
 - A production Vite build and distribution validation, including byte-for-byte translation copies, injected Sass identity, and reusable settings resources.
 - An isolated release build, exact-tag manifest validation, ZIP layout and checksum checks, and byte-for-byte comparison of both manifest copies.
 
-Publication uses the explicit version entered in the Create Release workflow and requires its exact dated changelog entry. Source manifest, package, and literal MODULE_VERSION remain synchronized for development builds; release packaging stamps the selected version only into generated artifacts. Tags use strict, unprefixed SemVer. The stable channel rejects prerelease suffixes; the prerelease channel requires one.
+Publication uses the explicit version entered in the Create Release workflow and requires its exact dated changelog entry. Source manifest, package, and literal MODULE_VERSION remain synchronized for development builds. Release packaging stamps the selected version only into generated artifacts. Tags use strict, unprefixed SemVer. Use a plain version for the stable channel and a version with a prerelease suffix for the prerelease channel.
 
 Run `npm run check` before preparing a release. It builds the module, compiles declared source packs in a temporary directory, and verifies the combined distribution. The check leaves development compendiums in place. The GitHub Check workflow uses the same command. The Create Release workflow repeats these checks for both channels and verifies the uploaded module.json and module.zip before publishing the release.
 
@@ -22,7 +20,47 @@ The `SocketlibProxy` tests exercise cached access and shared readiness, registra
 
 These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
+## Custom inventory updates
+
+On 2026-12-23 a GM tested the unreleased production build in the same isolated world described below. Chromium loaded the locally built JavaScript with D&D 5e 6.1.2 and Tidy 5e Sheets 15.2.0. The actor sheet stayed open during each inventory change.
+
+| Configuration               | Result                                                                                                                                                                                                                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Custom alone, Standard base | With the first threshold set to `@str * 9`, Mira walked 30 ft at 80 lb, 10 ft at 110 lb and 0 ft at 170 lb on both sheets. Returning to 80 lb removed the effect and restored 30 ft. With the default thresholds, 80 lb reduced speed to 20 ft. |
+| Custom alone, Bulk base     | Using the Bulk rows, speed fell to 15 ft at 22 slots and 0 ft at 32 slots. At 17 slots it returned to 30 ft.                                                                                                                                    |
+| NPC with Custom alone       | With `npc` included in the world setting, the default and Tidy sheets both applied 20, 10 and 0 ft at 80, 110 and 170 lb under the default rules. Dropping to 50 lb restored 30 ft.                                                             |
+| First and last item         | Adding a single stack weighing 110 lb applied Heavily Encumbered. Removing it cleared the effect and restored 30 ft on an empty inventory.                                                                                                      |
+| All three systems           | Reducing the load from 170 lb to 80 lb immediately replaced Overburdened with one Standard Encumbered effect. Speed returned to 20 ft, then 30 ft at 50 lb.                                                                                     |
+
+The [Custom clip](images/demos/custom-character.webm), [GIF](images/demos/custom-character.gif) and [still](images/screenshots/custom-character.png) show this build. The recording started at 12:09 UTC and the still was taken at 12:10 UTC using the 1600 × 1080 viewport. The released package’s result is recorded separately below.
+
 ## Version 14.0.2
+
+### Sheet and rules checks on 2026-12-23
+
+The Standard [gallery](../README.md#dd-5e-and-tidy-5e-sheets) and the original [guide](guide.md) examples used the local release ZIP in an isolated Foundry 14.371 world, with D&D 5e 6.1.2, Tidy 5e Sheets 15.2.0 and libWrapper 1.13.5.1. A GM used Chromium in no-canvas mode. The test used the English UI and example actors. These captures cover the sheet controls and calculations. They do not establish player permissions or third-party roll automation.
+
+| Check                                   | Observed result                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standard, both character and NPC sheets | At 50, 80, 110, 140 and 170 lb, walking speed was 30, 20, 10, 10 and 0 ft. The actor had no encumbrance effect initially, then Encumbered, Heavily Encumbered and Overburdened.                                                                                                                   |
+| Both vehicle sheets                     | The Large wagon showed 300 lb maximum from 150 lb cargo capacity. Loads of 82, 112, 202 and 322 lb reached tiers 0 through 3. Travel pace was outside the test.                                                                                                                                   |
+| Standard, Bulk and Custom together      | The default sheets showed three meters. Tidy showed one meter on each actor type. The Tidy character menu exposed all three controls.                                                                                                                                                             |
+| Bulk alone                              | With 12, 17, 22, 27 and 32 Bulk, walking speed was 30, 30, 15, 15 and 0 ft.                                                                                                                                                                                                                       |
+| Custom alone                            | With the first formula set to `@str * 9`, the meter updated after quantity changes. On a new character after reload, the API returned tier 2 at 110 lb and tier 3 at 170 lb. Both Custom switches were on, but no effect appeared, the stored Custom result was absent and speed stayed at 30 ft. |
+| Rules and settings                      | The editors displayed all twelve variables. Saving the first Custom override retained the other two inherited formulas. The world registered 68 module settings including the client debug preference.                                                                                            |
+
+The browser source was `http://127.0.0.1:31186/game`. [PNG captures](images/screenshots/) use a 1.5 device scale factor. The [video clips](images/demos/) use a scale factor of 1 and show only the sheet. Each GIF was encoded from its matching WebM. The capture times below are UTC on the date above. File names omit their extensions.
+
+| Viewport    | Time        | Captures                                                                                                              |
+| ----------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1600 × 1080 | 11:28–11:30 | Standard videos for `dnd5e-` and `tidy5e-` character, NPC and vehicle                                                 |
+| 1600 × 1080 | 11:31       | The six Standard stills, `systems-character`, `three-systems`, `inventory-values`, `header-controls` and `item-sheet` |
+| 1600 × 1080 | 11:34       | `systems-character` video                                                                                             |
+| 2000 × 1500 | 11:36       | `rules-standard`, `rules-bulk`, `rules-custom` and `effects-standard`                                                 |
+| 1600 × 1080 | 11:36       | `actor-types`, `systems-npc`, `systems-vehicle`, `tidy5e-controls` and `bulk-character` stills                        |
+| 1600 × 1080 | 11:37       | `bulk-character` video                                                                                                |
+
+### Release checks
 
 Version 14.0.2 removes the integrations with the modules that are not available for Foundry 14: the
 Item Collection/Item Container weight and bulk calculation with its `useEquippedUnequippedItemCollectionFeature`

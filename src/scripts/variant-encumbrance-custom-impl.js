@@ -112,7 +112,8 @@ export const VariantEncumbranceCustomImpl = {
       updatedEffect,
       mode,
     );
-    if (!inventoryItems || inventoryItems.length <= 0) {
+    // An empty inventory still needs to clear the last item's penalty.
+    if (!inventoryItems) {
       return;
     }
     if (updatedEffect) {

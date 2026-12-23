@@ -6,6 +6,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MODULE_ID } from "../src/scripts/constants.js";
+import { VariantEncumbranceDnd5eHelpers } from "../src/scripts/lib/variant-encumbrance-dnd5e-helpers.js";
+import { VariantEncumbranceBulkImpl } from "../src/scripts/variant-encumbrance-bulk-impl.js";
+import { VariantEncumbranceCustomImpl } from "../src/scripts/variant-encumbrance-custom-impl.js";
 import {
   isDominantEncumbranceSystem,
   isForeignSystemEffect,
@@ -56,6 +59,38 @@ test("the tier of a system is read from its own actor flag", () => {
   assert.equal(readSystemTier(actor, "custom"), 0);
   assert.equal(readSystemTier(actor, "unknown"), 0);
   assert.equal(readSystemTier({}, "standard"), 0);
+});
+
+test("unloading resolves the effect only after both Bulk and Custom have refreshed their tiers", async (t) => {
+  const settings = { enableBulkSystem: true, enableCustomSystem: true };
+  installSettings(t, settings);
+  const flags = {
+    enabledaebulk: true,
+    enabledaecustom: true,
+    bulk: { encumbranceTier: 1 },
+    custom_base: { encumbranceTier: 3 },
+  };
+  const actor = createActor(flags);
+  actor.sheet = { rendered: true };
+  actor.items = { contents: [{ type: "loot" }] };
+  actor.setFlag = (_namespace, key, data) => (flags[key] = data);
+  t.mock.method(VariantEncumbranceDnd5eHelpers, "isAEncumbranceUpdated", () => ({ doTheUpdate: true }));
+  t.mock.method(VariantEncumbranceDnd5eHelpers, "prepareInventoryItemsFromUpdate", () => actor.items.contents);
+  t.mock.method(VariantEncumbranceBulkImpl, "calculateEncumbrance", () => ({ encumbranceTier: 1 }));
+  t.mock.method(VariantEncumbranceCustomImpl, "calculateEncumbrance", () => ({ encumbranceTier: 0 }));
+  const bulk = t.mock.method(VariantEncumbranceBulkImpl, "manageActiveEffect", async () => {});
+  const custom = t.mock.method(VariantEncumbranceCustomImpl, "manageActiveEffect", async () => {});
+
+  await VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actor, { system: { quantity: 1 } });
+  assert.equal(flags.custom_base.encumbranceTier, 0);
+  assert.equal(bulk.mock.callCount(), 1);
+  settings.enablePreCheckEncumbranceTier = true;
+  await VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actor, { system: { quantity: 2 } });
+  assert.equal(custom.mock.callCount(), 0);
+  assert.deepEqual(
+    bulk.mock.calls.map((call) => call.arguments),
+    [[actor, 1]],
+  );
 });
 
 test("the dominant system is the worst effect reached by the active systems", (t) => {

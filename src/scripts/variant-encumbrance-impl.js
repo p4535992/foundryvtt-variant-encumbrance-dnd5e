@@ -124,8 +124,15 @@ export const VariantEncumbranceImpl = {
       VariantEncumbranceImpl.calculateEncumbrance(actorEntity, inventoryItems, false);
     }
 
-    // Finalize some flag (maybe to remove...)
+    await VariantEncumbranceImpl.syncMovementFlags(actorEntity);
+  },
 
+  /**
+   * Store movement after the dominant encumbrance effect has been applied.
+   * @param {object} actorEntity - the actor to refresh
+   * @returns {Promise<void>} Resolves after the movement flags are current
+   */
+  syncMovementFlags: async function (actorEntity) {
     const burrow = foundry.utils.hasProperty(actorEntity, `flags.${CONSTANTS.MODULE_ID}.${EncumbranceFlags.BURROW}`)
       ? actorEntity.getFlag(CONSTANTS.MODULE_ID, EncumbranceFlags.BURROW)
       : {};

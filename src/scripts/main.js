@@ -715,7 +715,7 @@ export const readyHooks = async () => {
       return;
     }
     const itemData = item.toObject();
-    VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actorEntity, readItemUpdateData(itemData), itemData);
+    await VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actorEntity, readItemUpdateData(itemData));
   });
 
   Hooks.on("updateItem", async (item, changes, _options, _userId) => {
@@ -723,7 +723,7 @@ export const readyHooks = async () => {
     if (!actorEntity) {
       return;
     }
-    VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actorEntity, changes, item.toObject());
+    await VariantEncumbranceDnd5eHelpers.manageUpdateDocumentItem(actorEntity, changes);
   });
 
   Hooks.on("deleteItem", async (item, _options, _userId) => {
@@ -732,7 +732,7 @@ export const readyHooks = async () => {
       return;
     }
     const itemData = item.toObject();
-    VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actorEntity, readItemUpdateData(itemData), itemData);
+    await VariantEncumbranceDnd5eHelpers.manageDeleteDocumentItem(actorEntity, readItemUpdateData(itemData));
   });
 
   // The world actors whose sheet was never rendered still need the per-actor flags, so the

@@ -34,7 +34,7 @@ Keep each language’s existing keys and translated text when updating the root.
 
 After editing package metadata, run `npm install --package-lock-only` to refresh `package-lock.json`. Check the result with `npm run check`.
 
-The package entry is `main: "module.js"`, and package license metadata is `"SEE LICENSE IN LICENSE"`. Foundry loads the entry listed in `esmodules`. The distribution includes the [project license](../LICENSE) and the [license notices in the README](../README.md#license).
+The package entry is `main: "module.js"`, and package license metadata is `"SEE LICENSE IN LICENSE"`. Foundry loads the entry listed in `esmodules`. The [project license](../LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.md) are in the repository. The manifest links to the license.
 
 The source manifest retains its boolean `"socket": true`. The runtime convenience alias at `game.modules.get(MODULE_ID).socket` must not become a manifest value. The native query service is canonically available at `game.modules.get(MODULE_ID).api.socket`; see [runtime](runtime.md) for the guarded alias and serialization checks.
 
