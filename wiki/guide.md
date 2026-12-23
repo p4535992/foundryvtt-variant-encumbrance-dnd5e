@@ -91,7 +91,7 @@ To use this rule alone, leave Custom enabled and turn off Standard and Bulk. Wit
 [Watch the GIF](images/demos/custom-character.gif) · [Open the WebM](images/demos/custom-character.webm)
 
 > [!NOTE]
-> The Custom example uses the unreleased fix for item changes. With the 14.0.2 release, the meter can change while movement stays at 30 ft. [See the verification results](verification.md#custom-inventory-updates).
+> Version 14.0.3 fixes automatic movement penalties when only Custom is active. If you upgrade from 14.0.2, change an item quantity with the sheet open to refresh the effect. [See the verification results](verification.md#custom-inventory-updates).
 
 ## Comparing the three systems
 
@@ -133,7 +133,7 @@ Use the variable names exactly as shown. Give each threshold a unique ID and kee
 | `@level`, `@prof`                         | Actor level and proficiency bonus                                                                                           |
 | `@lightMult`, `@mediumMult`, `@heavyMult` | Standard threshold multipliers, zero in Bulk formulas                                                                       |
 | `@slots`, `@bulkMin`                      | Available slots and minimum Bulk, zero in Standard formulas                                                                 |
-| `@cargo`                                  | Listed in the editor. In 14.0.2 the formula context supplies zero. The Standard vehicle calculation reads cargo separately. |
+| `@cargo`                                  | Listed in the editor. In 14.0.3 the formula context supplies zero. The Standard vehicle calculation reads cargo separately. |
 
 ### Two formulas from the editors
 

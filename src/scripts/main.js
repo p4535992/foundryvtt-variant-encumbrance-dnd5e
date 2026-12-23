@@ -651,7 +651,8 @@ export const readyHooks = async () => {
   });
 
   Hooks.on("updateActor", async (actorEntity, update) => {
-    if (!actorEntity) {
+    // Foundry broadcasts flag changes to clients that cannot update this actor.
+    if (!actorEntity?.isOwner) {
       return;
     }
 

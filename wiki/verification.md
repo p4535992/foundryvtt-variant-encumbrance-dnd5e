@@ -20,9 +20,24 @@ The `SocketlibProxy` tests exercise cached access and shared readiness, registra
 
 These controlled tests validate the adapter contract without emulating all socketlib behavior or establishing real Foundry delivery. The native payload/options API and per-user result map remain separate from compatibility broadcasts. Use the [migration guide](socketlib-migration.md) when choosing the interface and interpreting its promises.
 
-## Custom inventory updates
+## Version 14.0.3
 
-On 2026-12-23 a GM tested the unreleased production build in the same isolated world described below. Chromium loaded the locally built JavaScript with D&D 5e 6.1.2 and Tidy 5e Sheets 15.2.0. The actor sheet stayed open during each inventory change.
+### Release package
+
+On 2026-12-23, `npm run check` passed with Node.js 24.24.0 and npm 11.21.3, including all 174 tests. The release build and package verification passed for tag `14.0.3`. Both copies of `module.json` matched byte for byte. All 12 files installed in an isolated Foundry 14.371 world with D&D 5e 6.1.2 matched the ZIP.
+
+Four browser scenarios passed with a GM and a player connected. Neither client reported an uncaught error.
+
+- The GM changed the inventory while the player viewed the same character with Observer permission. With only Custom enabled and the first threshold set to `@str * 9`, both clients showed 30, 10, 0, 30 and 30 ft at 50, 110, 170, 80 and 50 lb respectively. The GM also verified removal of the last item, Custom with a Bulk base and the transition between penalties with all three systems enabled.
+- Standard applied and removed the expected effects at each tier.
+- The proficiency multiplier reduced the initial load from 98 lb to 65.5 lb. Adding a 1 lb item, unequipping gear and equipping it again produced loads of 66.5, 69.5 and 66.5 lb. Speed stayed at 30 ft.
+- DAE 14.6.14 adjusted the encumbrance thresholds as expected in all 11 cases.
+
+A separate GM session compared the default sheets with Tidy 5e Sheets 15.2.0 using the same installed ZIP. Both sheet types produced identical results for each actor. With only Custom enabled, a character using `@str * 9` walked 30 ft at 80 lb and an NPC using the default rules walked 20 ft. Both slowed to 10 ft at 110 lb and stopped at 170 lb. With Standard enabled, the vehicle reached tiers 0, 1, 2 and 3 at 82, 112, 202 and 322 lb, then returned to tier 0 at 82 lb.
+
+### Custom inventory updates
+
+The following checks cover the build used for the illustrations. On 2026-12-23, before the 14.0.3 version bump, a GM tested the Custom fix in the isolated 14.0.2 world described below. Chromium loaded the locally built JavaScript with D&D 5e 6.1.2 and Tidy 5e Sheets 15.2.0. The actor sheet stayed open during each inventory change.
 
 | Configuration               | Result                                                                                                                                                                                                                                          |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +47,7 @@ On 2026-12-23 a GM tested the unreleased production build in the same isolated w
 | First and last item         | Adding a single stack weighing 110 lb applied Heavily Encumbered. Removing it cleared the effect and restored 30 ft on an empty inventory.                                                                                                      |
 | All three systems           | Reducing the load from 170 lb to 80 lb immediately replaced Overburdened with one Standard Encumbered effect. Speed returned to 20 ft, then 30 ft at 50 lb.                                                                                     |
 
-The [Custom clip](images/demos/custom-character.webm), [GIF](images/demos/custom-character.gif) and [still](images/screenshots/custom-character.png) show this build. The recording started at 12:09 UTC and the still was taken at 12:10 UTC using the 1600 × 1080 viewport. The released package’s result is recorded separately below.
+The [Custom clip](images/demos/custom-character.webm), [GIF](images/demos/custom-character.gif) and [still](images/screenshots/custom-character.png) show this build. The recording started at 12:09 UTC and the still was taken at 12:10 UTC using the 1600 × 1080 viewport. The 14.0.2 result is recorded separately below.
 
 ## Version 14.0.2
 

@@ -968,6 +968,7 @@ export class VariantEncumbranceDnd5eHelpers {
  * @returns {Promise<void>} Resolves after all enabled systems have refreshed
  */
 async function refreshItemEncumbrance(actor, update, mode) {
+  if (!actor?.isOwner) return;
   const { doTheUpdate, noActiveEffect } = VariantEncumbranceDnd5eHelpers.isAEncumbranceUpdated(actor, update);
   if (!doTheUpdate || !actor.sheet?.rendered) return;
 

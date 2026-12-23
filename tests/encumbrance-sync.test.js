@@ -33,6 +33,7 @@ test("Custom alone applies and clears its speed penalty on inventory changes", a
   const contents = [crate];
   const actor = {
     type: "character",
+    isOwner: false,
     sheet: { rendered: true },
     items: { contents, find: (predicate) => contents.find(predicate) },
     getFlag: (_namespace, key) => flags[key],
@@ -46,6 +47,12 @@ test("Custom alone applies and clears its speed penalty on inventory changes", a
   }));
   const effects = t.mock.method(VariantEncumbranceImpl, "manageActiveEffect", async () => {});
 
+  // Foundry also broadcasts the item change to users viewing a read-only sheet.
+  await VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actor, crate);
+  assert.equal(flags.custom_base, undefined);
+  assert.equal(effects.mock.callCount(), 0);
+
+  actor.isOwner = true;
   await VariantEncumbranceDnd5eHelpers.manageCreateDocumentItem(actor, crate);
   assert.equal(flags.custom_base?.encumbranceTier, 3);
   crate.system.quantity = 2;

@@ -24,11 +24,11 @@ Then run:
 
 ```sh
 npm run check
-npm run release:prepare -- --tag 0.16.1 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
-npm run verify:package -- --artifacts artifacts --tag 0.16.1 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
+npm run release:prepare -- --tag 14.0.3 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
+npm run verify:package -- --artifacts artifacts --tag 14.0.3 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
 ```
 
-Replace the tag with the version being released. The local release:prepare command requires `--tag`; it never guesses a version from source files. The chosen `0.16.1` tag produces generated `module.json.version` `0.16.1` and a download URL containing the exact tag. A leading `v` is rejected rather than normalized. Manual runs take a `version` input.
+Supply the exact version from the dated changelog entry. For `14.0.3`, the release command sets `module.json.version` to `14.0.3` and points the ZIP download at that tag. Use `--tag` on the command line or `version` in the workflow. Omit the `v` prefix.
 
 The release command creates a fresh temporary directory beneath .release-stage/, builds there, and packages that result. It does not package an existing development dist/ directory. If the manifest declares compendiums, it compiles them from packs-src/ into that same isolated output; a declared pack without source data fails the release.
 
@@ -63,8 +63,8 @@ A prerelease such as 14.0.1-rc.1 uses its own attached manifest URL as the `mani
 
 ## Create a stable release
 
-1. Commit the intended module changes and a nonempty, dated CHANGELOG.md section for the chosen stable version, such as `[14.1.1]`.
-2. Open **Actions → Create Release → Run workflow**, select the source branch, choose `stable`, and enter `14.1.1` in the required `version` field (without a `v`).
+1. Commit the intended module changes and a nonempty, dated CHANGELOG.md section for the chosen stable version, such as `[14.0.3]`.
+2. Open **Actions → Create Release → Run workflow**, select the source branch, choose `stable`, and enter `14.0.3` in the required `version` field (without a `v`).
 3. Run the workflow. It validates the requested version and selected commit, runs the project checks, builds in isolated staging, verifies the archive, creates the exact tag, uploads both release assets, and publishes the completed release last.
 
 The stable channel rejects prerelease suffixes and rejects publishing a version older than or equal to the latest stable release.

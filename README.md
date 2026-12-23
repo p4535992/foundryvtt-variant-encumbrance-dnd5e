@@ -11,7 +11,7 @@
 
 ### If you want to buy me a coffee [![Patreon](https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge)](https://www.patreon.com/p4535992)
 
-## Variant Encumbrance 14.0.2 for Foundry VTT v14
+## Variant Encumbrance 14.0.3 for Foundry VTT v14
 
 How much can you carry before you slow down? Variant Encumbrance tracks equipment, supplies and coins on your D&D 5e sheet. With the default Standard rules, changing an item’s quantity updates your load and movement speed.
 
@@ -67,7 +67,7 @@ Here Mira carries 80 lb or 17 Bulk. Standard slows her above 50 lb. The Custom r
 
 </details>
 
-The [Custom example](wiki/guide.md#custom) uses the **unreleased fix** for automatic speed changes. In the 14.0.2 release, changing a quantity with only Custom enabled can leave speed unchanged.
+In 14.0.3, [Custom](wiki/guide.md#custom) updates speed when you add, change or remove items on an open sheet, even when Standard and Bulk are off.
 
 ## Optional modules and compatibility
 

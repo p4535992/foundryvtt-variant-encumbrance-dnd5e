@@ -71,6 +71,7 @@ test("unloading resolves the effect only after both Bulk and Custom have refresh
     custom_base: { encumbranceTier: 3 },
   };
   const actor = createActor(flags);
+  actor.isOwner = true;
   actor.sheet = { rendered: true };
   actor.items = { contents: [{ type: "loot" }] };
   actor.setFlag = (_namespace, key, data) => (flags[key] = data);

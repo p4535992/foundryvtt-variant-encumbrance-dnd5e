@@ -67,7 +67,7 @@ Use the [build modes](#build-modes) guide for watch and hot reload behavior. The
 | `npm test`                                                                                           | Run behavioral tests with Node's built-in test runner.                      |
 | `npm run verify:package`                                                                             | Validate a built module and its manifest paths.                             |
 | `npm run check`                                                                                      | Run lint, format, types, strict docs, tests, build and distribution checks. |
-| `npm run release:prepare -- --tag 14.0.2 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e` | Prepare release assets for the given version.                               |
+| `npm run release:prepare -- --tag 14.0.3 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e` | Prepare release assets for the given version.                               |
 | `npm run upstream:check`                                                                             | Manually compare approved upstream files against the recorded baseline.     |
 
 ## Build modes
@@ -231,11 +231,11 @@ ffmpeg -n -i wiki/images/demos/dnd5e-character.webm -filter_complex "fps=8,hqdn3
 
 ## Distribution and release assets
 
-Keep [CHANGELOG.md](../CHANGELOG.md) entries under `Unreleased` until a release has a date and version. The release workflow takes an explicit unprefixed version and requires the matching dated entry. For example, these commands prepare and check the existing 14.0.2 release locally.
+Keep [CHANGELOG.md](../CHANGELOG.md) entries under `Unreleased` until a release has a date and version. The release workflow takes an explicit unprefixed version and requires the matching dated entry. These commands prepare and verify 14.0.3 locally.
 
 ```sh
-npm run release:prepare -- --tag 14.0.2 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
-npm run verify:package -- --artifacts artifacts --tag 14.0.2 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
+npm run release:prepare -- --tag 14.0.3 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
+npm run verify:package -- --artifacts artifacts --tag 14.0.3 --repository p4535992/foundryvtt-variant-encumbrance-dnd5e
 ```
 
 The two installable artifacts are `artifacts/module.json` and `artifacts/module.zip`. The ZIP contains the module directory with its manifest, bundled code, styles, translations, templates and assets. The two manifests must match byte for byte. Documentation and media stay in the repository.

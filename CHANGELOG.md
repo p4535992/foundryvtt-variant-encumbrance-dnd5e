@@ -6,9 +6,17 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [Unreleased]
 
+## [14.0.3] - 2026-12-23
+
+### Changed
+
+- The illustrated guide now compares the default D&D 5e and Tidy 5e sheets for characters, NPCs and vehicles. It includes examples of Standard, Bulk and Custom rules.
+
 ### Fixed
 
-- Custom now applies its speed penalty when items are added or changed on an open actor sheet and clears it when the load drops, including when the last item is removed. With several systems enabled, the module compares their updated tiers before applying one effect.
+- With only Custom enabled, adding an item or changing its quantity on an open actor sheet now updates movement speed along with the load meter. Removing the last item clears the penalty.
+- With several systems enabled, the module now compares all updated tiers before applying a single effect. Unloading an actor immediately replaces or removes the previous penalty.
+- Players no longer get permission errors when the GM enables Bulk or Custom on an actor they do not own. Clients with read-only access also skip writing encumbrance flags and effects on inventory changes.
 
 ## [14.0.2] - 2026-12-22
 

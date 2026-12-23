@@ -2,7 +2,7 @@
 
 [Illustrated examples](guide.md) · [Installation](../README.md#installation)
 
-Open **Configure Settings → Variant Encumbrance** as GM. These are the English labels, defaults and keys in 14.0.2. The world shares all rules and settings except debug logging, which belongs to each client.
+Open **Configure Settings → Variant Encumbrance** as GM. These are the English labels, defaults and keys in 14.0.3. The world shares all rules and settings except debug logging, which belongs to each client.
 
 **Reset module settings** resets visible preferences after confirmation. The rules and effect definitions have their own **Restore defaults** buttons. The hidden legacy armor setting is separate.
 
