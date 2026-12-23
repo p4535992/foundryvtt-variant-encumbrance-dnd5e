@@ -56,7 +56,6 @@ const ALLOWED_FILES = new Set([
   "tests/types/consumer.js",
   "typedoc.json",
   "vite.config.js",
-  "wiki/api.md",
   "wiki/development.md",
   "wiki/socketlib-migration.md",
 ]);

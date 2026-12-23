@@ -263,9 +263,9 @@ Reserve the `compat-` and `compat_` action prefixes for the adapter. A registere
 
 ### Optional libWrapper integration
 
-The integration is available for features that need to wrap a method. The starter itself does not wrap Foundry methods or require the lib-wrapper module.
+The module wraps `CONFIG.Actor.documentClass.prototype.prepareData` in `setupHooks` (`src/scripts/main.js`) through `registerWrapper`, which selects the installed libWrapper module and falls back to the bundled shim otherwise. The lib-wrapper module is recommended, not required, because the fallback covers this single `WRAPPER` registration.
 
-Features that need the full libWrapper API should declare it as a dependency. The included fallback supports basic wrapping and does not provide the full API or conflict management. Preserve the wrapped function's return value and its `this` binding.
+Add a definition in `src/scripts/wrappers.js` only when a feature needs another wrapper, and prefer public hooks or extension points when they fit. Features that need the full libWrapper API should declare it as a dependency: the included fallback supports basic wrapping and does not provide the full API or conflict management. Preserve the wrapped function's return value and its `this` binding.
 
 The bundled fallback and the optional full library have separate licenses. See [License](../README.md#license).
 

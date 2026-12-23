@@ -1,7 +1,7 @@
 # Module settings
 
 Every setting registered by the module, in registration order. All settings are world scoped and
-editable in **Configure Settings > Variant Encumbrance+Midi**, except the client `debug` flag.
+editable in **Configure Settings > Variant Encumbrance**, except the client `debug` flag.
 The **Reset module settings** menu restores the registered defaults after a confirmation dialog.
 
 | Setting                                                                                           | Key                                                   | Default                | Description                                                                                                                                                                                                                                                                                                                                                                                                             |

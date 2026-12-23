@@ -8,6 +8,16 @@ Notes for releases before 0.16.1 were written in the legacy changelog format and
 
 ## [14.0.2] - 2026-12-22
 
+### Added
+
+- The public API exposes the custom system calculations (`calculateCustomOnActor`, `calculateCustomOnActorFromId`, `calculateCustomOnTokenFromId`, `calculateCustomOnActorWithItems` and their `...Arr` variants), mirroring the bulk methods, and the [module API guide](wiki/api/api.md) documents the encumbrance, bulk and custom methods together.
+
+### Changed
+
+- The module title is now `Variant Encumbrance`: the `+Midi` suffix is removed from the manifest title and from `MODULE_TITLE`, so Foundry lists the module under the new name; the module id stays `variant-encumbrance-dnd5e`.
+- `lib-wrapper` is no longer a required dependency: it moves to the recommended modules, because the bundled libWrapper shim wraps `CONFIG.Actor.documentClass.prototype.prepareData` when libWrapper is not installed and warns the GM once.
+- Dynamic Active Effects is declared among the recommended modules of the manifest, matching the dependency table of the README.
+
 ### Removed
 
 - The integrations with the modules that are not available for Foundry 14 are removed: the Item Collection/Item Container weight and bulk calculation with its `useEquippedUnequippedItemCollectionFeature` setting, the Backpack Manager container weight and bulk calculation, and the DF Quality of Life Vehicle Cargo Capacity Unit handling, together with the `itemcollection`, `backpack-manager` and `df-qol` module identifiers. The `df-qol` conflict declaration stays in the module manifest.

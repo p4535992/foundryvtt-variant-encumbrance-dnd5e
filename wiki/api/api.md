@@ -51,9 +51,9 @@ console.log(gmStatus);
 
 See the [runtime guide](../runtime.md) for action registration and authorization, and the [socketlib migration guide](../socketlib-migration.md) for the optional `api.socket.compat` interface.
 
-## Encumbrance and bulk methods
+## Encumbrance, bulk and custom methods
 
-The module adds the encumbrance and bulk calculations to the same API instance. Each method accepts an actor, a token or an identifier and returns the encumbrance data object described in the [README](../../README.md#variant-encumbrance-flags) flags section.
+The module adds the encumbrance, bulk and custom calculations to the same API instance. Each method accepts an actor, a token or an identifier and returns the encumbrance data object described in the [README](../../README.md#variant-encumbrance-flags) flags section.
 
 | Method                            | Arguments                                 | Result                                                                               |
 | --------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -68,19 +68,31 @@ The module adds the encumbrance and bulk calculations to the same API instance. 
 | `calculateBulkOnTokenFromId`      | `tokenIdOrName`                           | Bulk encumbrance data for the actor of the token selected on the canvas.             |
 | `calculateBulkOnActor`            | `actor`                                   | Bulk encumbrance data for the actor and its physical inventory items.                |
 | `calculateBulkOnActorWithItems`   | `actor`, `items`, `ignoreCurrency = true` | Bulk encumbrance data calculated with an explicit item collection.                   |
+| `calculateCustomOnActorFromId`    | `actorIdOrName`                           | Custom encumbrance data for the actor.                                               |
+| `calculateCustomOnTokenFromId`    | `tokenIdOrName`                           | Custom encumbrance data for the actor of the token selected on the canvas.           |
+| `calculateCustomOnActor`          | `actor`                                   | Custom encumbrance data for the actor and its physical inventory items.              |
+| `calculateCustomOnActorWithItems` | `actor`, `items`, `ignoreCurrency = true` | Custom encumbrance data calculated with an explicit item collection.                 |
 | `calculateWeightOnItem`           | `item`                                    | The weight contribution of a single item.                                            |
 | `calculateBulkOnItem`             | `item`                                    | The bulk contribution of a single item.                                              |
 | `convertLbToBulk`                 | `weight`, `item`                          | The bulk category for a weight in pounds.                                            |
+
+The `...Arr` variants accept the same arguments as a positional array and are used by the remote actions: `calculateBulkOnActorFromIdArr`, `calculateBulkOnTokenFromIdArr`, `calculateBulkOnActorArr`, `calculateCustomOnActorFromIdArr`, `calculateCustomOnTokenFromIdArr` and `calculateCustomOnActorArr` mirror the weight ones.
 
 ```js
 const api = game.modules.get("variant-encumbrance-dnd5e").api;
 await api.whenReady;
 
+const encumbrance = api.calculateWeightOnActorFromId("Valiant");
+console.log(encumbrance);
+
 const actor = game.actors.getName("Valiant");
-const encumbrance = api.calculateWeightOnActor(actor);
+const weight = api.calculateWeightOnActor(actor);
 const bulk = api.calculateBulkOnActor(actor);
-console.log(encumbrance?.encumbranceTier, bulk?.inventorySlot);
+const custom = api.calculateCustomOnActor(actor);
+console.log(weight?.encumbranceTier, bulk?.inventorySlot, custom?.thresholds, custom?.base);
 ```
+
+The custom methods measure the load with the Standard or Bulk base chosen in the Custom system rules and evaluate the custom thresholds, so their result carries `thresholds`, the full list of threshold values, and `base`, the system the custom rules extend, in addition to the weight fields.
 
 The physical item types counted by these methods are `weapon`, `equipment`, `consumable`, `tool`, `backpack`, `loot` and `container`.
 

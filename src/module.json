@@ -1,6 +1,6 @@
 {
   "id": "variant-encumbrance-dnd5e",
-  "title": "Variant Encumbrance+Midi",
+  "title": "Variant Encumbrance",
   "description": "A module for D&D 5th Edition that automatically modifies character carry weights to match the Variant Encumbrance optional rule and adds the Bulk inventory system.",
   "version": "14.0.2",
   "compatibility": {
@@ -10,21 +10,9 @@
   },
   "authors": [
     {
-      "name": "Vanir#0001 (discord)"
-    },
-    {
-      "name": "47Y"
-    },
-    {
       "name": "p4535992",
       "url": "https://github.com/p4535992",
       "github": "p4535992"
-    },
-    {
-      "name": "IHaveThatPower",
-      "url": "https://github.com/IHaveThatPower/",
-      "discord": "ihavethatpower",
-      "github": "IHaveThatPower"
     }
   ],
   "esmodules": ["module.js"],
@@ -62,18 +50,23 @@
         }
       }
     ],
-    "requires": [
+    "requires": [],
+    "recommends": [
       {
         "id": "lib-wrapper",
         "type": "module",
         "manifest": "https://github.com/ruipin/fvtt-lib-wrapper/releases/latest/download/module.json",
-        "compatibility": {}
-      }
-    ],
-    "recommends": [
+        "reason": "Optional: when it is installed the module registers its actor prepareData wrapper through libWrapper; without it the bundled shim wraps the same method and warns the GM once."
+      },
       {
         "id": "dfreds-convenient-effects",
         "reason": "Optional: the module can create and remove its encumbrance Active Effects through Dfreds Convenient Effects when it is installed."
+      },
+      {
+        "id": "dae",
+        "type": "module",
+        "manifest": "https://github.com/tposney/dae/releases/download/latest-dnd6/module.json",
+        "reason": "Optional: applies the custom changes of the encumbrance Active Effects through the applyActiveEffect hook and enables the DAE threshold integration."
       }
     ],
     "conflicts": [

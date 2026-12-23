@@ -6,7 +6,7 @@
 /** Stable Foundry package identifier. */
 export const MODULE_ID = "variant-encumbrance-dnd5e";
 /** Display name used in application windows. */
-export const MODULE_TITLE = "Variant Encumbrance+Midi";
+export const MODULE_TITLE = "Variant Encumbrance";
 /** Source version validated against the manifest. */
 export const MODULE_VERSION = "14.0.2";
 /** Base path for resources served by this module. */

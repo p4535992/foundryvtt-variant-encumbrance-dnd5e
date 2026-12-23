@@ -1,4 +1,4 @@
-# Variant Encumbrance+Midi
+# Variant Encumbrance
 
 ![Latest Release Download Count](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&label=DOWNLOADS&style=for-the-badge)
 [![Forge Installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&colorB=006400&style=for-the-badge)](https://forge-vtt.com/bazaar#package=variant-encumbrance-dnd5e)
@@ -24,7 +24,7 @@ A module for Foundry Virtual Tabletop 14 and the D&D 5th Edition system 6 that a
 - The module draws the four weight thresholds on the character sheet, applies the speed penalties through Active Effects and, when the bulk system is enabled, replaces weight with inventory slots and bulk.
 - The Standard, Bulk and Custom systems are independent toggles: each one has its own threshold formulas, edited from its own dialog, and only the dominant system owns the single encumbrance Active Effect. Disabling all three leaves the native dnd5e encumbrance untouched.
 
-![The Standard, Bulk and Custom meters stacked in the encumbrance card of the D&D 5th Edition character sheet, marked S, B and C](wiki/screenshots/three-systems.png)
+![The Standard, Bulk and Custom meters stacked in the encumbrance card of the D&D 5th Edition character sheet, marked S, B and C](wiki/images/screenshots/three-systems.png)
 
 ## Features
 
@@ -54,13 +54,13 @@ The module settings provide custom multipliers for unequipped, equipped and prof
 
 The actor sheet header shows buttons that decide, for that single actor, whether the module applies the Active Effects and the weight calculation. In Foundry 14 the buttons are listed in the sheet controls menu, opened by the vertical ellipsis button of the sheet header, as the `Enabled VE+WE`, `Enabled Bulk VE+WE` and `Enabled Custom VE+WE` entries (or their `Disabled` counterpart); the setting _Remove label from buttons on the header character sheet_ hides the label and leaves the icon only.
 
-![The three module entries in the sheet controls menu](wiki/screenshots/header-controls.png)
+![The three module entries in the sheet controls menu](wiki/images/screenshots/header-controls.png)
 
-|                             Header button                              | Description                                                                                                                                                                                                                                                               |
-| :--------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|      ![weight-hanging-solid](wiki/icons/weight-hanging-solid.svg)      | The Variant Encumbrance Active Effects and the weight calculation are both active on the actor (default).                                                                                                                                                                 |
-| ![balance-scale-right-solid](wiki/icons/balance-scale-right-solid.svg) | The Variant Encumbrance Active Effects are disabled on the actor. **The weight calculation stays active.**                                                                                                                                                                |
-|             ![feather-solid](wiki/icons/feather-solid.svg)             | The Variant Encumbrance Active Effects and the weight calculation are both disabled on the actor. The weight is frozen, unless the setting _Use standard calculation weight of the dnd5e system_ is enabled, in which case the standard dnd5e weight calculation is used. |
+|                                 Header button                                 | Description                                                                                                                                                                                                                                                               |
+| :---------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|      ![weight-hanging-solid](wiki/images/icons/weight-hanging-solid.svg)      | The Variant Encumbrance Active Effects and the weight calculation are both active on the actor (default).                                                                                                                                                                 |
+| ![balance-scale-right-solid](wiki/images/icons/balance-scale-right-solid.svg) | The Variant Encumbrance Active Effects are disabled on the actor. **The weight calculation stays active.**                                                                                                                                                                |
+|             ![feather-solid](wiki/images/icons/feather-solid.svg)             | The Variant Encumbrance Active Effects and the weight calculation are both disabled on the actor. The weight is frozen, unless the setting _Use standard calculation weight of the dnd5e system_ is enabled, in which case the standard dnd5e weight calculation is used. |
 
 ### Fake the metric system calculation
 
@@ -116,7 +116,7 @@ When the bulk feature is enabled, a _Suggested Bulk_ label appears in the item s
 
 The custom system is the third independent toggle, enabled with the module setting _Enable Custom System_. It measures the load with the base system chosen in its dialog, the Standard weight or the Bulk inventory, and evaluates its own threshold rows: a row without the custom formula switch inherits the formula of the base row with the same identifier, and a row with the switch on overrides it. The custom bar is stacked below the base bar and the item sheet carries a custom weight field (`customWeight`).
 
-![The Custom system rules dialog](wiki/screenshots/rules-custom.png)
+![The Custom system rules dialog](wiki/images/screenshots/rules-custom.png)
 
 ### Threshold rules dialogs
 
@@ -137,9 +137,9 @@ Each system reads its thresholds from its own rules, edited from the module sett
 | `@bulkMin`    | Minimum bulk of the actor (Bulk system)      |
 | `@cargo`      | Cargo capacity of the actor, 0 on characters |
 
-![The Standard system rules dialog](wiki/screenshots/rules-standard.png)
+![The Standard system rules dialog](wiki/images/screenshots/rules-standard.png)
 
-![The Bulk system rules dialog](wiki/screenshots/rules-bulk.png)
+![The Bulk system rules dialog](wiki/images/screenshots/rules-bulk.png)
 
 ### Encumbrance effect dialogs
 
@@ -159,9 +159,9 @@ The item sheet shows the values the module computes for the item: the suggested 
 
 Container items follow the D&D 5th Edition 6 `weightlessContents` property: a container marked weightless adds its own weight to the actor without the weight of its contents, in the Standard weight and in the Bulk calculation.
 
-![The Bulk and Custom weight fields on the item sheet](wiki/screenshots/item-sheet.png)
+![The Bulk and Custom weight fields on the item sheet](wiki/images/screenshots/item-sheet.png)
 
-![The weight, bulk and custom values on the inventory rows](wiki/screenshots/inventory-values.png)
+![The weight, bulk and custom values on the inventory rows](wiki/images/screenshots/inventory-values.png)
 
 ### Header buttons for the bulk and custom features
 
@@ -319,14 +319,7 @@ The full list of the 68 registered settings, with keys, defaults and description
 
 ## API
 
-Macros and other modules can use the public API after the Foundry `init` hook. The full reference, including the encumbrance and bulk calculation methods, is in the [module API guide](wiki/api/api.md).
-
-```javascript
-const api = game.modules.get("variant-encumbrance-dnd5e").api;
-await api.whenReady;
-const encumbrance = api.calculateWeightOnActorFromId("Valiant");
-console.log(encumbrance);
-```
+Macros and other modules can use the public API after the Foundry `init` hook. The full reference, with the readiness, remote call and calculation methods and their examples, is in the [module API guide](wiki/api/api.md).
 
 ## Installation
 
@@ -345,14 +338,14 @@ To install this module manually:
 
 ### Requirements and dependencies
 
-| Dependency                                                                        | Type        | Notes                                                                                                                                             |
-| --------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundry Virtual Tabletop 14                                                       | Required    | Verified on Foundry 14.                                                                                                                           |
-| D&D 5th Edition system 6.1.2 or later                                             | Required    | The module reads the dnd5e encumbrance and inventory data.                                                                                        |
-| [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                          | Required    | Declared as a module dependency; wraps the core methods used by the weight bar and sheet buttons.                                                 |
-| [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/) | Recommended | Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.                          |
-| [Dynamic Active Effects](https://gitlab.com/tposney/dae)                          | Recommended | Optional: applies the `custom` changes of the encumbrance effects through the `applyActiveEffect` hook and enables the DAE threshold integration. |
-| [DF Quality of Life](https://github.com/flamewave000/dragonflagon-fvtt)           | Conflict    | The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.                                                        |
+| Dependency                                                                        | Type        | Notes                                                                                                                                                                            |
+| --------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundry Virtual Tabletop 14                                                       | Required    | Verified on Foundry 14.                                                                                                                                                          |
+| D&D 5th Edition system 6.1.2 or later                                             | Required    | The module reads the dnd5e encumbrance and inventory data.                                                                                                                       |
+| [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)                          | Recommended | Optional: when it is installed the module registers its actor `prepareData` wrapper through libWrapper; without it the bundled shim wraps the same method and warns the GM once. |
+| [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/) | Recommended | Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.                                                         |
+| [Dynamic Active Effects](https://gitlab.com/tposney/dae)                          | Recommended | Optional: applies the `custom` changes of the encumbrance effects through the `applyActiveEffect` hook and enables the DAE threshold integration.                                |
+| [DF Quality of Life](https://github.com/flamewave000/dragonflagon-fvtt)           | Conflict    | The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.                                                                                       |
 
 The module no longer requires socketlib: the template socket service provides the `game.modules.get("variant-encumbrance-dnd5e").socket` alias and the optional `api.socket.compat` interface described in the [socketlib migration guide](wiki/socketlib-migration.md).
 
@@ -374,11 +367,6 @@ The bulk meter turns red above the full inventory slots, where the actor is encu
 - Tidy 5e Sheets 15.2.0 character sheet, where the module drives the native encumbrance bar.
 - Other ApplicationV2 sheets that keep the system encumbrance meter: the Active Effects and the weight calculation work, and the meter is updated only when the sheet renders the `.encumbrance` element of the system.
 - The legacy Foundry 13 sheets and the sheets that replace the system templates with their own markup are not supported: the module registers the ApplicationV2 hooks only.
-
-### Other modules
-
-- [Dynamic Active Effects](https://gitlab.com/tposney/dae)
-- [DFreds Convenient Effects](https://github.com/DFreds/dfreds-convenient-effects/)
 
 ## Known issues
 
@@ -404,7 +392,7 @@ All project guides live in the `wiki/` directory alongside `src/` and `build/`. 
 | [Socketlib migration](wiki/socketlib-migration.md) | The optional `api.socket.compat` interface and the native socket service                  |
 | [Build tools](build/README.md)                     | Packaging and the local build, link and compendium tooling                                |
 
-The screenshots embedded in this README live in `wiki/screenshots/`. The superseded screenshots, animations and videos kept for reference remain in `wiki/` and are no longer linked from this README.
+The screenshots embedded in this README live in `wiki/images/screenshots/` and the sheet control icons in `wiki/images/icons/`. The superseded screenshots, animations and videos kept for reference are in `wiki/images/` and are no longer linked from this README.
 
 The `wiki/` guides document the repository: they are excluded from the installed module and its release archive, like the developer utilities in `build/`.
 

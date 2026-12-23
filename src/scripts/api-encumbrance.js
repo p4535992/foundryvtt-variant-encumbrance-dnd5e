@@ -6,6 +6,7 @@
 import { checkBulkCategory, isStringEquals } from "./lib/lib.js";
 import { RetrieveHelpers } from "./lib/retrieve-helpers.js";
 import { VariantEncumbranceBulkImpl } from "./variant-encumbrance-bulk-impl.js";
+import { VariantEncumbranceCustomImpl } from "./variant-encumbrance-custom-impl.js";
 import { VariantEncumbranceDnd5eHelpers } from "./lib/variant-encumbrance-dnd5e-helpers.js";
 import { VariantEncumbranceImpl } from "./variant-encumbrance-impl.js";
 import Logger from "./lib/logger-utility.js";
@@ -222,6 +223,104 @@ export class EncumbranceApi {
       return undefined;
     }
     return VariantEncumbranceBulkImpl.calculateEncumbrance(actor, items, ignoreCurrency);
+  }
+
+  /**
+   * Calculate the custom encumbrance of an actor referenced by identifier or name.
+   * @param {...unknown} inAttributes Positional arguments: the actor identifier or name.
+   * @returns {Promise<object | undefined>}
+   */
+  async calculateCustomOnActorFromIdArr(...inAttributes) {
+    if (!Array.isArray(inAttributes)) {
+      throw Logger.error("calculateCustomOnActorFromIdArr | inAttributes must be of type array");
+    }
+    const [actorIdOrName] = inAttributes;
+    return this.calculateCustomOnActorFromId(actorIdOrName);
+  }
+
+  /**
+   * Calculate the custom encumbrance of an actor referenced by identifier or name.
+   * @param {string} actorIdOrName
+   * @returns {object | undefined}
+   */
+  calculateCustomOnActorFromId(actorIdOrName) {
+    const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
+    return this.calculateCustomOnActor(actor);
+  }
+
+  /**
+   * Calculate the custom encumbrance of the actor represented by a token reference.
+   * @param {...unknown} inAttributes Positional arguments: the token identifier or name.
+   * @returns {Promise<object | undefined>}
+   */
+  async calculateCustomOnTokenFromIdArr(...inAttributes) {
+    if (!Array.isArray(inAttributes)) {
+      throw Logger.error("calculateCustomOnTokenFromIdArr | inAttributes must be of type array");
+    }
+    const [tokenIdOrName] = inAttributes;
+    return this.calculateCustomOnTokenFromId(tokenIdOrName);
+  }
+
+  /**
+   * Calculate the custom encumbrance of the actor represented by a token reference.
+   * @param {string} tokenIdOrName
+   * @returns {object | undefined}
+   */
+  calculateCustomOnTokenFromId(tokenIdOrName) {
+    const token = canvas.tokens?.placeables.find((tokenEntity) => {
+      return isStringEquals(tokenEntity.id, tokenIdOrName) || isStringEquals(tokenEntity.name, tokenIdOrName);
+    });
+    if (!token) {
+      Logger.warn(`No token found for reference '${tokenIdOrName}'`);
+      return undefined;
+    }
+    const actor = RetrieveHelpers.getActorSync(token.actor, false, true);
+    return this.calculateCustomOnActor(actor);
+  }
+
+  /**
+   * Calculate the custom encumbrance of an actor supplied as the first argument.
+   * @param {...unknown} inAttributes Positional arguments: the actor or its identifier.
+   * @returns {Promise<object | undefined>}
+   */
+  async calculateCustomOnActorArr(...inAttributes) {
+    if (!Array.isArray(inAttributes)) {
+      throw Logger.error("calculateCustomOnActorArr | inAttributes must be of type array");
+    }
+    const [actorIdOrName] = inAttributes;
+    const actor = RetrieveHelpers.getActorSync(actorIdOrName, false, true);
+    return this.calculateCustomOnActor(actor);
+  }
+
+  /**
+   * Calculate the custom encumbrance of an actor and its physical inventory.
+   * The load is measured by the Standard or Bulk base chosen in the custom rules and the
+   * thresholds come from the custom rules.
+   * @param {object} actor
+   * @returns {object | undefined}
+   */
+  calculateCustomOnActor(actor) {
+    if (!actor) {
+      Logger.warn(`No actor is been passed`);
+      return undefined;
+    }
+    const inventoryItems = getPhysicalItems(actor);
+    return VariantEncumbranceCustomImpl.calculateEncumbrance(actor, inventoryItems, false);
+  }
+
+  /**
+   * Calculate the custom encumbrance of an actor with an explicit item collection.
+   * @param {object} actor
+   * @param {object[]} items
+   * @param {boolean} [ignoreCurrency]
+   * @returns {object | undefined}
+   */
+  calculateCustomOnActorWithItems(actor, items, ignoreCurrency = true) {
+    if (!actor) {
+      Logger.warn(`No actor is been passed`);
+      return undefined;
+    }
+    return VariantEncumbranceCustomImpl.calculateEncumbrance(actor, items, ignoreCurrency);
   }
 
   /**

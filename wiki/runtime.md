@@ -19,7 +19,7 @@ The runtime is JavaScript ES modules targeting Foundry VTT 14. Foundry loads the
 | `src/scripts/handlebars-helpers.js`           | Module-scoped template helper registration during init                                        |
 | `src/scripts/logger.js`                       | Module diagnostics and user-facing error reporting                                            |
 | `src/scripts/applications/module-settings.js` | `ModuleSettingsApplication`                                                                   |
-| `src/scripts/wrappers.js`                     | Optional libWrapper registrations; empty by default                                           |
+| `src/scripts/wrappers.js`                     | libWrapper adapter: selects libWrapper or the bundled shim and warns the GM once              |
 | `src/scripts/lib/libwrapper-shim.js`          | Attributed, limited libWrapper fallback                                                       |
 | `src/lang/`                                   | Translation JSON with the manifest ID as the only root key                                    |
 | `src/templates/module-settings.hbs`           | Settings application template                                                                 |
@@ -208,9 +208,9 @@ Use it as `{{my-module-uppercase label}}`. Regular Handlebars expressions escape
 
 ## Optional libWrapper integration
 
-The starter registers no wrappers by default. Add an intentional definition in `src/scripts/wrappers.js` only when a feature needs it, and prefer public hooks or extension points when they fit.
+The module wraps `CONFIG.Actor.documentClass.prototype.prepareData` from `setupHooks` in `src/scripts/main.js` through `registerWrapper`, so the variant encumbrance values are written into the native dnd5e encumbrance object right after the system preparation.
 
-The adapter selects `globalThis.libWrapper` when available. Its attributed fallback supports basic methods and getters/setters through explicit property paths, preserving the wrapped context and result. It does not promise complete libWrapper priorities, conflict handling, or unregistration. Features needing the full library should declare that dependency.
+The adapter selects `globalThis.libWrapper` when available. Its attributed fallback supports basic methods and getters/setters through explicit property paths, preserving the wrapped context and result, and it covers the single `WRAPPER` registration of this module. It does not promise complete libWrapper priorities, conflict handling, or unregistration, so the libWrapper module is recommended rather than required: install it when another module wraps the same method and priorities have to be negotiated.
 
 A successful fallback registration logs a warning once and schedules a localized GM notification after Foundry is ready. An unchanged starter has no fallback registration to warn about. Preserve the Rui Pinheiro attribution and the full notices in the distribution.
 
