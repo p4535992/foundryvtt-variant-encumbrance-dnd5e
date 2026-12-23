@@ -219,7 +219,7 @@ In a test world, verify effects and meters with the actor sheet open. Check both
 
 ## Documentation media
 
-The [README](../README.md) is for GMs and players. Keep setup for contributors, implementation notes, commands and release instructions here. Put play examples in the [illustrated guide](guide.md) and check setting labels against the English client. Keep [README.html](../README.html) in sync with the Markdown. Use the same badges as the Markdown, plain HTML with bold section labels, and full-width video players with PNG posters. Use absolute HTTPS links for external hosting. Point documents to GitHub and media to the raw files on the main branch.
+The [README](../README.md) is for GMs and players. Keep setup for contributors, implementation notes, commands and release instructions here. Put play examples in the [illustrated guide](guide.md) and check setting labels against the English client. Use [README.html](../README.html) as the Foundry VTT package description. Keep the Markdown badges as unlinked images. Pair sheet images and videos at 50% width each in plain HTML without headings, scripts or custom CSS. Use absolute HTTPS URLs for embedded media. The only clickable links are the README, the [API reference](api/api.md) and the issue tracker.
 
 The screenshots in [images/screenshots](images/screenshots/) and clips in [images/demos](images/demos/) use the same test inventory. To reproduce them, start with a Medium actor with Strength 10, a 30 ft walking speed and no coins. Add a 5 lb satchel, 5 lb bedroll, 10 lb rope and a 30 lb crate. Assign 2, 2, 3 and 5 Bulk respectively. Change the crate quantity from one to five. For the Large wagon use 150 lb of cargo capacity, 52 lb of other cargo and quantities 1, 2, 5 and 9.
 

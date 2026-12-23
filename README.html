@@ -1,113 +1,90 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Variant Encumbrance for Foundry VTT</title>
-</head>
-<body>
 <p>
-<a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues"><img src="https://img.shields.io/github/issues-raw/p4535992/foundryvtt-variant-encumbrance-dnd5e?style=for-the-badge" alt="GitHub issues"></a>
-<a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/releases/latest"><img src="https://img.shields.io/github/v/release/p4535992/foundryvtt-variant-encumbrance-dnd5e?label=Latest%20Release&amp;style=for-the-badge" alt="Latest stable release"></a>
+<img src="https://img.shields.io/github/issues-raw/p4535992/foundryvtt-variant-encumbrance-dnd5e?style=for-the-badge" alt="GitHub issues">
+<img src="https://img.shields.io/github/v/release/p4535992/foundryvtt-variant-encumbrance-dnd5e?label=Latest%20Release&amp;style=for-the-badge" alt="Latest stable release">
 <img src="https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&amp;label=DOWNLOADS&amp;style=for-the-badge" alt="Latest Release Download Count">
 <img src="https://img.shields.io/badge/Foundry%20VTT-14.371-green?style=for-the-badge" alt="Foundry VTT compatibility">
 <img src="https://img.shields.io/badge/dnd5e-6.1.2-green?style=for-the-badge" alt="D&amp;D 5th Edition compatibility">
-<a href="https://forge-vtt.com/bazaar#package=variant-encumbrance-dnd5e"><img src="https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&amp;query=package.installs&amp;suffix=%25&amp;url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&amp;colorB=006400&amp;style=for-the-badge" alt="Forge Installs"></a>
-<a href="https://www.foundryvtt-hub.com/package/variant-encumbrance-dnd5e/"><img src="https://img.shields.io/endpoint?logoColor=white&amp;url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fvariant-encumbrance-dnd5e%2Fshield%2Fendorsements&amp;style=for-the-badge" alt="Foundry Hub Endorsements"></a>
+<img src="https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&amp;query=package.installs&amp;suffix=%25&amp;url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&amp;colorB=006400&amp;style=for-the-badge" alt="Forge Installs">
+<img src="https://img.shields.io/endpoint?logoColor=white&amp;url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fvariant-encumbrance-dnd5e%2Fshield%2Fendorsements&amp;style=for-the-badge" alt="Foundry Hub Endorsements">
 <img src="https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/total?style=for-the-badge" alt="GitHub all releases">
+<img src="https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge" alt="Patreon">
 </p>
-<p>If you want to buy me a coffee <a href="https://www.patreon.com/p4535992"><img src="https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge" alt="Patreon"></a></p>
-<p id="variant-encumbrance-1402-for-foundry-vtt-v14"><strong>Variant Encumbrance 14.0.2 for Foundry VTT v14</strong></p>
-<p>How much can you carry before you slow down? Variant Encumbrance tracks equipment, supplies and coins on your D&amp;D 5e sheet. With the default Standard rules, changing an item’s quantity updates your load and movement speed.</p>
-<p>Mira has Strength 10 and carries 20 lb of gear. One 30 lb crate puts her exactly at the first threshold. A second crate slows her from 30 to 20 feet. With three crates she can move 10 feet. With five she needs to put something down.</p>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png"><img width="100%" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.gif" alt="Mira adds supply crates. The meter moves from 50 to 170 lb and her speed falls from 30 feet to zero." /></picture></a></p>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm">Watch the WebM</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png">See the still image</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.gif">Compare the same inventory in Tidy 5e</a></p>
-<p id="installation"><strong>Installation</strong></p>
-<p>You need <strong>Foundry VTT 14</strong> and <strong>D&amp;D Fifth Edition 6.1.2 or later</strong>. No additional module is required.</p>
-<ol>
-<li>In Foundry Setup, open <strong>Add-on Modules → Install Module</strong>.</li>
-<li>Search for <strong>Variant Encumbrance</strong> or paste the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/releases/latest/download/module.json">stable manifest URL</a> into <strong>Manifest URL</strong>. Click <strong>Install</strong>.</li>
-<li>Launch your D&amp;D 5e world, open <strong>Manage Modules</strong>, enable <strong>Variant Encumbrance</strong> and save.</li>
-<li>Open a character’s <strong>Inventory</strong> and change the quantity of a weighted item. Standard weight is on by default.</li>
-</ol>
-<p><strong>To include NPCs</strong>, open <strong>Configure Settings → Variant Encumbrance</strong> as GM. Change <strong>Use Variant Encumbrance with specific type of actor</strong> from <code>character,vehicle</code> to <code>character,npc,vehicle</code> and save. Use lowercase letters without spaces. <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/actor-types.png">See the setting</a>.</p>
-<p id="dd-5e-and-tidy-5e-sheets"><strong>D&amp;D 5e and Tidy 5e Sheets</strong></p>
-<p>These examples use Standard weight in Foundry 14.371 with D&amp;D 5e 6.1.2. The default sheet puts the meter above the character’s inventory and below the NPC and vehicle inventories. Tidy puts its meter above the items. Open <strong>Cargo</strong> on a Tidy vehicle.</p>
-<p>Press play to watch the load change. Choose PNG to enlarge the still image or open the GIF or WebM separately.</p>
-<p><strong>Character · D&amp;D 5e default</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="D&amp;D 5e character sheet. Mira carries 80 of 150 lb and walks 20 ft." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm">WebM</a></p>
-<p><strong>Character · Tidy 5e Sheets 15.2.0</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Tidy 5e character sheet. Mira carries 80 of 150 lb and walks 20 ft." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-character.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-character.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.webm">WebM</a></p>
-<p><strong>NPC · D&amp;D 5e default</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="D&amp;D 5e NPC sheet. The scout carries 110 of 150 lb and walks 10 ft." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-npc.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-npc.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.webm">WebM</a></p>
-<p><strong>NPC · Tidy 5e Sheets 15.2.0</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Tidy 5e NPC sheet. The scout carries 110 of 150 lb and walks 10 ft." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-npc.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-npc.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.webm">WebM</a></p>
-<p><strong>Vehicle · D&amp;D 5e default</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="D&amp;D 5e vehicle sheet. The Large wagon carries 202 of 300 lb." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-vehicle.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-vehicle.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.webm">WebM</a></p>
-<p><strong>Vehicle · Tidy 5e Sheets 15.2.0</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Tidy 5e vehicle sheet. The Large wagon carries 202 of 300 lb." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-vehicle.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-vehicle.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.webm">WebM</a></p>
-<p>The scout has the same Strength as Mira and carries one more crate. The wagon has a cargo capacity of 150 lb. Its Large size doubles the displayed maximum to 300 lb.</p>
-<p id="weight-bulk-and-house-rules"><strong>Weight, Bulk and house rules</strong></p>
-<p>In <strong>Configure Settings → Variant Encumbrance</strong>, keep <strong>Standard</strong> for weight, enable <strong>Bulk</strong> to count inventory slots, or use <strong>Custom</strong> to change the thresholds of either system. Turn off all three to use the native D&amp;D 5e rules.</p>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png"><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/three-systems.png" alt="The default character sheet shows Standard at 80 lb, Bulk at 17 slots and Custom at 80 lb with a higher first threshold." /></a></p>
-<p>Here Mira carries 80 lb or 17 Bulk. Standard slows her above 50 lb. The Custom rule in this example raises that threshold to 90 lb. When several systems are active, the most severe result determines the module’s single Active Effect. <strong>Dominant encumbrance system</strong> breaks ties. Tidy keeps its own meter and layout.</p>
-<p><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/guide.md">Illustrated guide</a> · <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/settings.md">Settings reference</a></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Watch Standard, Bulk and Custom update together as Mira adds crates." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.webm">WebM</a></p>
-<details>
-<summary>Watch the same inventory with Bulk or Custom alone</summary>
 
-<p><strong>Bulk</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Mira uses 22 of 30 Bulk and walks 15 feet." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/bulk-character.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/bulk-character.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.webm">WebM</a></p>
-<p><strong>Custom</strong></p>
-<video width="100%" controls playsinline preload="metadata" aria-label="Custom keeps Mira at 30 feet with two crates, slows her to 10 with three and stops her with five." poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/custom-character.png">
-<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.webm" type="video/webm">
-<a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.webm">Watch the WebM</a>
-</video>
-<p><a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/custom-character.png">PNG</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.gif">GIF</a> · <a href="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.webm">WebM</a></p>
+<p><strong>Variant Encumbrance</strong> tracks the weight of equipment, supplies and coins on D&amp;D 5e sheets. When an actor carries too much, the module adjusts movement speed automatically. Use Standard for weight, Bulk for inventory slots or Custom for house rules.</p>
+
+<p><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/README.md">README</a> · <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/api/api.md">API</a> · <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues">Issues</a></p>
+
+<p><strong>Character sheets</strong></p>
+<p>The default D&amp;D 5e sheet is on the left and Tidy 5e Sheets is on the right. Mira has Strength 10 and carries 20 lb of gear. Each crate adds 30 lb. With two crates she walks 20 ft, with three she walks 10 ft and with five she has to put something down.</p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.gif" alt="Mira adds crates on the default D&amp;D 5e character sheet. Her speed falls from 30 feet to zero."></picture><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.gif" alt="The same crates and speed changes on the Tidy 5e character sheet."></picture></p>
+
+<p><strong>NPCs</strong></p>
+<p>The scout carries 110 lb and walks 10 ft. The default sheet shows the meter below the inventory. Tidy shows it above the items.</p>
+<p><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-npc.png" alt="D&amp;D 5e NPC with 110 lb of gear and 10 ft of walking speed."><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-npc.png" alt="Tidy 5e NPC with 110 lb of gear and 10 ft of walking speed."></p>
+
+<p><strong>Vehicles</strong></p>
+<p>This Large wagon has a cargo capacity of 150 lb. Its size doubles the displayed maximum to 300 lb. Open <strong>Cargo</strong> on the Tidy sheet.</p>
+<p><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-vehicle.png" alt="The D&amp;D 5e wagon carries 202 of 300 lb."><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-vehicle.png" alt="The Tidy 5e Cargo tab shows the same 202 of 300 lb."></p>
+
+<details>
+<summary>Watch the load change on each sheet</summary>
+<p><strong>Character</strong> · D&amp;D 5e / Tidy 5e</p>
+<p><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png" aria-label="Mira adds crates on the default D&amp;D 5e character sheet. Her speed falls from 30 feet to zero.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-character.gif" alt="Mira adds crates on the default D&amp;D 5e character sheet. Her speed falls from 30 feet to zero."></picture>
+</video><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-character.png" aria-label="The same crates and speed changes on the Tidy 5e character sheet.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-character.gif" alt="The same crates and speed changes on the Tidy 5e character sheet."></picture>
+</video></p>
+<p><strong>NPC</strong> · D&amp;D 5e / Tidy 5e</p>
+<p><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-npc.png" aria-label="D&amp;D 5e NPC with 110 lb of gear and 10 ft of walking speed.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-npc.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-npc.gif" alt="D&amp;D 5e NPC with 110 lb of gear and 10 ft of walking speed."></picture>
+</video><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-npc.png" aria-label="Tidy 5e NPC with 110 lb of gear and 10 ft of walking speed.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-npc.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-npc.gif" alt="Tidy 5e NPC with 110 lb of gear and 10 ft of walking speed."></picture>
+</video></p>
+<p><strong>Vehicle</strong> · D&amp;D 5e / Tidy 5e</p>
+<p><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-vehicle.png" aria-label="The D&amp;D 5e wagon carries 202 of 300 lb.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/dnd5e-vehicle.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/dnd5e-vehicle.gif" alt="The D&amp;D 5e wagon carries 202 of 300 lb."></picture>
+</video><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-vehicle.png" aria-label="The Tidy 5e Cargo tab shows the same 202 of 300 lb.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-vehicle.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/tidy5e-vehicle.gif" alt="The Tidy 5e Cargo tab shows the same 202 of 300 lb."></picture>
+</video></p>
 </details>
 
-<p>The <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/guide.md#custom">Custom example</a> uses the <strong>unreleased fix</strong> for automatic speed changes. In the 14.0.2 release, changing a quantity with only Custom enabled can leave speed unchanged.</p>
-<p id="optional-modules-and-compatibility"><strong>Optional modules and compatibility</strong></p>
-<p><a href="https://github.com/ruipin/fvtt-lib-wrapper">libWrapper</a> is recommended. The module includes a fallback. <a href="https://github.com/tposney/dae">Dynamic Active Effects</a> lets effects adjust weight thresholds, and <a href="https://github.com/DFreds/dfreds-convenient-effects">DFreds Convenient Effects</a> can manage the effects. The default disadvantage flags need compatible roll automation. Speed penalties work without it.</p>
-<p>Large inventories can take longer to refresh. The module manifest flags a potential conflict with <strong>DF Quality of Life</strong> over vehicle cargo units.</p>
-<p id="issues"><strong>Issues</strong></p>
-<p><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues">Report an issue or request a feature</a>. Include your Foundry, D&amp;D 5e and module versions, the sheet and actor type, and the item weights and quantities that reproduce the problem.</p>
-<p id="license"><strong>License</strong></p>
-<p><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
-<p id="acknowledgements"><strong>Acknowledgements</strong></p>
-<p>Based on <a href="https://github.com/IHaveThatPower/variant-encumbrance-dnd5e">Variant Encumbrance</a> by IHaveThatPower, with contributions from Vanir and 47Y. Thanks to <a href="https://github.com/Eruestani">Eruestani</a> for size and Powerful Build, <a href="https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html">Giffyglyph</a> for Active Inventory, and the <a href="https://github.com/p4535992/foundryvtt-pin-cushion">Pin Cushion</a> and <a href="https://github.com/p4535992/foundryvtt-module-template">Foundry module template</a> projects for their conventions.</p>
-<p><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/developing.md">Development and API</a> · <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/CHANGELOG.md">Changelog</a></p>
-</body>
-</html>
+<p><strong>Weight, Bulk and house rules</strong></p>
+<p>The default sheet stacks the Standard, Bulk and Custom meters. Tidy keeps one meter and offers separate controls in the sheet menu. When several systems are active, the most severe penalty applies once.</p>
+<p><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png" alt="The default sheet compares Standard, Bulk and Custom in three stacked meters."><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/tidy5e-controls.png" alt="Tidy shows one meter and three controls in the sheet menu."></p>
+
+<p>On the left, Mira carries 22 Bulk and walks 15 ft. On the right, a Custom rule raises her first weight threshold from 50 to 90 lb. At 110 lb she walks 10 ft.</p>
+<p><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/bulk-character.png" alt="Bulk alone uses 22 of 30 slots and reduces walking speed to 15 ft."><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/custom-character.png" alt="Custom alone tracks 110 lb and reduces walking speed to 10 ft in the development build."></p>
+<p>The Custom example uses the unreleased fix for automatic speed changes. In 14.0.2, changing a quantity with only Custom enabled can leave speed unchanged.</p>
+
+<details>
+<summary>Watch Bulk, Custom and the combined meters</summary>
+<p><strong>Bulk</strong> on the left and <strong>Custom</strong> on the right</p>
+<p><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/bulk-character.png" aria-label="Bulk alone uses 22 of 30 slots and reduces walking speed to 15 ft.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/bulk-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/bulk-character.gif" alt="Bulk alone uses 22 of 30 slots and reduces walking speed to 15 ft."></picture>
+</video><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/custom-character.png" aria-label="Custom alone tracks 110 lb and reduces walking speed to 10 ft in the development build.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/custom-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/custom-character.gif" alt="Custom alone tracks 110 lb and reduces walking speed to 10 ft in the development build."></picture>
+</video></p>
+<p><strong>All three meters</strong> and the supply crate’s item sheet</p>
+<p><video width="50%" controls playsinline preload="none" poster="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png" aria-label="The default sheet compares Standard, Bulk and Custom in three stacked meters.">
+<source src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.webm" type="video/webm">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/systems-character.png"><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/demos/systems-character.gif" alt="The default sheet compares Standard, Bulk and Custom in three stacked meters."></picture>
+</video><img width="50%" align="top" src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/item-sheet.png" alt="A 30 lb supply crate with a Bulk value of five slots."></p>
+</details>
+
+<p><strong>Getting started</strong></p>
+<p>Requires Foundry VTT 14 and D&amp;D Fifth Edition 6.1.2 or later. No additional module is required. The examples use Tidy 5e Sheets 15.2.0.</p>
+<ol>
+<li>Install <strong>Variant Encumbrance</strong> from Foundry Setup and enable it under <strong>Manage Modules</strong> in your world.</li>
+<li>Open a character’s <strong>Inventory</strong> and change the quantity of a weighted item. Standard weight is enabled by default.</li>
+<li>To include NPCs, open <strong>Configure Settings → Variant Encumbrance</strong> as GM. Set <strong>Use Variant Encumbrance with specific type of actor</strong> to <code>character,npc,vehicle</code> and save.</li>
+</ol>
+<p><strong>Optional integrations</strong> include libWrapper, Dynamic Active Effects and DFreds Convenient Effects. A compatible roll automation module is needed for automatic disadvantage.</p>
+<p>Released under the MIT license. Based on Variant Encumbrance by IHaveThatPower, with contributions from Vanir, 47Y and Eruestani. Bulk follows Giffyglyph’s Active Inventory rules.</p>
