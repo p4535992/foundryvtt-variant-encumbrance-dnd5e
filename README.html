@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variant Encumbrance</title>
+</head>
+<body>
+<h1 id="variant-encumbrance">Variant Encumbrance</h1>
+<p><img src="https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&amp;label=DOWNLOADS&amp;style=for-the-badge" alt="Latest Release Download Count">
+<a href="https://forge-vtt.com/bazaar#package=variant-encumbrance-dnd5e"><img src="https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&amp;query=package.installs&amp;suffix=%25&amp;url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fvariant-encumbrance-dnd5e&amp;colorB=006400&amp;style=for-the-badge" alt="Forge Installs"></a>
+<img src="https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&amp;label=Foundry%20Version&amp;query=$.compatibility.verified&amp;colorB=orange&amp;style=for-the-badge" alt="Foundry Core Compatible Version">
+<img src="https://img.shields.io/badge/Foundry%20VTT-14.371-green?style=for-the-badge" alt="Foundry VTT compatibility">
+<img src="https://img.shields.io/badge/dnd5e-6.1.2-green?style=for-the-badge" alt="D&amp;D 5th Edition compatibility">
+<img src="https://img.shields.io/badge/dynamic/json.svg?url=https%3A%2F%2Fraw.githubusercontent.com%2Fp4535992%2Ffoundryvtt-variant-encumbrance-dnd5e%2Fmain%2Fsrc%2Fmodule.json&amp;label=Latest%20Release&amp;prefix=v&amp;query=$.version&amp;colorB=red&amp;style=for-the-badge" alt="Latest Version">
+<a href="https://www.foundryvtt-hub.com/package/variant-encumbrance-dnd5e/"><img src="https://img.shields.io/endpoint?logoColor=white&amp;url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fvariant-encumbrance-dnd5e%2Fshield%2Fendorsements&amp;style=for-the-badge" alt="Foundry Hub Endorsements"></a>
+<img src="https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/total?style=for-the-badge" alt="GitHub all releases"></p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/source-JavaScript-f7df1e" alt="JavaScript"></a>
+<a href="https://vite.dev/guide/"><img src="https://img.shields.io/badge/build-Vite-646cff" alt="Vite"></a>
+<a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a></p>
+<h3 id="if-you-want-to-buy-me-a-coffee">If you want to buy me a coffee <a href="https://www.patreon.com/p4535992"><img src="https://img.shields.io/badge/-Patreon-%23ff424d?style=for-the-badge" alt="alt-text"></a></h3>
+<h2 id="summary">Summary</h2>
+<p>A module for Foundry Virtual Tabletop 14 and the D&amp;D 5th Edition system 6 that applies the <a href="https://5thsrd.org/rules/abilities/strength/">Variant Encumbrance optional rule</a> and the <a href="https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html">Active Inventory (bulk) system</a> to characters, NPCs and vehicles.</p>
+<ul>
+<li>If you carry weight in excess of 5 times your Strength score, you are encumbered, which means your speed drops by 10 feet.</li>
+<li>If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls and saving throws that use Strength, Dexterity or Constitution.</li>
+<li>The module draws the four weight thresholds on the character sheet, applies the speed penalties through Active Effects and, when the bulk system is enabled, replaces weight with inventory slots and bulk.</li>
+<li>The Standard, Bulk and Custom systems are independent toggles: each one has its own threshold formulas, edited from its own dialog, and only the dominant system owns the single encumbrance Active Effect. Disabling all three leaves the native dnd5e encumbrance untouched.</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/three-systems.png" alt="The Standard, Bulk and Custom meters stacked in the encumbrance card of the D&amp;D 5th Edition character sheet, marked S, B and C"></p>
+<h2 id="features">Features</h2>
+<h3 id="redesigned-weight-bar">Redesigned weight bar</h3>
+<p>The default character weight bar is repainted with labels for all four weight thresholds. The thresholds are configurable in the module settings and the bar is redrawn with the new proportions.</p>
+<h3 id="effect-based-speed-reduction-with-active-effects">Effect-based speed reduction with Active Effects</h3>
+<p>The encumbrance tier is used to apply a modified speed value: the character speed is reduced by 10 when encumbered, by 20 when heavily encumbered and to 0 when overburdened. The penalties are applied as Active Effects, so other modules can read and modify them.</p>
+<p><strong>NOTE:</strong> The Active Effect changes of the three encumbrance effects are configurable per system from the module settings, see <a href="#encumbrance-effect-dialogs">Encumbrance effect dialogs</a>. A change of type <code>custom</code> is applied only by a module listening to the <code>applyActiveEffect</code> hook, while every other change type is applied by Foundry to the actor document; the speed reduction is always applied by the module.</p>
+<p><strong>NOTE:</strong> When the D&amp;D 5th Edition system setting <em>Encumbrance</em> uses the variant rule, the system keeps its own encumbrance status effect and applies the speed reduction. The module then keeps the tier Active Effect for its own effect changes but leaves the speed changes to the system, so the penalty is not applied twice.</p>
+<h3 id="character-size-and-powerful-build-optional">Character size and Powerful Build (optional)</h3>
+<p><em>Powerful Build: You count as one size larger when determining your carrying capacity and the weight you can push, drag or lift.</em></p>
+<p>Enabled by default with the module setting <em>Variant Encumbrance Size Modifiers</em>, the module modifies the maximum carry weight according to the character size and to the Powerful Build special trait. Credit to <a href="https://github.com/Eruestani">Eruestani</a> for implementing it.</p>
+<h3 id="item-weight-multipliers-optional">Item weight multipliers (optional)</h3>
+<p>The module settings provide custom multipliers for unequipped, equipped and proficiently equipped items, so a table can give equipped proficient items a small weight reduction.</p>
+<h3 id="header-buttons-to-enable-or-disable-the-features-actor-by-actor">Header buttons to enable or disable the features actor by actor</h3>
+<p>The actor sheet header shows buttons that decide, for that single actor, whether the module applies the Active Effects and the weight calculation. In Foundry 14 the buttons are listed in the sheet controls menu, opened by the vertical ellipsis button of the sheet header, as the <code>Enabled VE+WE</code>, <code>Enabled Bulk VE+WE</code> and <code>Enabled Custom VE+WE</code> entries (or their <code>Disabled</code> counterpart); the setting <em>Remove label from buttons on the header character sheet</em> hides the label and leaves the icon only.</p>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/header-controls.png" alt="The three module entries in the sheet controls menu"></p>
+<table>
+<thead>
+<tr>
+<th>Header button</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/icons/weight-hanging-solid.svg" alt="weight-hanging-solid"></td>
+<td>The Variant Encumbrance Active Effects and the weight calculation are both active on the actor (default).</td>
+</tr>
+<tr>
+<td><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/icons/balance-scale-right-solid.svg" alt="balance-scale-right-solid"></td>
+<td>The Variant Encumbrance Active Effects are disabled on the actor. <strong>The weight calculation stays active.</strong></td>
+</tr>
+<tr>
+<td><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/icons/feather-solid.svg" alt="feather-solid"></td>
+<td>The Variant Encumbrance Active Effects and the weight calculation are both disabled on the actor. The weight is frozen, unless the setting <em>Use standard calculation weight of the dnd5e system</em> is enabled, in which case the standard dnd5e weight calculation is used.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fake-the-metric-system-calculation">Fake the metric system calculation</h3>
+<p>This feature is enabled with the module setting <em>Fake the metric system calculation, but we using the imperial one</em>.</p>
+<p>Use it only with the system setting <em>Use Metric Weight Units</em> checked. That system setting renames the unit label without converting the item weights, so the calculation would be visually wrong. With this module setting enabled the module uses the imperial constants and avoids the problem. The metric values 2.5, 5 and 7.5 are the official dnd5e values; the issue is that checking the metric system checkbox does not convert 1 lb into 0.45 kg, so an item of 6 lb is shown as 6 kg.</p>
+<h3 id="bulk-system-based-on-the-rules-from-giffyglyph">Bulk system based on the rules from <a href="https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html">Giffyglyph</a></h3>
+<p>An active inventory manages items using inventory slots (storage capacity) and object bulk (carrying effort). The bulk system is disabled by default: enable it with the module setting <em>Enable Bulk System</em> and disable <em>Enabled</em> when you want the bulk calculation only.</p>
+<h4 id="inventory-slots">Inventory slots</h4>
+<p>Inventory slots describe storage capacity: how much can a thing carry without being overwhelmed? One slot holds one small object, such as a potion bottle, a dagger or a loaf of bread.</p>
+<p>Anything that can hold, carry or contain objects can make use of inventory slots. Creatures use slots to describe how much they can carry before they are encumbered, containers use slots to describe how much they can store before they are full, and vehicles use slots to describe how much they can transport before they can no longer move.</p>
+<h4 id="your-inventory">Your inventory</h4>
+<p>Your inventory capacity depends on your creature size and Strength modifier: the bigger and stronger you are, the more inventory slots you have. As your size increases, so too does your bulk, because a larger creature takes more effort to carry. Your bulk equals the larger of either a) your minimum bulk or b) the total bulk of everything in your inventory.</p>
+<table>
+<thead>
+<tr>
+<th>Creature Size</th>
+<th>Inventory Slots</th>
+<th>Minimum Bulk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiny</td>
+<td>6 + STR</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>14 + STR</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>18 + STR</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>22 + [ STR x 2 ]</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Huge</td>
+<td>30 + [ STR x 4 ]</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Gargantuan</td>
+<td>46 + [ STR x 8 ]</td>
+<td>160</td>
+</tr>
+</tbody>
+</table>
+<p>Three examples of the calculation:</p>
+<ul>
+<li>Valiant, a human cleric, is a medium-sized creature (18 slots) with +2 STR (+2 slots). He has a total of 20 inventory slots and occupies a minimum of 20 slots when carried.</li>
+<li>Crackle, a kobold wizard, is a small creature (14 slots) with -1 STR (-1 slot). She has 13 inventory slots and occupies a minimum of 10 slots.</li>
+<li>Brakken, a goliath barbarian, is a medium-sized creature with <em>Powerful Build</em> (22 slots) and +3 STR (+6 slots). She has 28 inventory slots and occupies a minimum of 20 slots when carried.</li>
+</ul>
+<h4 id="bulk">Bulk</h4>
+<p>Objects use bulk to describe how many inventory slots they fill: the bulkier the object, the more slots occupied. Bulk represents the effort needed by a medium-sized creature to carry an object based on its size, weight and shape; the more awkward or uncomfortable it is to hold an object, the higher its bulk.</p>
+<p>When the bulk feature is enabled, a <em>Suggested Bulk</em> label appears in the item sheet preview and suggests the conversion from lb or kg to bulk using the table below.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Bulk</th>
+<th>Size</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiny</td>
+<td>0.2</td>
+<td>Smaller than the palm of your hand. You can hold many of these in one hand.</td>
+<td>Negligible: a negligible or trivial weight.</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>1</td>
+<td>Up to a handspan, 9 inches. Can be held comfortably with one hand.</td>
+<td>Up to 2 lbs. The weight of a loaf of bread or a bag of sugar.</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>2</td>
+<td>Up to an arm's length, 2 feet long. Can be held with one hand.</td>
+<td>Up to 5 lbs. About as heavy as a few big bags of sugar.</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>3</td>
+<td>Longer than an arm. Usually can be held with one hand, but is most comfortable with two.</td>
+<td>Up to 10 lbs. About as heavy as a cat or a sack of potatoes.</td>
+</tr>
+<tr>
+<td>X-Large</td>
+<td>6</td>
+<td>Longer than the height of an average person. Requires two hands to hold.</td>
+<td>Up to 35 lbs. About a quarter of the weight of an average person.</td>
+</tr>
+<tr>
+<td>XX-Large</td>
+<td>9</td>
+<td>Longer than the height of two people. Requires two hands to hold.</td>
+<td>Up to 70 lbs. About half as heavy as an average person.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="custom-system">Custom system</h3>
+<p>The custom system is the third independent toggle, enabled with the module setting <em>Enable Custom System</em>. It measures the load with the base system chosen in its dialog, the Standard weight or the Bulk inventory, and evaluates its own threshold rows: a row without the custom formula switch inherits the formula of the base row with the same identifier, and a row with the switch on overrides it. The custom bar is stacked below the base bar and the item sheet carries a custom weight field (<code>customWeight</code>).</p>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/rules-custom.png" alt="The Custom system rules dialog"></p>
+<h3 id="threshold-rules-dialogs">Threshold rules dialogs</h3>
+<p>Each system reads its thresholds from its own rules, edited from the module settings menu: <em>Standard system rules</em>, <em>Bulk system rules</em> and <em>Custom system rules</em>. A row is one threshold: the tier starts when the carried value exceeds the row formula, the speed decrease is the penalty applied at that tier, in feet for the Standard and Custom systems and a speed multiplier for the Bulk system, and the last row is always the overburdened tier. The dialogs validate the formulas before saving and restore the shipped defaults on request. The legend above the threshold table explains every variable a formula can read, and the settings menu entry of each system repeats the same legend in its hint so the variables are readable before opening the dialog:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@str</code></td>
+<td>Strength score of the actor</td>
+</tr>
+<tr>
+<td><code>@strMod</code></td>
+<td>Strength modifier of the actor</td>
+</tr>
+<tr>
+<td><code>@sizeMult</code></td>
+<td>Size capacity multiplier</td>
+</tr>
+<tr>
+<td><code>@strMult</code></td>
+<td>Strength multiplier</td>
+</tr>
+<tr>
+<td><code>@level</code></td>
+<td>Level of the actor</td>
+</tr>
+<tr>
+<td><code>@prof</code></td>
+<td>Proficiency bonus of the actor</td>
+</tr>
+<tr>
+<td><code>@lightMult</code></td>
+<td>Unencumbered strength multiplier</td>
+</tr>
+<tr>
+<td><code>@mediumMult</code></td>
+<td>Encumbered strength multiplier</td>
+</tr>
+<tr>
+<td><code>@heavyMult</code></td>
+<td>Heavily encumbered strength multiplier</td>
+</tr>
+<tr>
+<td><code>@slots</code></td>
+<td>Inventory slots of the actor (Bulk system)</td>
+</tr>
+<tr>
+<td><code>@bulkMin</code></td>
+<td>Minimum bulk of the actor (Bulk system)</td>
+</tr>
+<tr>
+<td><code>@cargo</code></td>
+<td>Cargo capacity of the actor, 0 on characters</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/rules-standard.png" alt="The Standard system rules dialog"></p>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/rules-bulk.png" alt="The Bulk system rules dialog"></p>
+<h3 id="encumbrance-effect-dialogs">Encumbrance effect dialogs</h3>
+<p>The Active Effect changes of the three encumbrance effects are configurable for each system, edited from the module settings menu: <em>Standard system effects</em>, <em>Bulk system effects</em> and <em>Custom system effects</em>. Each dialog lists the Encumbered, Heavily Encumbered and Overburdened effect with its change rows: the key is the document path to change, the type is how the value is applied (<code>add</code>, <code>subtract</code>, <code>multiply</code>, <code>override</code>, <code>upgrade</code>, <code>downgrade</code> or <code>custom</code>) and the value is the amount. The dialogs validate the rows before saving and restore the shipped defaults on request. The movement speed changes computed from the threshold row are still added by the module, so a row must not duplicate them, and the custom system keeps its own changes instead of inheriting them from the base system.</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Shipped changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encumbered</td>
+<td>None: the effect only applies the movement speed penalty of the threshold row</td>
+</tr>
+<tr>
+<td>Heavily Encumbered</td>
+<td>Nine <code>custom</code> changes on <code>flags.midi-qol.disadvantage.*</code>: attack rolls, ability checks and saving throws of Strength, Dexterity and Constitution</td>
+</tr>
+<tr>
+<td>Overburdened</td>
+<td>The same nine <code>custom</code> changes</td>
+</tr>
+</tbody>
+</table>
+<p>A <code>custom</code> change is applied only by a module listening to the <code>applyActiveEffect</code> hook, such as <a href="https://gitlab.com/tposney/dae">Dynamic Active Effects</a>, so without such a module the shipped <code>custom</code> changes stay inert on the effect, while every other change type is applied by Foundry to the actor document.</p>
+<h3 id="item-weight-values">Item weight values</h3>
+<p>The item sheet shows the values the module computes for the item: the suggested variant weight in the tooltip of the weight field, the bulk weight of the Bulk system and the custom weight of the Custom system. The inventory list of the actor adds the bulk and custom values under the weight of every item row, one line per enabled system.</p>
+<p>Container items follow the D&amp;D 5th Edition 6 <code>weightlessContents</code> property: a container marked weightless adds its own weight to the actor without the weight of its contents, in the Standard weight and in the Bulk calculation.</p>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/item-sheet.png" alt="The Bulk and Custom weight fields on the item sheet"></p>
+<p><img src="https://raw.githubusercontent.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/main/wiki/images/screenshots/inventory-values.png" alt="The weight, bulk and custom values on the inventory rows"></p>
+<h3 id="header-buttons-for-the-bulk-and-custom-features">Header buttons for the bulk and custom features</h3>
+<p>The same header buttons enable or disable the bulk and the custom calculation and their Active Effects actor by actor, with the bulk and custom variants of the three states.</p>
+<h3 id="variant-encumbrance-flags">Variant Encumbrance flags</h3>
+<p>Should you wish to integrate some of the module calculations into your own modules, a flag stores the actor encumbrance tier, weight and modified speed. The encumbrance tier is 0 when the actor is unencumbered and then one value per threshold row of the active system, so with the shipped rules it is 1 encumbered, 2 heavily encumbered and 3 over encumbered.</p>
+<p>Flags on the actor document:</p>
+<pre><code class="language-javascript">variant-encumbrance-dnd5e: {
+  burrow: 0,
+  climb: 0,
+  fly: 0,
+  swim: 0,
+  walk: 30,
+  data: {
+    totalWeight: 0,
+    totalWeightToDisplay: 0,
+    lightMax: 50,
+    mediumMax: 100,
+    heavyMax: 150,
+    encumbranceTier: 0,
+    speedDecrease: 0,
+    unit: &quot;lbs&quot;,
+    encumbrance: {
+      value: 150,
+      max: 100,
+      pct: 200,
+      encumbered: true
+    },
+    mapItemEncumbrance: {}
+  },
+  bulk: {
+    totalWeight: 0,
+    totalWeightToDisplay: 0,
+    lightMax: 50,
+    mediumMax: 100,
+    heavyMax: 150,
+    encumbranceTier: 0,
+    speedDecrease: 0,
+    unit: &quot;bulk&quot;,
+    encumbrance: {
+      value: 150,
+      max: 100,
+      pct: 200,
+      encumbered: true
+    },
+    mapItemEncumbrance: {},
+    inventorySlot: 60,
+    minimumBulk: 2
+  },
+  enabledae: true,
+  enabledwe: true,
+  enabledaebulk: false,
+  enabledwebulk: true,
+  enabledaecustom: false,
+  enabledwecustom: false
+}
+</code></pre>
+<p>Flags on the item document:</p>
+<pre><code class="language-javascript">variant-encumbrance-dnd5e: {
+  bulk: 0,
+  customWeight: 0,
+  veweight: 0
+}
+</code></pre>
+<p>The item flags store the bulk weight (<code>bulk</code>), the custom weight (<code>customWeight</code>) and the variant weight (<code>veweight</code>) computed by the module.</p>
+<ul>
+<li><strong>burrow</strong>, <strong>climb</strong>, <strong>fly</strong>, <strong>swim</strong>, <strong>walk</strong>: the movement values read from <code>actor.system.attributes.movement</code>.</li>
+<li><strong>totalWeight</strong>: the real total weight, synchronized with the dnd5e system.</li>
+<li><strong>totalWeightToDisplay</strong>: the display total weight, not synchronized with the dnd5e system.</li>
+<li><strong>lightMax</strong>: the weight value where the actor passes from unencumbered to encumbered and back.</li>
+<li><strong>mediumMax</strong>: the weight value where the actor passes from encumbered to heavily encumbered and back.</li>
+<li><strong>heavyMax</strong>: the weight value where the actor passes from heavily encumbered to overburdened and back.</li>
+<li><strong>encumbranceTier</strong>: the tier currently applied to the actor: 0 unencumbered, then one value per threshold row of the active system (with the shipped rules 1 encumbered, 2 heavily encumbered, 3 over encumbered).</li>
+<li><strong>speedDecrease</strong>: the reduced movement value in units, which changes with the metric system setting.</li>
+<li><strong>unit</strong>: the label applied to the weight unit, a visual value only (default <code>lbs.</code>, <code>kg.</code> with the metric system).</li>
+<li><strong>encumbrance</strong>: the standard dnd5e encumbrance data, useful for integration between modules.</li>
+<li><strong>inventorySlot</strong>: the storage capacity of the actor in inventory slots.</li>
+<li><strong>minimumBulk</strong>: the calculated minimum bulk for the actor.</li>
+<li><strong>enabledae</strong>: whether the module manages the weight Active Effects on the actor.</li>
+<li><strong>enabledwe</strong>: whether the module manages the weight calculation on the actor.</li>
+<li><strong>enabledaebulk</strong>: whether the module manages the bulk Active Effects on the actor.</li>
+<li><strong>enabledwebulk</strong>: whether the module manages the bulk calculation on the actor.</li>
+<li><strong>enabledaecustom</strong>: whether the module manages the custom Active Effects on the actor.</li>
+<li><strong>enabledwecustom</strong>: whether the module manages the custom weight calculation on the actor.</li>
+<li><strong>mapItemEncumbrance</strong>: the internal map of the item weight values modified by this module.</li>
+<li><strong>custom_base</strong>: the custom system data, with the same weight fields as <code>data</code> and <code>bulk</code> plus the <code>thresholds</code> and the <code>base</code> system it extends.</li>
+</ul>
+<h3 id="dynamic-active-effects-dae-integration">Dynamic Active Effects (DAE) integration</h3>
+<p>When the <a href="https://gitlab.com/tposney/dae">Dynamic Active Effects</a> module is active and the module setting <em>Enable DAE integration</em> is on, the Active Effect changes that target the encumbrance keys adjust the variant thresholds. The changes are read from the actor Active Effects, so a change created by DAE or by the standard Active Effects mechanism works the same way.</p>
+<table>
+<thead>
+<tr>
+<th>Active Effect change key</th>
+<th>Threshold adjusted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system.attributes.encumbrance.max</code></td>
+<td>maximum carrying capacity</td>
+</tr>
+<tr>
+<td><code>system.attributes.encumbrance.thresholds.encumbered</code></td>
+<td>encumbered (light) threshold</td>
+</tr>
+<tr>
+<td><code>system.attributes.encumbrance.thresholds.heavilyEncumbered</code></td>
+<td>heavily encumbered threshold</td>
+</tr>
+<tr>
+<td><code>system.attributes.encumbrance</code></td>
+<td>encumbered (light) threshold, alias</td>
+</tr>
+<tr>
+<td><code>system.attributes.encumbrance.heavily</code></td>
+<td>heavily encumbered threshold, alias</td>
+</tr>
+</tbody>
+</table>
+<p>The change type is applied to the standard value of the key: <code>add</code> and <code>downgrade</code> add or subtract the value, <code>multiply</code> multiplies it, and <code>override</code>, <code>upgrade</code> and <code>custom</code> replace it. A change on the maximum scales the two lower levels with the same ratio used by the module multipliers, so with the default 5/10/15 multipliers a maximum of 340 lb gives thresholds of 113.3 lb and 226.7 lb. The level keys are applied after that scaling, and the native system key wins over its alias when both are present.</p>
+<h3 id="hooks">Hooks</h3>
+<p>The <code>variant-encumbrance-dnd5e.customizeItemWeight</code> hook lets your own code customize the item weight. The module checks these keys on the options object:</p>
+<ul>
+<li><code>veweight</code>: the new item weight</li>
+<li><code>bulk</code>: the new item bulk weight</li>
+</ul>
+<p><strong>NOTE:</strong> the callback is not an async function.</p>
+<p><strong>NOTE:</strong> <code>typeOfWeight</code> indicates the weight type used: <code>veweight</code> for the standard weight and <code>bulk</code> for the bulk weight.</p>
+<pre><code class="language-javascript">Hooks.on(&quot;variant-encumbrance-dnd5e.customizeItemWeight&quot;, (actor, item, itemWeight, typeOfWeight, options) =&gt; {
+    if (typeOfWeight === &quot;veweight&quot;) {
+        const newWeight = itemWeight * 2;
+        foundry.utils.setProperty(options, &quot;veweight&quot;, newWeight); // the value must be a number or it is ignored
+    }
+    if (typeOfWeight === &quot;bulk&quot;) {
+        const newBulk = 1;
+        foundry.utils.setProperty(options, &quot;bulk&quot;, newBulk); // the value must be a number or it is ignored
+    }
+});
+</code></pre>
+<h2 id="settings">Settings</h2>
+<p>The full list of the 68 registered settings, with keys, defaults and descriptions, is in the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/settings.md">settings reference</a>. The settings most tables change first are listed here.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Key</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enabled</td>
+<td><code>enabled</code></td>
+<td><code>true</code></td>
+<td>Enables the variant encumbrance feature. Disable it when you want the bulk system only.</td>
+</tr>
+<tr>
+<td>Use Variant Encumbrance with specific type of actor</td>
+<td><code>useVarianEncumbranceWithSpecificType</code></td>
+<td><code>character,vehicle</code></td>
+<td>Comma separated, case sensitive list of actor types handled by the module. An empty value disables the module.</td>
+</tr>
+<tr>
+<td>Fake the metric system calculation, but we using the imperial one</td>
+<td><code>fakeMetricSystem</code></td>
+<td><code>false</code></td>
+<td>Uses the imperial constants when the dnd5e metric weight units setting is enabled without converting the item weights.</td>
+</tr>
+<tr>
+<td>Unencumbered Strength Multiplier</td>
+<td><code>lightMultiplier</code></td>
+<td><code>5</code></td>
+<td>Weight multiplier before being encumbered.</td>
+</tr>
+<tr>
+<td>Encumbered Strength Multiplier</td>
+<td><code>mediumMultiplier</code></td>
+<td><code>10</code></td>
+<td>Weight multiplier before being heavily encumbered.</td>
+</tr>
+<tr>
+<td>Heavily Encumbered (old Strength Multiplier)</td>
+<td><code>heavyMultiplier</code></td>
+<td><code>15</code></td>
+<td>Weight multiplier for the maximum carrying capacity.</td>
+</tr>
+<tr>
+<td>Variant Encumbrance Speed Penalties</td>
+<td><code>useVariantEncumbrance</code></td>
+<td><code>true</code></td>
+<td>Applies the automatic speed penalties from the carry weight.</td>
+</tr>
+<tr>
+<td>Enable Bulk System</td>
+<td><code>enableBulkSystem</code></td>
+<td><code>false</code></td>
+<td>Enables the bulk inventory system.</td>
+</tr>
+<tr>
+<td>Enable Custom System</td>
+<td><code>enableCustomSystem</code></td>
+<td><code>false</code></td>
+<td>Enables the custom system, whose thresholds are edited from the Custom system rules dialog.</td>
+</tr>
+<tr>
+<td>Unequipped Item Weight Multiplier</td>
+<td><code>unequippedMultiplier</code></td>
+<td><code>1</code></td>
+<td>Weight multiplier for items that are not equipped.</td>
+</tr>
+<tr>
+<td>Equipped Item Weight Multiplier</td>
+<td><code>equippedMultiplier</code></td>
+<td><code>1</code></td>
+<td>Weight multiplier for equipped items.</td>
+</tr>
+<tr>
+<td>Proficient Equipped Item Weight Multiplier</td>
+<td><code>profEquippedMultiplier</code></td>
+<td><code>1</code></td>
+<td>Weight multiplier for proficient equipped items.</td>
+</tr>
+<tr>
+<td>Enable currency Per Weight Unit</td>
+<td><code>enableCurrencyWeight</code></td>
+<td><code>true</code></td>
+<td>Adds the weight of the carried currency to the total.</td>
+</tr>
+<tr>
+<td>Currency Per Weight Unit</td>
+<td><code>currencyWeight</code></td>
+<td><code>50</code></td>
+<td>Number of coins required to equal one unit of weight.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="api">API</h2>
+<p>Macros and other modules can use the public API after the Foundry <code>init</code> hook. The full reference, with the readiness, remote call and calculation methods and their examples, is in the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/api/api.md">module API guide</a>.</p>
+<h2 id="installation">Installation</h2>
+<p>It is always easiest to install modules from the in-game add-on browser.</p>
+<p>To install this module manually:</p>
+<ol>
+<li>
+<p>Inside the Foundry &quot;Configuration and Setup&quot; screen, click &quot;Add-on Modules&quot;.</p>
+</li>
+<li>
+<p>Click &quot;Install Module&quot;.</p>
+</li>
+<li>
+<p>In the &quot;Manifest URL&quot; field, paste the following URL:</p>
+<p><code>https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/releases/latest/download/module.json</code></p>
+</li>
+<li>
+<p>Click &quot;Install&quot; and wait for the installation to complete.</p>
+</li>
+<li>
+<p>Enable the module in game using the &quot;Manage Module&quot; button.</p>
+</li>
+</ol>
+<h3 id="requirements-and-dependencies">Requirements and dependencies</h3>
+<table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foundry Virtual Tabletop 14</td>
+<td>Required</td>
+<td>Verified on Foundry 14.</td>
+</tr>
+<tr>
+<td>D&amp;D 5th Edition system 6.1.2 or later</td>
+<td>Required</td>
+<td>The module reads the dnd5e encumbrance and inventory data.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ruipin/fvtt-lib-wrapper">libWrapper</a></td>
+<td>Recommended</td>
+<td>Optional: when it is installed the module registers its actor <code>prepareData</code> wrapper through libWrapper; without it the bundled shim wraps the same method and warns the GM once.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/DFreds/dfreds-convenient-effects/">DFreds Convenient Effects</a></td>
+<td>Recommended</td>
+<td>Optional: the module creates and removes its encumbrance Active Effects through Convenient Effects when it is installed.</td>
+</tr>
+<tr>
+<td><a href="https://gitlab.com/tposney/dae">Dynamic Active Effects</a></td>
+<td>Recommended</td>
+<td>Optional: applies the <code>custom</code> changes of the encumbrance effects through the <code>applyActiveEffect</code> hook and enables the DAE threshold integration.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/flamewave000/dragonflagon-fvtt">DF Quality of Life</a></td>
+<td>Conflict</td>
+<td>The Vehicle Cargo Capacity Unit feature can produce a wrong calculation on vehicle sheets.</td>
+</tr>
+</tbody>
+</table>
+<p>The module no longer requires socketlib: the template socket service provides the <code>game.modules.get(&quot;variant-encumbrance-dnd5e&quot;).socket</code> alias and the optional <code>api.socket.compat</code> interface described in the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/socketlib-migration.md">socketlib migration guide</a>.</p>
+<h2 id="compatibility">Compatibility</h2>
+<h3 id="character-sheets">Character sheets</h3>
+<p>The default D&amp;D 5th Edition character sheet draws the variant weight meter and, when the bulk and custom systems are enabled, the bulk and custom meters. The active meters share the single encumbrance card of the sheet: they are stacked one above the other and each bar carries the letter of its system, <code>S</code> for Standard, <code>B</code> for Bulk and <code>C</code> for Custom, while the Strength, Size and Multiplier labels stay once below the bars.</p>
+<p>Tidy 5e Sheets 15.2.0 keeps its own encumbrance bar: the module writes the variant weight and bulk values into the dnd5e encumbrance data, so the bar, its tier colour and the Strength, Size and Multiplier labels show the variant values without a Tidy specific patch.</p>
+<h4 id="encumbrance-tier-colours">Encumbrance tier colours</h4>
+<p>The weight meter keeps the same four tier colours on the character, NPC and vehicle sheets: green below the light threshold, orange in the light tier, red in the heavy tier and the yellow-black stripes in the maximum tier. The bulk meter keeps three of them, green, red and the yellow-black stripes, because the Active Inventory rules define no light tier.</p>
+<p>The bulk meter turns red above the full inventory slots, where the actor is encumbered, and yellow-black above the maximum capacity, which is half the inventory slots more than the capacity, rounded down.</p>
+<ul>
+<li>D&amp;D 5th Edition 6 character, NPC, vehicle, group, encounter and faction sheets, which are ApplicationV2 classes.</li>
+<li>Tidy 5e Sheets 15.2.0 character sheet, where the module drives the native encumbrance bar.</li>
+<li>Other ApplicationV2 sheets that keep the system encumbrance meter: the Active Effects and the weight calculation work, and the meter is updated only when the sheet renders the <code>.encumbrance</code> element of the system.</li>
+<li>The legacy Foundry 13 sheets and the sheets that replace the system templates with their own markup are not supported: the module registers the ApplicationV2 hooks only.</li>
+</ul>
+<h2 id="known-issues">Known issues</h2>
+<ul>
+<li>Because the module rechecks and refreshes the flags every time an item with weight is inserted, updated, deleted or edited, an attentive player may notice a slowdown on large inventories.</li>
+<li>Some character sheets are not supported; open an issue and a fix will be attempted.</li>
+<li>The DAE integration reads the Active Effect changes on the encumbrance keys only; the other DAE features are not interpreted by the module.</li>
+<li>The vehicle sheet has not been fully tested; feedback is welcome.</li>
+</ul>
+<h2 id="documentation">Documentation</h2>
+<p>All project guides live in the <code>wiki/</code> directory alongside <code>src/</code> and <code>build/</code>. For local setup, start with the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/development.md#local-setup">development guide</a> and its <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/development.md#development-commands">command reference</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/settings.md">Settings reference</a></td>
+<td>Every registered setting with key, default and description</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/api/api.md">Module API</a></td>
+<td>Public methods, readiness, remote calls and integration examples</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/runtime.md">Runtime</a></td>
+<td>Lifecycle, settings, public API, optional wrappers and Foundry smoke tests</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/configuration.md">Configuration</a></td>
+<td>Module metadata, local Foundry configuration, build settings and project conventions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/development.md">Development</a></td>
+<td>Source and output layout, development builds, linking, the local launcher and compendiums</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/releasing.md">Releasing</a></td>
+<td>Changelog preparation, exact-tag artifacts, release descriptions and installation</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/upstream.md">Upstream</a></td>
+<td>Checking for changes in the template used to create the module</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/verification.md">Verification</a></td>
+<td>Automated release checks and Foundry runtime validation requirements</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/wiki/socketlib-migration.md">Socketlib migration</a></td>
+<td>The optional <code>api.socket.compat</code> interface and the native socket service</td>
+</tr>
+<tr>
+<td><a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/build/README.md">Build tools</a></td>
+<td>Packaging and the local build, link and compendium tooling</td>
+</tr>
+</tbody>
+</table>
+<p>The screenshots embedded in this README live in <code>wiki/images/screenshots/</code> and the sheet control icons in <code>wiki/images/icons/</code>. The superseded screenshots, animations and videos kept for reference are in <code>wiki/images/</code> and are no longer linked from this README.</p>
+<p>The <code>wiki/</code> guides document the repository: they are excluded from the installed module and its release archive, like the developer utilities in <code>build/</code>.</p>
+<h2 id="issues">Issues</h2>
+<p>Any issues, bugs or feature requests can be raised on the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues">issues page</a> of the GitHub repository.</p>
+<h2 id="license">License</h2>
+<p>This package is licensed under the <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/LICENSE">MIT license</a>.</p>
+<p>The module is a rework of <a href="https://github.com/IHaveThatPower/variant-encumbrance-dnd5e">Variant Encumbrance</a> by IHaveThatPower, with contributions from Vanir and 47Y, and it keeps the original MIT license. The build, socket and documentation infrastructure comes from <a href="https://github.com/p4535992/foundryvtt-module-template">foundryvtt-module-template</a>. Third-party notices are recorded in <a href="https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p>
+<h2 id="acknowledgements">Acknowledgements</h2>
+<ul>
+<li><a href="https://github.com/IHaveThatPower/variant-encumbrance-dnd5e">IHaveThatPower</a> for the original Variant Encumbrance module.</li>
+<li><a href="https://github.com/Eruestani">Eruestani</a> for the character size and Powerful Build feature.</li>
+<li><a href="https://www.giffyglyph.com/darkerdungeons/grimoire/4.0.0/en/active_inventory.html">Giffyglyph</a> for the active inventory bulk rules.</li>
+<li><a href="https://github.com/p4535992/foundryvtt-pin-cushion">Pin Cushion</a> and <a href="https://github.com/p4535992/foundryvtt-module-template">foundryvtt-module-template</a> for the project conventions.</li>
+</ul>
+</body>
+</html>
