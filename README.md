@@ -1,5 +1,8 @@
 # Variant Encumbrance
 
+> [!NOTE]
+> Please [report any issues or feature requests here](https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues)!
+
 [![GitHub issues](https://img.shields.io/github/issues-raw/p4535992/foundryvtt-variant-encumbrance-dnd5e?style=for-the-badge)](https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/issues)
 [![Latest stable release](https://img.shields.io/github/v/release/p4535992/foundryvtt-variant-encumbrance-dnd5e?label=Latest%20Release&style=for-the-badge)](https://github.com/p4535992/foundryvtt-variant-encumbrance-dnd5e/releases/latest)
 ![Latest Release Download Count](https://img.shields.io/github/downloads/p4535992/foundryvtt-variant-encumbrance-dnd5e/latest/module.zip?color=2b82fc&label=DOWNLOADS&style=for-the-badge)
